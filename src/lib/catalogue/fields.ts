@@ -39,22 +39,29 @@ export function withFieldValue(selected: readonly string[], field: string, typed
 /** Every line a field fills in, as the catalogue writes it. */
 const templatesOf = (vendor: Vendor) => vendor.features.flatMap((f) => f.requirements.flatMap((r) => r.templates ?? r.sources));
 
+/** An account name's line: the fixed letters before the name (`a` in `https://a{account}.cdn…`), then what follows it. */
+const templateOf = (field: Field) => new RegExp(`^(?:[a-z]+://)?([a-z0-9-]*)\\{${field.id}\\}(\\.[^/:]+)`);
+
 /**
  * What was typed, read as the field's value: a label (`acme`, or an address of the tool that contains it, such as
- * `acme.containers.piwik.pro`) or a host name (`matomo.shop.example`, `https://matomo.shop.example/`). Undefined when
- * it can't be read, or when nothing was typed. A `hosts` field has several values: see readHosts.
+ * `acme.containers.piwik.pro`) or a host name (`matomo.shop.example`, `https://matomo.shop.example/`). Fixed letters
+ * copied with a number (`a123` for `a{account}`) are left out. Undefined when it can't be read, or when nothing was
+ * typed. A `hosts` field has several values: see readHosts.
  */
 export function readField(vendor: Vendor, field: Field, typed: string | undefined): string | undefined {
   const text = (typed ?? '').trim().toLowerCase();
   if (!text) return undefined;
   let host = text.replace(/^[a-z][a-z0-9+.-]*:\/\//, '').replace(/[/?#].*$/, '').replace(/:\d+$/, '');
   if (field.kind === 'host') return HOST.test(host) ? host : undefined;
-  if (LABEL.test(host)) return host;
+  if (LABEL.test(host)) {
+    const before = templatesOf(vendor).map((line) => templateOf(field).exec(line)?.[1]).find(Boolean);
+    return before && host.startsWith(before) && /^\d+$/.test(host.slice(before.length)) ? host.slice(before.length) : host;
+  }
   // An address of the tool's own: the label is what stands where the placeholder is.
   for (const template of templatesOf(vendor)) {
-    const m = new RegExp(`^(?:[a-z]+://)?\\{${field.id}\\}(\\.[^/:]+)`).exec(template);
-    if (m && host.endsWith(m[1]!)) {
-      host = host.slice(0, -m[1]!.length);
+    const m = templateOf(field).exec(template);
+    if (m && host.startsWith(m[1]!) && host.endsWith(m[2]!)) {
+      host = host.slice(m[1]!.length, -m[2]!.length);
       return LABEL.test(host) ? host : undefined;
     }
   }
@@ -89,8 +96,9 @@ export function readHosts(field: Field, typed: string | undefined): { hosts: str
 
 /**
  * The tool with its placeholders filled in. A field left empty (or unreadable) falls back to a wildcard for an
- * account name (`https://*.containers.piwik.pro`), and leaves the line out for a whole address, which can't be
- * guessed (the line stays, with no sources). Instead, `example` shows the field's example (the tool's own page), and
+ * account name (`https://*.containers.piwik.pro`, fixed letters before it included, since a wildcard stands for a
+ * whole label), and leaves the line out for a whole address, which can't be guessed (the line stays, with no
+ * sources). Instead, `example` shows the field's example (the tool's own page), and
  * `choices` puts in every value the field lists (to recognise any of them in an address or a console message, as
  * the catalogue is loaded). The catalogue's lines stay in `templates`, so the tool can be filled in again.
  */
@@ -116,7 +124,8 @@ export function resolveVendor(vendor: Vendor, typed: Record<string, string> = {}
     const m = /\{([a-z0-9-]+)\}/.exec(template);
     const values = m ? valuesOf(m[1]!) : undefined;
     if (!m || values === undefined) return [template];
-    return values.flatMap((v) => fill(template.slice(0, m.index) + v + template.slice(m.index + m[0].length)));
+    const before = template.slice(0, m.index);
+    return values.flatMap((v) => fill((v === '*' ? before.replace(/[a-z0-9-]+$/, '') : before) + v + template.slice(m.index + m[0].length)));
   };
   return {
     ...vendor,

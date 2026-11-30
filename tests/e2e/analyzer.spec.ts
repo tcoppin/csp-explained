@@ -349,6 +349,22 @@ test("a tool's account name fills in its lines, and every account is allowed whi
   await expect(card).not.toContainText('https://*.containers.piwik.pro');
 });
 
+test("Optimizely's account ID goes after its fixed letter, with a wildcard for the whole part while empty", async ({ page }) => {
+  await openAnalyzer(page);
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("default-src 'self'");
+  await page.getByRole('tab', { name: /Will my tools work/ }).click();
+  await pickTool(page, 'Optimizely');
+  await page.getByRole('combobox', { name: 'Add a tool' }).press('Escape');
+  const card = page.getByRole('region', { name: 'Optimizely' });
+  await card.getByRole('checkbox', { name: 'Cross-domain behavioral targeting', exact: true }).check();
+  await expect(card).toContainText('https://*.cdn.optimizely.com');
+  const field = card.getByRole('textbox', { name: 'Your Optimizely account ID' });
+  await expect(field).toHaveAccessibleDescription(/adds an "a" before it/);
+  await field.fill('a0123456789');
+  await expect(card).toContainText('https://a0123456789.cdn.optimizely.com');
+  await expect(card).not.toContainText('https://*.cdn.optimizely.com');
+});
+
 test('a console message about a Google country domain names the Google tool behind it', async ({ page }) => {
   await openAnalyzer(page);
   const message = `Refused to load the image 'https://www.google.co.uk/ads/ga-audiences?v=1' because it violates the following Content Security Policy directive: "img-src 'self'".`;

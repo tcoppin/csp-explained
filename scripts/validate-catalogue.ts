@@ -40,8 +40,8 @@ export function validateCatalogue(dir = DIR): string[] {
           const field = fields.get(id!);
           used.add(id!);
           if (!field) problems.push(`${where} › ${feature.id} › ${source}: {${id}} is not one of the tool's fields`);
-          else if (field.kind === 'subdomain' && !new RegExp(`^[a-z]+://\\{${id}\\}\\.[a-z0-9.-]+[a-z]`).test(source)) {
-            problems.push(`${where} › ${feature.id} › ${source}: an account name goes first in the host (https://{${id}}.vendor.com)`);
+          else if (field.kind === 'subdomain' && !new RegExp(`^[a-z]+://[a-z0-9-]*\\{${id}\\}\\.[a-z0-9.-]+[a-z]`).test(source)) {
+            problems.push(`${where} › ${feature.id} › ${source}: an account name goes first in the host (https://{${id}}.vendor.com, or https://a{${id}}.vendor.com)`);
           } else if (field.kind !== 'subdomain' && !new RegExp(`^(?:[a-z]+://)?((?:[a-z0-9-]+|\\*)\\.)?\\{${id}\\}(/|$)`).test(source)) {
             problems.push(`${where} › ${feature.id} › ${source}: a whole address goes first, or after one name (https://{${id}}, www.{${id}})`);
           }

@@ -15,8 +15,8 @@ const RequirementSchema = z.object({
 
 /**
  * An address of the visitor's own account that some lines name as `{id}` (see fields.ts): `subdomain`, the part
- * before the tool's domain (a wildcard while empty); `host`, a whole host name (the line is left out while empty);
- * `hosts`, any number of the `values` (one line each, none while
+ * before the tool's domain, fixed letters before it or not (a wildcard while empty); `host`, a whole host name (the line
+ * is left out while empty); `hosts`, any number of the `values` (one line each, none while
  * empty).
  */
 const FieldSchema = z.object({

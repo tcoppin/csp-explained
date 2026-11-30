@@ -5,9 +5,6 @@ nonce:
   how:
     # Put a nonce on the snippet script tag and use 'nonce-…' 'strict-dynamic' in script-src. Browsers that support 'strict-dynamic' then only need the nonce.
     { en: 7921b4b6, text: "Mettez un nonce sur la balise script du snippet et utilisez 'nonce-…' 'strict-dynamic' dans script-src. Les navigateurs qui gèrent 'strict-dynamic' n'ont alors besoin que du nonce." }
-notes:
-  # Cross-domain targeting needs frame-src https://a<account-id>.cdn.optimizely.com (and https://a<account-id>.cdn-pci.optimizely.com with PCI). These depend on your account ID and are not checked here.
-  { en: bf3e89d8, text: "Le ciblage entre domaines demande frame-src https://a<account-id>.cdn.optimizely.com (et https://a<account-id>.cdn-pci.optimizely.com avec PCI). Ils dépendent de votre identifiant de compte et ne sont pas vérifiés ici." }
 features:
   client:
     label:
@@ -37,3 +34,53 @@ features:
       eval:
         # Custom JavaScript conditions are evaluated with eval().
         { en: 067f06bf, text: "Les conditions JavaScript personnalisées sont évaluées avec eval()." }
+  cross-domain:
+    label:
+      # Cross-domain behavioral targeting
+      { en: "f02c636c", text: "Ciblage comportemental entre domaines" }
+    reasons:
+      frame:
+        # Loads your account's frame, for targeting across your domains.
+        { en: "a6494ffa", text: "Charge le cadre de votre compte, pour le ciblage entre vos domaines." }
+  cross-domain-pci:
+    description:
+      # As well as the line for cross-domain behavioral targeting.
+      { en: "8a8a7be4", text: "En plus de la ligne du ciblage comportemental entre domaines." }
+    label:
+      # Cross-domain behavioral targeting, with PCI enabled
+      { en: "ca8667ba", text: "Ciblage comportemental entre domaines, avec PCI activé" }
+    reasons:
+      frame:
+        # Loads your account's frame from Optimizely's PCI address.
+        { en: "cd45c925", text: "Charge le cadre de votre compte depuis l'adresse PCI d'Optimizely." }
+  visual-editor:
+    label:
+      # New Visual Editor
+      { en: "4b4014d1", text: "Nouveau Visual Editor" }
+    reasons:
+      script:
+        # Listed by Optimizely for the new Visual Editor.
+        { en: "b688a7f1", text: "Indiqué par Optimizely pour le nouveau Visual Editor." }
+      connect:
+        # Listed by Optimizely for the new Visual Editor.
+        { en: "b688a7f1", text: "Indiqué par Optimizely pour le nouveau Visual Editor." }
+      img:
+        # Listed by Optimizely for the new Visual Editor.
+        { en: "b688a7f1", text: "Indiqué par Optimizely pour le nouveau Visual Editor." }
+      style:
+        # Listed by Optimizely for the new Visual Editor.
+        { en: "b688a7f1", text: "Indiqué par Optimizely pour le nouveau Visual Editor." }
+      inline-style:
+        # Listed by Optimizely for the new Visual Editor.
+        { en: "b688a7f1", text: "Indiqué par Optimizely pour le nouveau Visual Editor." }
+      font:
+        # Listed by Optimizely for the new Visual Editor, and often the one missing.
+        { en: "d1940720", text: "Indiqué par Optimizely pour le nouveau Visual Editor, et souvent ce qui manque." }
+fields:
+  account:
+    description:
+      # For cross-domain targeting only. Optimizely's address adds an "a" before it. Left empty, every Optimizely account is allowed.
+      { en: "667a88ea", text: "Pour le ciblage entre domaines seulement. L'adresse d'Optimizely ajoute un « a » devant. Laissé vide, tous les comptes Optimizely sont autorisés." }
+    label:
+      # Your Optimizely account ID
+      { en: "b7db2c45", text: "Votre identifiant de compte Optimizely" }

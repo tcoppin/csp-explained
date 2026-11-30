@@ -4,16 +4,21 @@ category: experimentation
 website: https://www.optimizely.com
 sources:
   - https://docs.optimizely.com/web-experimentation/docs/update-your-site-s-content-security-policies-csp
-lastVerified: 2026-10-28
+lastVerified: 2026-11-30
 confidence: verified
 nonce:
   supported: true
   how: >-
     Put a nonce on the snippet script tag and use 'nonce-…' 'strict-dynamic' in script-src.
     Browsers that support 'strict-dynamic' then only need the nonce.
-notes: >-
-  Cross-domain targeting needs frame-src https://a<account-id>.cdn.optimizely.com
-  (and https://a<account-id>.cdn-pci.optimizely.com with PCI). These depend on your account ID and are not checked here.
+fields:
+  - id: account
+    label: Your Optimizely account ID
+    description: >-
+      For cross-domain targeting only. Optimizely's address adds an "a" before it. Left empty, every Optimizely
+      account is allowed.
+    kind: subdomain
+    example: "0123456789"
 features:
   - id: client
     label: Client script, preview and geotargeting
@@ -38,6 +43,40 @@ features:
       - type: inline-style
         sources: ["'unsafe-inline'"]
         reason: Experiment CSS changes are injected inline.
+  - id: cross-domain
+    label: Cross-domain behavioral targeting
+    requirements:
+      - type: frame
+        sources: ["https://a{account}.cdn.optimizely.com"]
+        reason: Loads your account's frame, for targeting across your domains.
+  - id: cross-domain-pci
+    label: Cross-domain behavioral targeting, with PCI enabled
+    description: As well as the line for cross-domain behavioral targeting.
+    requirements:
+      - type: frame
+        sources: ["https://a{account}.cdn-pci.optimizely.com"]
+        reason: Loads your account's frame from Optimizely's PCI address.
+  - id: visual-editor
+    label: New Visual Editor
+    requirements:
+      - type: script
+        sources: ["'self'", https://*.optimizely.com]
+        reason: Listed by Optimizely for the new Visual Editor.
+      - type: connect
+        sources: [https://*.optimizely.com, wss://*.optimizely.com]
+        reason: Listed by Optimizely for the new Visual Editor.
+      - type: img
+        sources: [https://cdn.optimizely.com]
+        reason: Listed by Optimizely for the new Visual Editor.
+      - type: style
+        sources: [https://*.optimizely.com]
+        reason: Listed by Optimizely for the new Visual Editor.
+      - type: inline-style
+        sources: ["'unsafe-inline'"]
+        reason: Listed by Optimizely for the new Visual Editor.
+      - type: font
+        sources: ["'self'", https://*.optimizely.com]
+        reason: Listed by Optimizely for the new Visual Editor, and often the one missing.
   - id: custom-js-audiences
     label: Audiences with custom JavaScript conditions
     requirements:

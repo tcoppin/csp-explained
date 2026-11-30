@@ -80,6 +80,23 @@ describe('account fields', () => {
     expect(sources(resolveVendor(resolveVendor(matomo), { server: 'stats.shop.example' }))[0]).toEqual(['https://stats.shop.example']);
   });
 
+  it('can follow fixed letters, which a wildcard takes with it', () => {
+    const optimizely: Vendor = {
+      ...piwik,
+      id: 'optimizely',
+      features: [{ id: 'f', label: 'f', default: true, requirements: [{ type: 'frame', sources: ['https://a{account}.cdn.optimizely.com'], reason: 'r' }] }],
+    };
+    for (const typed of ['123', 'a123', 'A123', 'a123.cdn.optimizely.com', 'https://a123.cdn.optimizely.com/client']) {
+      expect(readField(optimizely, field(optimizely), typed), typed).toBe('123');
+    }
+    for (const typed of ['123.cdn.optimizely.com', 'a.cdn.optimizely.com']) expect(readField(optimizely, field(optimizely), typed), typed).toBeUndefined();
+    // Letters of the account's own name stay.
+    expect(readField(optimizely, field(optimizely), 'acme')).toBe('acme');
+    expect(sources(resolveVendor(optimizely, { account: 'a123' }))).toEqual([['https://a123.cdn.optimizely.com']]);
+    // Never a*.cdn…, which no browser accepts.
+    expect(sources(resolveVendor(optimizely))).toEqual([['https://*.cdn.optimizely.com']]);
+  });
+
   it('reach the checks through the selection', () => {
     const [s] = selectionsOf([resolveVendor(matomo)], { matomo: ['tracking', 'server=stats.shop.example'] });
     expect(s!.features.flatMap((f) => f.requirements.flatMap((r) => r.sources))).toContain('https://stats.shop.example');

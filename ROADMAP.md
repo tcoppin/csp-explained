@@ -35,7 +35,6 @@ Contribution rules for the catalogue are in [CONTRIBUTING.md](CONTRIBUTING.md#ve
 
 ### In the catalogue, with known gaps
 
-- [ ] Optimizely: account-specific frame domains (`a<account-id>.cdn.optimizely.com`).
 - [ ] OneTrust: the official page lists domains without directives. Ask OneTrust which directive each domain
       belongs to, and whether the banner needs `'unsafe-inline'` for styles without a nonce.
 - [ ] Didomi: directives aren't named in the docs (SDK host checked in script-src, API host in connect-src);
@@ -264,8 +263,9 @@ Interface:
 ### Features
 
 - [x] **Addresses that depend on the account or the country** (2026-11-30): Google's country domains for Ads and
-      GA4's advertising features (several typed in one field, only those on Google's published list of 187). Console
-      messages and the Tools page's search know every country domain.
+      GA4's advertising features (several typed in one field, only those on Google's published list of 187) and
+      Optimizely's account ID in its cross-domain frames (and its new Visual Editor, missing from the entry).
+      Console messages and the Tools page's search know every country domain.
 - [x] **Catalogue gaps** (2026-11-27): Intercom's EU and Australian workspaces as features of their own (only
       the CDN addresses differ by region, as Intercom's article says), HubSpot's EU1, NA2, NA3 and AP1 data centres
       (calls to action, files, videos and surveys), and YouTube's privacy-enhanced mode (`www.youtube-nocookie.com`,
