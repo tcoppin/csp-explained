@@ -262,6 +262,9 @@ Interface:
 
 ### Features
 
+- [x] **Cloudflare Web Analytics** (2026-11-30): the snippet added by hand (measurements go to
+      `cloudflareinsights.com`) and the script Cloudflare adds by itself (they go to the site's own `/cdn-cgi/rum`).
+      Both script addresses it documents count as allowed: the host, and the full address.
 - [x] **Addresses that depend on the account or the country** (2026-11-30): Google's country domains for Ads and GA4's
       advertising features (several typed in one field, only those on Google's published list of 187), Optimizely's
       account ID in its cross-domain frames (and its new Visual Editor, missing from the entry), Piano Analytics'

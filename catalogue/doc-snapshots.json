@@ -2110,5 +2110,41 @@
     "site-b.com",
     "site.com",
     "xxx-at-o-dev-net-cddc.at-o.net"
+  ],
+  "https://developers.cloudflare.com/web-analytics/faq/": [
+    "'self'",
+    "beacon.min.js",
+    "cloudflareinsights.com",
+    "connect-src",
+    "example.com.br",
+    "fooexample.com",
+    "https://developers.cloudflare.com",
+    "https://static.cloudflareinsights.com",
+    "index.html",
+    "llms-full.txt",
+    "llms.txt",
+    "navigator.sendbeacon",
+    "script-src"
+  ],
+  "https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/": [
+    "https://cloudflareinsights.com",
+    "https://developers.cloudflare.com",
+    "https://static.cloudflareinsights.com",
+    "llms-full.txt",
+    "llms.txt",
+    "performance.getentriesbytype",
+    "performance.timing"
+  ],
+  "https://developers.cloudflare.com/fundamentals/reference/policies-compliances/content-security-policies/": [
+    "'self'",
+    "'unsafe-inline'",
+    "ajax.cloudflare.com",
+    "cloudflareinsights.com",
+    "connect-src",
+    "https://developers.cloudflare.com",
+    "llms-full.txt",
+    "llms.txt",
+    "script-src",
+    "static.cloudflareinsights.com"
   ]
 }

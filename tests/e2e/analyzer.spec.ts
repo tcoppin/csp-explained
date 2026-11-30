@@ -373,6 +373,19 @@ test('a console message about a Google country domain names the Google tool behi
   await expect(page.locator('main')).toContainText('https://www.google.co.uk');
 });
 
+test('console messages about cloudflareinsights.com name Cloudflare Web Analytics and the line to use', async ({ page }) => {
+  await openAnalyzer(page);
+  const messages = [
+    `Refused to load the script 'https://static.cloudflareinsights.com/beacon.min.js?token=abc' because it violates the following Content Security Policy directive: "script-src 'self'".`,
+    `Refused to connect to 'https://cloudflareinsights.com/cdn-cgi/rum' because it violates the following Content Security Policy directive: "connect-src 'self'".`,
+  ];
+  for (const message of messages) {
+    await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(message);
+    await expect(page.getByRole('link', { name: 'Cloudflare Web Analytics' }).first()).toHaveAttribute('href', '/vendors/cloudflare-web-analytics');
+    await expect(page.locator('main')).toContainText(new URL(message.split("'")[1]!).origin);
+  }
+});
+
 test('tools are picked from a searchable multi-select', async ({ page }) => {
   await openAnalyzer(page);
   await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(POLICY);

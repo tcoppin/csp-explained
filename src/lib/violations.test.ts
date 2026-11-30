@@ -1,7 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { requirementsOf } from './catalogue/requirements';
 import { parseVendor } from './catalogue/schema';
+import { checkRequirement } from './csp/compat';
+import { parse } from './csp/parser';
 import { explainGroups, explainViolations } from './violations';
 
 const dir = join(import.meta.dirname, '../../catalogue/vendors');
@@ -21,6 +24,26 @@ describe('explainViolations', () => {
     expect(e.tools.map((t) => `${t.vendor.name} › ${t.feature.id}`)).toEqual(['Contentsquare › product-analytics-us', 'Contentsquare › product-analytics-eu']);
     expect(e.fix).toEqual({ add: ['https://cdn.us.heap-api.com'], directive: 'script-src', created: false, inLines: true });
     expect(e.lines).toEqual(["script-src 'self' 'nonce-n0nce' https://cdn.us.heap-api.com"]);
+  });
+
+  it('names Cloudflare Web Analytics behind its script and its data address', () => {
+    const script = explainOne(`Refused to load the script 'https://static.cloudflareinsights.com/beacon.min.js?token=abc' because it violates the following Content Security Policy directive: "script-src 'self'".`);
+    expect(script.tools[0]!.vendor.name).toBe('Cloudflare Web Analytics');
+    expect(script.lines).toEqual(["script-src 'self' https://static.cloudflareinsights.com"]);
+    const data = explainOne(`Refused to connect to 'https://cloudflareinsights.com/cdn-cgi/rum' because it violates the following Content Security Policy directive: "connect-src 'self'".`);
+    expect(data.tools.map((t) => `${t.vendor.name} › ${t.feature.id}`)).toEqual(['Cloudflare Web Analytics › manual']);
+    expect(data.lines).toEqual(["connect-src 'self' https://cloudflareinsights.com"]);
+  });
+
+  it('accepts both addresses Cloudflare documents for its script: the host and the full address', () => {
+    const vendor = vendors.find((v) => v.id === 'cloudflare-web-analytics')!;
+    for (const feature of vendor.features) {
+      const script = requirementsOf(feature).find((r) => r.type === 'script')!;
+      for (const source of ['static.cloudflareinsights.com', 'https://static.cloudflareinsights.com/beacon.min.js']) {
+        expect(checkRequirement(parse(`script-src ${source}`), script, 'https://site.test').verdict, source).not.toBe('blocked');
+      }
+      expect(checkRequirement(parse("script-src 'self'"), script, 'https://site.test').verdict).toBe('blocked');
+    }
   });
 
   it("uses the tool's documented wildcard, and creates a rule rather than widening default-src", () => {

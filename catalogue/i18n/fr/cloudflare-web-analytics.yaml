@@ -1,0 +1,35 @@
+# fr text for the English entry of the same name. Text only: hosts, types and dates come from English.
+# en: hash of the English text this was translated from (yarn i18n:status fr --write adds it).
+
+notes:
+  # Cloudflare can add this script by itself to sites that go through its proxy, so it may be there without anyone having added it to the pages. Its CSP page allows the script's host, suggested here; its FAQ allows the full address, ending in /beacon.min.js, which is accepted too. Some snippets add a token after a question mark: leave both out of the policy, browsers don't need them.
+  { en: 0d6bfa1f, text: "Cloudflare peut ajouter ce script de lui-même aux sites qui passent par son proxy : il peut donc être là sans que personne ne l'ait ajouté aux pages. Sa page sur la CSP autorise l'hôte du script, proposé ici ; sa FAQ autorise l'adresse complète, qui se termine par /beacon.min.js, acceptée aussi. Certains codes y ajoutent un token après un point d'interrogation : laissez les deux hors de la politique, les navigateurs n'en ont pas besoin." }
+features:
+  manual:
+    description:
+      # For any site. Measurements go to Cloudflare's address.
+      { en: 8a62c310, text: "Pour tous les sites. Les mesures vont à l'adresse de Cloudflare." }
+    label:
+      # Snippet added to your pages
+      { en: dfba80bd, text: "Code ajouté à vos pages" }
+    reasons:
+      script:
+        # Loads the measurement script (beacon.min.js).
+        { en: "83796407", text: "Charge le script de mesure (beacon.min.js)." }
+      connect:
+        # Sends measurements to Cloudflare.
+        { en: c1ecc15c, text: "Envoie les mesures à Cloudflare." }
+  automatic:
+    description:
+      # For sites that go through Cloudflare's proxy. Measurements go to your own site, at /cdn-cgi/rum.
+      { en: 39813bf1, text: "Pour les sites qui passent par le proxy de Cloudflare. Les mesures vont à votre propre site, à l'adresse /cdn-cgi/rum." }
+    label:
+      # Added automatically by Cloudflare
+      { en: e3c396a7, text: "Ajouté automatiquement par Cloudflare" }
+    reasons:
+      script:
+        # Loads the measurement script (beacon.min.js).
+        { en: "83796407", text: "Charge le script de mesure (beacon.min.js)." }
+      connect:
+        # Sends measurements to your own site.
+        { en: 9f24830b, text: "Envoie les mesures à votre propre site." }

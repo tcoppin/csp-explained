@@ -1,0 +1,39 @@
+id: cloudflare-web-analytics
+name: Cloudflare Web Analytics
+category: analytics
+website: https://www.cloudflare.com/web-analytics/
+sources:
+  - https://developers.cloudflare.com/web-analytics/faq/
+  - https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/
+  - https://developers.cloudflare.com/fundamentals/reference/policies-compliances/content-security-policies/
+lastVerified: 2026-11-30
+confidence: verified
+notes: >-
+  Cloudflare can add this script by itself to sites that go through its proxy, so it may be there without anyone
+  having added it to the pages. Its CSP page allows the script's host, suggested here; its FAQ allows the full
+  address, ending in /beacon.min.js, which is accepted too. Some snippets add a token after a question mark: leave
+  both out of the policy, browsers don't need them.
+features:
+  - id: manual
+    label: Snippet added to your pages
+    description: For any site. Measurements go to Cloudflare's address.
+    default: true
+    requirements:
+      - type: script
+        sources: [https://static.cloudflareinsights.com]
+        probe: https://static.cloudflareinsights.com/beacon.min.js
+        reason: Loads the measurement script (beacon.min.js).
+      - type: connect
+        sources: [https://cloudflareinsights.com]
+        reason: Sends measurements to Cloudflare.
+  - id: automatic
+    label: Added automatically by Cloudflare
+    description: For sites that go through Cloudflare's proxy. Measurements go to your own site, at /cdn-cgi/rum.
+    requirements:
+      - type: script
+        sources: [https://static.cloudflareinsights.com]
+        probe: https://static.cloudflareinsights.com/beacon.min.js
+        reason: Loads the measurement script (beacon.min.js).
+      - type: connect
+        sources: ["'self'"]
+        reason: Sends measurements to your own site.

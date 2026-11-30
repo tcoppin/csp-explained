@@ -255,7 +255,7 @@ test('the catalogue folds each category, naming its tools, and a search opens th
 
   // Folded: the category stays a heading, said with its count and the names of its tools.
   const heard = await readAloud(page, 'section[data-group]:nth-of-type(2) summary');
-  expect(heard).toEqual(expect.arrayContaining(['heading, Analytics, level 2', '8 tools', 'Amplitude, Google Analytics 4, HubSpot, Matomo (on your own server), Piano Analytics, Piwik PRO, PostHog, and Segment (Analytics.js)']));
+  expect(heard).toEqual(expect.arrayContaining(['heading, Analytics, level 2', '9 tools', 'Amplitude, Cloudflare Web Analytics, Google Analytics 4, HubSpot, Matomo (on your own server), Piano Analytics, Piwik PRO, PostHog, and Segment (Analytics.js)']));
   await expect(page.getByRole('link', { name: 'Amplitude' })).toBeHidden();
 
   // Opened from the keyboard.
