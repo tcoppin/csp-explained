@@ -15,6 +15,14 @@ ideas to `ROADMAP.md`, not here.
   with the `Co-Authored-By` line. Don't push or deploy unless asked.
 - Before saying a UI change is done, build it and look at it: Playwright screenshots of desktop, mobile
   (390 px) and both themes, saved in the scratchpad.
+- Desktop and mobile screenshots aren't enough for a layout. After any change to CSS or markup that affects one,
+  and before committing: measure the page and the changed block (`scrollWidth - clientWidth`) every 4 to 8 px from
+  320 to 1400 px, on the production build, with long addresses, for each audience and language, in Chromium, Firefox
+  and WebKit, on every page that shares the styles. Add a tablet screenshot (768 px). Make sure what is measured is
+  on the page. `tooWide` (`tests/e2e/helpers.ts`) does it in Chromium; its tests must fail without the fix.
+- Before every Playwright run, even of one test, check that nothing listens on port 4321
+  (`lsof -nP -iTCP:4321 -sTCP:LISTEN`): Playwright would test that server instead of the build. If something does,
+  don't run the tests and don't stop it: ask the owner.
 - When a choice is a matter of taste (palette, layout), show options rendered on the real pages and let them pick.
 - Every new feature or redesign comes with its accessibility tests in the same commit (CONTRIBUTING.md ›
   Accessibility): `readAloud` for what is shown by colour or marks, `announced` for what changes, `toBeFocused` when
@@ -147,6 +155,15 @@ A change is ready when all of these pass: `yarn test`, `yarn check`, `yarn build
   was lost (on `body`) or is still on the control that was pressed.
 - **High-contrast mode puts a plate in the page's colour behind text.** A background in system colours (`Highlight`,
   `Mark`) needs `forced-color-adjust: none`, or its text disappears behind the plate.
+- **`overflow-wrap: anywhere` also changes column sizes.** It shrinks an element's minimum width, so the grid, flex
+  and table columns around it move: on the explanation, it fixed phones and made tablets scroll sideways. `body` has
+  `break-word`, which wraps long words without that. Columns that hold addresses use `minmax(0, 1fr)`; keep
+  `anywhere` for what must shrink (a value in a flex row or a table cell). Columns that hold words, like buttons, use
+  `auto`: in `minmax(0, 1fr)`, `break-word` cuts a word wider than its column in two (`splitWords` looks for it).
+- **A layout that fits here can fail on CI.** Linux breaks lines elsewhere, so a check at one width passes or fails by
+  luck: check a range of widths (`tooWide`). Don't add a wait or leave widths out to make it pass: find the cause.
+- **Two rules of the same specificity win by their order in the built CSS**, which can differ from the imports'. A
+  component's rule that must beat a shared one names both classes (`.allow-map.change-map .via`).
 - **The CloudFormation execution role is narrow** (`infra/iam/cfn-execution-policy.json`). A new kind of AWS resource
   needs that policy extended first. It can't attach managed policies: give roles inline policies (`grant*`).
 
