@@ -2,8 +2,8 @@
 # en: hash of the English text this was translated from (yarn i18n:status fr --write adds it).
 
 notes:
-  # Covers the SDK loaded from Piano's CDN. Your collection domain has the form xxxxxxx.pa-cd.com and is checked here as https://*.pa-cd.com. The page doesn't cover a self-hosted SDK or a custom collection domain (CDDC), where your own hosts are needed instead, and doesn't mention nonces.
-  { en: aaacd4bc, text: "Couvre le SDK chargé depuis le CDN de Piano. Votre domaine de collecte a la forme xxxxxxx.pa-cd.com et il est vérifié ici comme https://*.pa-cd.com. La page ne couvre ni un SDK auto-hébergé ni un domaine de collecte personnalisé (CDDC), qui demandent vos propres hôtes, et ne parle pas des nonces." }
+  # Your collection domain at Piano has the form xxxxxxx.pa-cd.com and is checked here as https://*.pa-cd.com. Piano's pages on custom collection domains (CDDC, checked 2026-11-30) say the SDK loads from yours and the data goes to it, without naming directives: here, script-src and connect-src. The docs don't cover an SDK hosted on your own server, and don't mention nonces.
+  { en: "a5df6292", text: "Votre domaine de collecte chez Piano a la forme xxxxxxx.pa-cd.com et il est vérifié ici comme https://*.pa-cd.com. Les pages de Piano sur les domaines de collecte personnalisés (CDDC, vérifiées le 2026-11-30) disent que le SDK se charge depuis le vôtre et que les données y sont envoyées, sans nommer de directives : ici, script-src et connect-src. La documentation ne couvre pas un SDK hébergé sur votre propre serveur et ne parle pas des nonces." }
 features:
   sdk:
     label:
@@ -19,3 +19,28 @@ features:
       connect:
         # Sends events to your collection domain.
         { en: 3b3c8b45, text: "Envoie les événements à votre domaine de collecte." }
+  custom-domain:
+    description:
+      # Pick it instead of "JavaScript SDK" when the SDK loads from your custom domain too.
+      { en: "bcca0ef0", text: "À choisir à la place de « SDK JavaScript » quand le SDK se charge aussi depuis votre domaine personnalisé." }
+    label:
+      # Custom collection domain (CDDC)
+      { en: "62a2404c", text: "Domaine de collecte personnalisé (CDDC)" }
+    reasons:
+      script:
+        # Loads the Piano Analytics SDK from your custom domain.
+        { en: "f16f9ca5", text: "Charge le SDK Piano Analytics depuis votre domaine personnalisé." }
+      inline-script:
+        # The install snippet is an inline script.
+        { en: "3458ae8e", text: "Le snippet d'installation est un script dans la page." }
+      connect:
+        # Sends events to your custom domain.
+        { en: "2c4b99dd", text: "Envoie les événements à votre domaine personnalisé." }
+fields:
+  collection-domain:
+    description:
+      # Only with Piano's custom domain data collection (CDDC): the collectDomain of your Piano configuration. Until it is typed, its lines aren't in the policy.
+      { en: "0db93faa", text: "Seulement avec la collecte sur domaine personnalisé de Piano (CDDC) : le collectDomain de votre configuration Piano. Tant qu'il n'est pas rempli, ses lignes ne sont pas dans la politique." }
+    label:
+      # Your custom collection domain
+      { en: "e65ee078", text: "Votre domaine de collecte personnalisé" }

@@ -4,12 +4,23 @@ category: analytics
 website: https://piano.io
 sources:
   - https://developers.piano.io/analytics/data-collection/sdks/javascript/
+  - https://docs.piano.io/en/analytics/custom-domain-data-collection-cddc-overview
+  - https://docs.piano.io/en/analytics/cddc-piano-managed-configuration-guide
 lastVerified: 2026-10-29
 confidence: partial
 notes: >-
-  Covers the SDK loaded from Piano's CDN. Your collection domain has the form xxxxxxx.pa-cd.com and is
-  checked here as https://*.pa-cd.com. The page doesn't cover a self-hosted SDK or a custom collection
-  domain (CDDC), where your own hosts are needed instead, and doesn't mention nonces.
+  Your collection domain at Piano has the form xxxxxxx.pa-cd.com and is checked here as https://*.pa-cd.com. Piano's
+  pages on custom collection domains (CDDC, checked 2026-11-30) say the SDK loads from yours and the data goes to
+  it, without naming directives: here, script-src and connect-src. The docs don't cover an SDK hosted on your own
+  server, and don't mention nonces.
+fields:
+  - id: collection-domain
+    label: Your custom collection domain
+    description: >-
+      Only with Piano's custom domain data collection (CDDC): the collectDomain of your Piano configuration. Until
+      it is typed, its lines aren't in the policy.
+    kind: host
+    example: ignis.example.com
 features:
   - id: sdk
     label: JavaScript SDK
@@ -24,3 +35,16 @@ features:
       - type: connect
         sources: [https://*.pa-cd.com]
         reason: Sends events to your collection domain.
+  - id: custom-domain
+    label: Custom collection domain (CDDC)
+    description: Pick it instead of "JavaScript SDK" when the SDK loads from your custom domain too.
+    requirements:
+      - type: script
+        sources: ["https://{collection-domain}"]
+        reason: Loads the Piano Analytics SDK from your custom domain.
+      - type: inline-script
+        sources: ["'unsafe-inline'"]
+        reason: The install snippet is an inline script.
+      - type: connect
+        sources: ["https://{collection-domain}"]
+        reason: Sends events to your custom domain.

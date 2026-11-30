@@ -39,8 +39,8 @@ Contribution rules for the catalogue are in [CONTRIBUTING.md](CONTRIBUTING.md#ve
       belongs to, and whether the banner needs `'unsafe-inline'` for styles without a nonce.
 - [ ] Didomi: directives aren't named in the docs (SDK host checked in script-src, API host in connect-src);
       confirm with Didomi. Its documented nonce covers injected styles only.
-- [ ] Piano Analytics: the official page covers the CDN-hosted SDK only; add a self-hosted SDK and custom
-      collection domains (CDDC) if Piano documents them.
+- [ ] Piano Analytics: add an SDK hosted on the site's own server if Piano documents it. Custom collection domains
+      (CDDC) are in, but Piano doesn't name their directives: confirm with Piano.
 - [ ] Font Awesome: the public docs only name `kit.fontawesome.com`, not the hosts a Kit loads icons and fonts from,
       and give no CDN address for version 6 or later.
 - [ ] Vue: the docs don't say what the in-browser template compiler (`vue.global.js`) needs (`'unsafe-eval'`?).
@@ -263,9 +263,10 @@ Interface:
 ### Features
 
 - [x] **Addresses that depend on the account or the country** (2026-11-30): Google's country domains for Ads and
-      GA4's advertising features (several typed in one field, only those on Google's published list of 187) and
-      Optimizely's account ID in its cross-domain frames (and its new Visual Editor, missing from the entry).
-      Console messages and the Tools page's search know every country domain.
+      GA4's advertising features (several typed in one field, only those on Google's published list of 187),
+      Optimizely's account ID in its cross-domain frames (and its new Visual Editor, missing from the entry), and
+      Piano Analytics' custom collection domain. Console messages and the Tools page's search know every country
+      domain.
 - [x] **Catalogue gaps** (2026-11-27): Intercom's EU and Australian workspaces as features of their own (only
       the CDN addresses differ by region, as Intercom's article says), HubSpot's EU1, NA2, NA3 and AP1 data centres
       (calls to action, files, videos and surveys), and YouTube's privacy-enhanced mode (`www.youtube-nocookie.com`,

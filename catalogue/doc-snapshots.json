@@ -310,6 +310,7 @@
     "https://tag.aticdn.net",
     "https://xxxxxxx.pa-cd.com",
     "mysite.com",
+    "pa-cd.com",
     "pa.refresh",
     "page.display",
     "piano-analytics.js",
@@ -2092,5 +2093,22 @@
     "google.tt",
     "google.vu",
     "google.ws"
+  ],
+  "https://docs.piano.io/en/analytics/custom-domain-data-collection-cddc-overview": [
+    "ignis.yoursite.com"
+  ],
+  "https://docs.piano.io/en/analytics/cddc-piano-managed-configuration-guide": [
+    "*.yourdomain.com",
+    "analytics.yourdomain.com",
+    "data.yourdomain.com",
+    "https://analytics.piano.io",
+    "ignis.yourdomain.com",
+    "laguna.yourdomain.com",
+    "nox.site.com",
+    "nox.yourdomain.com",
+    "pa.setconfigurations",
+    "site-b.com",
+    "site.com",
+    "xxx-at-o-dev-net-cddc.at-o.net"
   ]
 }
