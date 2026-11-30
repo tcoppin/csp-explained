@@ -130,6 +130,8 @@ button.tok:hover {
 /* The policy next to the explanation of the part picked in it (stacked on narrow screens) */
 .decoded-grid {
   display: grid;
+  /* Never wider than the page, whatever the length of an address */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
 }

@@ -8,6 +8,8 @@
 .explanation h3 {
   font-size: var(--step-2);
   margin-bottom: 0.25rem;
+  /* Room for the highlight's own padding (.tok), which Chromium leaves out when it breaks a long address */
+  padding-right: 0.25em;
 }
 .explanation .crumb {
   display: flex;

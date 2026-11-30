@@ -386,7 +386,7 @@ test('console messages about cloudflareinsights.com name Cloudflare Web Analytic
   }
 });
 
-test("an address with a query still allows its tool, and the part browsers ignore is said", async ({ page }) => {
+test("an address with a query still allows its tool, and the part browsers ignore is said", async ({ page, isMobile }) => {
   await openAnalyzer(page);
   const value = 'https://static.cloudflareinsights.com/beacon.min.js?token=abc';
   await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(`script-src ${value}; connect-src https://cloudflareinsights.com`);
@@ -403,6 +403,20 @@ test("an address with a query still allows its tool, and the part browsers ignor
   await expect(explanation.getByRole('note')).toContainText('Browsers ignore everything from the first');
   expect(await explanation.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
   await page.keyboard.press('Escape');
+
+  // At any width, side by side or stacked: where lines break depends on the width and on the system's text rendering.
+  if (!isMobile) {
+    const tooWide: string[] = [];
+    for (let width = 660; width <= 1300; width += 8) {
+      await page.setViewportSize({ width, height: 800 });
+      const [inPage, inExplanation] = await page.evaluate(() =>
+        [document.documentElement, document.querySelector('#explanation')!].map((e) => e.scrollWidth - e.clientWidth),
+      );
+      if (inPage || inExplanation) tooWide.push(`${width}: page ${inPage}, explanation ${inExplanation}`);
+    }
+    expect(tooWide).toEqual([]);
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
 
   await page.getByRole('tab', { name: /Will my tools work/ }).click();
   await page.getByRole('combobox', { name: 'Add a tool' }).fill('cloudflare web');
