@@ -1,6 +1,7 @@
 {
   "https://docs.abtasty.com/client-side/tag/troubleshootings/tag-troubleshooting-csp": [
     "*.abtasty.com",
+    "abtasty.com",
     "connect-src",
     "dcinfos-cache.abtasty.com",
     "default-src",
@@ -531,6 +532,7 @@
     "document.body",
     "document.queryselector",
     "event.detail.errors",
+    "htmx-request.htmx",
     "htmx.config.addedclass",
     "htmx.config.alloweval",
     "htmx.config.allownestedoobswaps",
@@ -580,6 +582,7 @@
     "https://demo.htmx.org",
     "index.js",
     "intercooler.js",
+    "min.js",
     "myserver.com",
     "org.htmx.cache",
     "this.setcustomvalidity",
@@ -778,6 +781,7 @@
     "b.year",
     "console.log",
     "console.warn",
+    "d.ts",
     "d1.add",
     "d1.asmilliseconds",
     "d1.clone",
@@ -1216,6 +1220,7 @@
     "https://ga.system.jspm.io",
     "jspm.dev",
     "jspm.io",
+    "meta.url",
     "module.exports",
     "node.js",
     "package.json",
@@ -1251,6 +1256,7 @@
     "lit.litelement",
     "map.imports",
     "map.scopes",
+    "meta.hot",
     "node.js",
     "object.assign",
     "object.entries",
@@ -1391,6 +1397,7 @@
   ],
   "https://docs.hcaptcha.com/": [
     "connect-src",
+    "d.ts",
     "frame-src",
     "hcaptcha.com",
     "http://test.mydomain.com",
@@ -1600,7 +1607,8 @@
     "img-src",
     "llms.txt",
     "script-src",
-    "tagcommander.com"
+    "tagcommander.com",
+    "trustcommander.net"
   ],
   "https://help.tawk.to/article/why-are-images-not-showing-up-in-the-widget": [
     "*.tawk.to",

@@ -20,7 +20,8 @@ type Snapshots = Record<string, string[]>;
 
 const DIRECTIVE = /\b[a-z]+-src(?:-elem|-attr)?\b|\b(?:frame-ancestors|form-action|base-uri|upgrade-insecure-requests)\b/g;
 const KEYWORD = /'(?:self|none|unsafe-inline|unsafe-eval|strict-dynamic|unsafe-hashes|wasm-unsafe-eval)'/g;
-const HOST = /(?<![\w.*/-])(?:(?:https?|wss?):\/\/)?(?:\*\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi;
+/** A host, also when a list writes it with a dot first, as Google's country domains (`.google.fr`). */
+const HOST = /(?:(?<![\w.*/-])|(?<=(?:^|\s)\.))(?:(?:https?|wss?):\/\/)?(?:\*\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi;
 /** Domains reserved for documentation (RFC 2606): vendors use them as placeholders for your own site. */
 const PLACEHOLDER = /(?:^|[/.])example(?:\.(?:com|net|org))?$/;
 

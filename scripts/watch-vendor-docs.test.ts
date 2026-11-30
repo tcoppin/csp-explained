@@ -28,6 +28,10 @@ describe('extractTokens', () => {
     ]);
   });
 
+  it('reads domains written with a dot first', () => {
+    expect(extractTokens('.google.com .google.co.uk\n.google.fr')).toEqual(['google.co.uk', 'google.com', 'google.fr']);
+  });
+
   it('ignores the placeholder domains reserved for documentation', () => {
     const html = `<p>img-src https://www.example.com, sgtm.example.com, cdn.example.org, tag.shop.example
       and https://examples.vendor.com, notexample.com</p>`;
