@@ -195,6 +195,21 @@ test("Google's country domains are typed in one field, and only those on Google'
   await expect(fresh.locator('.preview-policy')).toContainText('https://www.google.co.uk');
 });
 
+for (const tool of ['Google Analytics 4', 'Google Ads']) {
+  test(`${tool} sends to a tagging server on a subdomain once its address is typed`, async ({ page }) => {
+    await openBuilder(page, '/build#b=allowlist&step=tools');
+    await pickTool(page, tool);
+    await page.getByRole('combobox', { name: 'Add a tool' }).press('Escape');
+    await page.getByRole('checkbox', { name: 'Server-side tagging, on a subdomain' }).check();
+    const field = page.getByRole('textbox', { name: "Your tagging server's address" });
+    await expect(field).toHaveAccessibleDescription(/on a subdomain of your site/);
+    await field.fill('sgtm.shop.example');
+    for (const directive of ['img-src', 'connect-src', 'frame-src']) {
+      await expect(page.locator('.preview-policy')).toContainText(new RegExp(`${directive} [^;]*https://sgtm\\.shop\\.example`));
+    }
+  });
+}
+
 test('with a nonce, the builder explains the placeholder and what waits on it', async ({ page }) => {
   await openBuilder(page, '/build#b=nonce&n=inline-scripts&step=review');
   await expect(page.locator('.policy')).toContainText("'nonce-REPLACE_PER_PAGE' 'strict-dynamic'");
