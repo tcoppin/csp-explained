@@ -1,7 +1,7 @@
 /** The analyzer (home page): reading a policy, its views, tools, reports, links and history. */
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { test, expect, watchErrors, openAnalyzer, pickTool, policyAction, readAloud, announced, paste, stubPrint, printed, CONSOLE, POLICY, HELLO, HELLO_HASH } from './helpers';
+import { test, expect, watchErrors, openAnalyzer, pickTool, policyAction, readAloud, announced, tooWide, paste, stubPrint, printed, CONSOLE, POLICY, HELLO, HELLO_HASH } from './helpers';
 
 test('explains a policy, checks a tool and writes the IT request', async ({ page }) => {
   const errors = watchErrors(page);
@@ -405,18 +405,7 @@ test("an address with a query still allows its tool, and the part browsers ignor
   await page.keyboard.press('Escape');
 
   // At any width, side by side or stacked: where lines break depends on the width and on the system's text rendering.
-  if (!isMobile) {
-    const tooWide: string[] = [];
-    for (let width = 660; width <= 1300; width += 8) {
-      await page.setViewportSize({ width, height: 800 });
-      const [inPage, inExplanation] = await page.evaluate(() =>
-        [document.documentElement, document.querySelector('#explanation')!].map((e) => e.scrollWidth - e.clientWidth),
-      );
-      if (inPage || inExplanation) tooWide.push(`${width}: page ${inPage}, explanation ${inExplanation}`);
-    }
-    expect(tooWide).toEqual([]);
-    await page.setViewportSize({ width: 1280, height: 720 });
-  }
+  if (!isMobile) expect(await tooWide(page, 'explanation', { selector: '#explanation' })).toEqual([]);
 
   await page.getByRole('tab', { name: /Will my tools work/ }).click();
   await page.getByRole('combobox', { name: 'Add a tool' }).fill('cloudflare web');

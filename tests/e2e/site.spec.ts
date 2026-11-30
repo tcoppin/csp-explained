@@ -1,7 +1,7 @@
 /** Every page: header, theme, links, metadata, our own CSP, phone widths and accessibility. */
 import type { Page } from '@playwright/test';
 import { violationRecord } from '../../src/own-violations';
-import { test, expect, watchErrors, openAnalyzer, openComparator, inEveryLanguage, CONSOLE, POLICY, accessibilityProblems, invisibleStates, COMPARE_EXAMPLE, openReader } from './helpers';
+import { test, expect, watchErrors, openAnalyzer, openBuilder, openComparator, inEveryLanguage, CONSOLE, POLICY, accessibilityProblems, invisibleStates, splitWords, tooWide, COMPARE_EXAMPLE, openReader } from './helpers';
 
 test('no word is glued to a link or inline code on any page', async ({ page }) => {
   // About 150 pages: more than the default 30 seconds on CI's two-core runners.
@@ -328,4 +328,104 @@ test('in high-contrast mode, every chosen tab, option, page and part still shows
     });
   }
   expect(hidden).toEqual([]);
+});
+
+test('no page or view scrolls sideways, at any width', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'It sets the width itself, phones included.');
+  test.setTimeout(180_000);
+  const found: string[] = [];
+  await everyView(page, async (where) => {
+    found.push(...(await tooWide(page, where)));
+  });
+  expect(found).toEqual([]);
+});
+
+for (const lang of ['', '/fr']) {
+  test(`the tools keep a long address within the page, at any width (${lang || '/en'})`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'It sets the width itself, phones included.');
+    test.setTimeout(180_000);
+    // Nothing in it lets a line break, as in real addresses of tags. The second one is read without its query.
+    const long = `https://${'long-subdomain-'.repeat(3)}name.example.com/${'averylongfoldername'.repeat(3)}/script.min.js`;
+    const policy = `default-src 'self'; script-src ${long} ${long}?token=1 'unsafe-inline'; connect-src ${long}; not-a-directive ${long}`;
+    const b64 = (text: string) => Buffer.from(text, 'utf8').toString('base64url');
+    const found: string[] = [];
+    const check = async (where: string, selector?: string) => {
+      found.push(...(await tooWide(page, where, selector ? { selector } : {})));
+    };
+    /** Every view, for each audience: some texts are only there for developers and security teams. */
+    const everyTab = async (where: string) => {
+      const audiences = page.getByRole('radio', { name: /^(Everyone|Developers|Security|Tout le monde|Développeurs|Sécurité)$/ });
+      await expect(audiences).toHaveCount(3);
+      for (const audience of await audiences.all()) {
+        await audience.click();
+        for (const tab of await page.getByRole('tab').all()) {
+          await tab.click();
+          await check(`${where}, ${await audience.innerText()}, ${await tab.innerText()}`);
+        }
+      }
+    };
+
+    // jsDelivr has a long address in its warning, PostHog a long name in its notes.
+    await openAnalyzer(page, `${lang || '/'}#p=${b64(policy)}&v=jsdelivr:whole-host,posthog:tracking`);
+    await everyTab('analyzer');
+    await page.getByRole('tab').first().click();
+    await page.locator('button.tok', { hasText: 'token=1' }).click();
+    await check('analyzer, explanation', '#explanation');
+    await page.getByRole('tab').nth(2).click();
+    await expect(page.locator('.vendor-result')).toHaveCount(2);
+
+    // Another page first: a link to the same page with another fragment doesn't load it again.
+    await page.goto(`${lang}/about`);
+    await openAnalyzer(page, lang || '/');
+    await page.locator('textarea').first().fill(`Refused to load the script '${long}' because it violates the following Content Security Policy directive: "script-src 'self'".`);
+    await page.locator('.violations').waitFor();
+    await check('analyzer, console message');
+
+    await openComparator(page, `${lang}/compare#b=${b64("default-src 'self'")}&a=${b64(policy)}`);
+    await page.locator('.change-map').first().waitFor();
+    await everyTab('comparator');
+
+    await openBuilder(page, `${lang}/build#b=policy&p=${b64(policy)}&v=hotjar:tracking&step=review`);
+    await page.locator('.decoded-grid button.tok', { hasText: 'token=1' }).click();
+    await check('builder, review');
+    await check('builder, review', '.explanation');
+    expect(found).toEqual([]);
+  });
+}
+
+test('no word is cut in two on phones and tablets', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'It sets the width itself, phones included.');
+  test.setTimeout(120_000);
+  const analysis = `/#p=${Buffer.from(POLICY, 'utf8').toString('base64url')}`;
+  const pages = ['/', analysis, '/build', '/build#b=allowlist&v=hotjar:tracking&step=review', '/compare', COMPARE_EXAMPLE, '/reports', '/find-my-csp', '/learn', '/directives', '/directives/script-src', '/nonces', '/reporting', '/trusted-types', '/vendors', '/vendors/optimizely', '/about'];
+  const found: string[] = [];
+  for (const path of pages.flatMap((p) => [p, `/fr${p === '/' ? '' : p.replace(/^\/#/, '#')}`])) {
+    // Another page first: a link to the same page with another fragment doesn't load it again.
+    await page.goto('/404');
+    await page.goto(path);
+    await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
+    if (path.includes('#')) await page.getByRole('tab').or(page.locator('.decoded-grid')).first().waitFor();
+    for (const width of [320, 344, 360, 390, 768]) {
+      await page.setViewportSize({ width, height: 800 });
+      found.push(...(await splitWords(page)).map((word) => `${path.slice(0, 25)} at ${width}px: ${word}`));
+    }
+  }
+  expect(found).toEqual([]);
+});
+
+test('no tool or directive page scrolls sideways', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'It sets the width itself, phones included.');
+  test.setTimeout(120_000);
+  const paths: string[] = [];
+  for (const list of ['/vendors', '/directives']) {
+    await page.goto(list);
+    paths.push(...(await page.locator(`main a[href^="${list}/"]`).evaluateAll((as) => as.map((a) => a.getAttribute('href')!))));
+  }
+  expect(paths.length).toBeGreaterThan(80);
+  const found: string[] = [];
+  for (const path of inEveryLanguage([...new Set(paths)])) {
+    await page.goto(path);
+    found.push(...(await tooWide(page, path, { widths: [320, 360, 390, 480, 600, 768, 960, 1280] })));
+  }
+  expect(found).toEqual([]);
 });

@@ -90,6 +90,10 @@ a person with a real screen reader.
   (`everyView` in `tests/e2e/site.spec.ts`).
 - **High-contrast mode**: every chosen tab, option, current page and picked part is pictured, then pictured again
   with only that state turned off; identical pictures mean the state can't be seen (`invisibleStates`).
+- **No sideways scrolling**, from 320 to 1400 px wide: each page and view in `everyView`, and the analyzer, the
+  comparator and the builder's last step with addresses too long for a line (every tab of the first two, for each
+  audience), in both languages; every tool and directive page, at common widths (`tooWide`). On phones and tablets,
+  no word is cut in two on the main pages either (`splitWords`): buttons and labels have room for their words.
 - **A virtual screen reader** ([Guidepup](https://www.guidepup.dev/docs/virtual)), loaded into the built pages with
   our CSP still enforced. `readAloud(page, selector)` gives what a screen reader says going through part of a page,
   `announced(page, action)` what it says by itself while something happens. It reads the accessibility tree the way
@@ -108,7 +112,8 @@ Each in the spec of the area it touches, in the same commit as the change:
 3. **The focus is never lost.** When an action removes or replaces the control that had the focus, the focus goes
    to the start of what replaced it (a heading with `tabIndex={-1}`, or the field to type in). A test checks
    where it lands with `toBeFocused()`.
-4. **A new page or view** goes in `everyView`, so axe and the high-contrast test run on it.
+4. **A new page or view** goes in `everyView`, so axe, the high-contrast test and the width test run on it. One
+   that shows addresses also goes in the long address test.
 5. **A new tool or a redesign of one** gets the manual check below before it ships. What to listen for in it goes
    in [docs/screen-reader-check.md](docs/screen-reader-check.md), under its page.
 

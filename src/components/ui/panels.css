@@ -95,7 +95,8 @@ textarea.code:focus {
   /* Explain it for: the label, then the three choices on one row */
   .toolbar .audience {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* As wide as their words need, so none is cut in two */
+    grid-template-columns: repeat(3, auto);
     width: 100%;
     margin-left: 0;
   }

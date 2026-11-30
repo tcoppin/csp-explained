@@ -52,6 +52,11 @@
 .change-line > .chips {
   min-width: 0;
 }
+/* A value on its own in the row (rules that aren't about loading): the table's column can't be narrower than it */
+.change-line > code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .change-label {
   font-size: var(--step--1);
   font-weight: 700;
@@ -68,7 +73,8 @@
   text-decoration-color: var(--bad);
   text-decoration-thickness: 2px;
 }
-.change-map .via {
+/* Both classes: results.css, whose rule keeps it on one line, may come later in the built CSS */
+.allow-map.change-map .via {
   display: block;
   white-space: normal;
 }

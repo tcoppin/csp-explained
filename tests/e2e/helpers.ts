@@ -120,6 +120,48 @@ export const HELLO = "alert('Hello, world.');";
 
 export const HELLO_HASH = "'sha256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng='";
 
+/** Every width checked for a layout: phones to wide screens, close enough to meet each place a line can break. */
+export const EVERY_WIDTH = Array.from({ length: (1400 - 320) / 8 + 1 }, (_, i) => 320 + i * 8);
+
+/**
+ * Widths at which the page (or `selector`, when given) is wider than its box, so it scrolls sideways or its content
+ * sticks out. One line each. Where lines break depends on the width and on the system's text rendering: a layout
+ * that fits at one width on one machine may not on another. The window gets its size back afterwards.
+ */
+export async function tooWide(page: Page, where: string, { widths = EVERY_WIDTH, selector = 'html' } = {}): Promise<string[]> {
+  const size = page.viewportSize()!;
+  const found: string[] = [];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    // Waits for the element: one that isn't in the page would pass without being measured.
+    const extra = await page.locator(selector).first().evaluate((e) => e.scrollWidth - e.clientWidth);
+    if (extra > 0) found.push(`${where}: ${selector} ${extra}px too wide at ${width}px`);
+  }
+  await page.setViewportSize(size);
+  return found;
+}
+
+/** Words cut over two lines on the page as it is now, code and addresses aside: their box is too narrow for them. */
+export function splitWords(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const found = new Set<string>();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const el = node.parentElement;
+      if (!el?.getClientRects().length || el.closest('code, pre, textarea, script, style, .visually-hidden')) continue;
+      // Addresses in the copy may be cut: only text without one is looked at.
+      for (const word of node.textContent!.matchAll(/(?<![^\s(«"“])\p{L}{4,}(?![^\s.,:;!?)»"”])/gu)) {
+        const range = document.createRange();
+        range.setStart(node, word.index);
+        range.setEnd(node, word.index + word[0].length);
+        const lines = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+        if (lines.size > 1) found.add(word[0]);
+      }
+    }
+    return [...found];
+  });
+}
+
 /** WCAG 2.2 A and AA problems axe finds on the page as it is now, one line each. */
 export async function accessibilityProblems(page: Page, where: string): Promise<string[]> {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

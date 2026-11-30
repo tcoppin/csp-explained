@@ -194,6 +194,9 @@ html:not(.js) [data-js-only] {
 }
 
 body {
+  /* A long address or name wraps rather than running past the edge. Not `anywhere`, which also narrows the columns
+     around it: grid columns that hold one use minmax(0, 1fr). */
+  overflow-wrap: break-word;
   accent-color: var(--action);
   margin: 0;
   background: var(--paper);
