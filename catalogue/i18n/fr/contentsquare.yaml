@@ -2,8 +2,8 @@
 # en: hash of the English text this was translated from (yarn i18n:status fr --write adds it).
 
 notes:
-  # Cross-domain tracking through your own frame host (frame-src csxd.<your domain>, one per domain) depends on your domains and is not checked here; only the frame hosted by Contentsquare is. If your security rules forbid wildcards, Contentsquare provides a list of hosts for your project on request.
-  { en: f8638aaa, text: "Le suivi entre domaines par votre propre hôte de cadre (frame-src csxd.<votre domaine>, un par domaine) dépend de vos domaines et n'est pas vérifié ici ; seul le cadre hébergé par Contentsquare l'est. Si vos règles de sécurité interdisent les jokers, Contentsquare fournit sur demande la liste des hôtes de votre projet." }
+  # If your security rules forbid wildcards, Contentsquare provides a list of hosts for your project on request.
+  { en: "77a9a018", text: "Si vos règles de sécurité interdisent les jokers, Contentsquare fournit sur demande la liste des hôtes de votre projet." }
 features:
   experience-analytics:
     label:
@@ -135,7 +135,26 @@ features:
       font:
         # Loads the Visual Labeler's fonts from the EU.
         { en: 4f9f7b60, text: "Charge les polices du Visual Labeler depuis l'Europe." }
+  cross-domain-own:
+    description:
+      # Instead of the frame hosted by Contentsquare.
+      { en: "f7667614", text: "À la place du cadre hébergé par Contentsquare." }
+    label:
+      # Cross-domain tracking (frames on your own domains)
+      { en: "4487ae2c", text: "Suivi entre domaines (cadres sur vos propres domaines)" }
+    reasons:
+      frame:
+        # Loads the frames that link sessions across domains.
+        { en: "893dc5f2", text: "Charge les cadres qui relient les sessions entre domaines." }
 nonce:
   how:
     # The tag itself adds no inline script. Put the nonce on the inline installation snippet and on your own inline Contentsquare code, or move them to a file; 'unsafe-inline' is then no longer required. Contentsquare doesn't document 'strict-dynamic', so keep the Contentsquare hosts in script-src.
     { en: 433035ce, text: "Le tag lui-même n'ajoute aucun script dans la page. Mettez le nonce sur le code d'installation et sur votre propre code Contentsquare écrit dans la page, ou placez-les dans un fichier : 'unsafe-inline' n'est alors plus nécessaire. Contentsquare ne documente pas 'strict-dynamic' : gardez les hôtes Contentsquare dans script-src." }
+fields:
+  domain:
+    description:
+      # Only with frames on your own domains: every domain you track across that has one, separated by commas. Contentsquare's "csxd." is added before each. Until they are typed, their lines aren't in the policy.
+      { en: "5efe852a", text: "Seulement avec des cadres sur vos propres domaines : chaque domaine suivi qui en a un, séparés par des virgules. Le « csxd. » de Contentsquare est ajouté devant chacun. Tant qu'ils ne sont pas remplis, leurs lignes ne sont pas dans la politique." }
+    label:
+      # Your cross-domain tracking domains
+      { en: "210dbb35", text: "Vos domaines pour le suivi entre domaines" }

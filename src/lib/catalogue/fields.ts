@@ -69,13 +69,20 @@ export function readField(vendor: Vendor, field: Field, typed: string | undefine
 }
 
 /**
- * What was typed in a `hosts` field, separated by commas or spaces: the listed hosts it names, and what names none.
- * One is read from an address (`https://www.google.fr/`), its ending (`co.uk`, `.fr`), or the end of it when only one
- * listed host has it (`uk`).
+ * What was typed in a `hosts` field, separated by commas or spaces: the hosts it names, and what names none. Among
+ * listed hosts, one is read from an address (`https://www.google.fr/`), its ending (`co.uk`, `.fr`), or the end of it
+ * when only one listed host has it (`uk`). Without a list, any host name is read; where the tool puts a name of its
+ * own in front (`csxd.{domain}`), that name or `www.` copied with the domain is left out.
  */
-export function readHosts(field: Field, typed: string | undefined): { hosts: string[]; unknown: string[] } {
-  const values = field.values ?? [];
-  const among = (text: string) => {
+export function readHosts(vendor: Vendor, field: Field, typed: string | undefined): { hosts: string[]; unknown: string[] } {
+  const listed = field.values;
+  const before = templatesOf(vendor).flatMap((line) => new RegExp(`^(?:[a-z]+://)?([a-z0-9-]+\\.)\\{${field.id}\\}`).exec(line)?.[1] ?? []);
+  const free = (text: string) => {
+    const own = before.length > 0 ? [...before, 'www.'].find((name) => text.startsWith(name) && HOST.test(text.slice(name.length))) : undefined;
+    const host = own ? text.slice(own.length) : text;
+    return HOST.test(host) ? host : undefined;
+  };
+  const among = (values: string[], text: string) => {
     const ending = text.includes('.') ? [] : values.filter((h) => h.endsWith(`.${text}`));
     return (
       values.find((h) => text === h || text.endsWith(`.${h}`)) ??
@@ -87,7 +94,7 @@ export function readHosts(field: Field, typed: string | undefined): { hosts: str
   const unknown: string[] = [];
   for (const word of (typed ?? '').split(/[\s,;]+/).filter(Boolean)) {
     const text = word.toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').replace(/[/?#].*$/, '').replace(/:\d+$/, '').replace(/^\./, '');
-    const host = among(text);
+    const host = listed ? among(listed, text) : free(text);
     if (host) hosts.add(host);
     else unknown.push(word);
   }
@@ -110,7 +117,7 @@ export function resolveVendor(vendor: Vendor, typed: Record<string, string> = {}
     const field = fields.get(id);
     if (!field) return undefined;
     if (field.kind === 'hosts') {
-      const { hosts } = readHosts(field, typed[id]);
+      const { hosts } = readHosts(vendor, field, typed[id]);
       if (hosts.length > 0) return hosts;
       return missing === 'example' ? [field.example] : missing === 'choices' ? (field.values ?? []) : [];
     }

@@ -25,7 +25,7 @@ export function ToolFields({ vendor, selected, onChange }: Props) {
       {vendor.fields.map((field) => {
         const id = `field-${vendor.id}-${field.id}`;
         const value = typed[field.id] ?? '';
-        const unknown = field.kind === 'hosts' ? readHosts(field, value).unknown : [];
+        const unknown = field.kind === 'hosts' ? readHosts(vendor, field, value).unknown : [];
         const invalid = field.kind === 'hosts' ? unknown.length > 0 : value.trim() !== '' && readField(vendor, field, value) === undefined;
         const described = [field.description && `${id}-hint`, invalid && `${id}-error`].filter(Boolean).join(' ');
         return (
@@ -69,7 +69,7 @@ export function ToolFields({ vendor, selected, onChange }: Props) {
             {invalid && (
               <span class="tool-field-error" id={`${id}-error`}>
                 {field.kind === 'hosts'
-                  ? t('vendors.fieldUnknown', { values: unknown.join(', ') })
+                  ? t(field.values ? 'vendors.fieldUnknown' : 'vendors.fieldNotDomain', { values: unknown.join(', ') })
                   : t('vendors.fieldInvalid')}
               </span>
             )}

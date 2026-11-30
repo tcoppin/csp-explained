@@ -4,7 +4,7 @@ category: session-replay
 website: https://contentsquare.com
 sources:
   - https://docs.contentsquare.com/en/web/content-security-policy/
-lastVerified: 2026-11-17
+lastVerified: 2026-11-30
 confidence: verified
 nonce:
   supported: true
@@ -13,9 +13,15 @@ nonce:
     inline Contentsquare code, or move them to a file; 'unsafe-inline' is then no longer required.
     Contentsquare doesn't document 'strict-dynamic', so keep the Contentsquare hosts in script-src.
 notes: >-
-  Cross-domain tracking through your own frame host (frame-src csxd.<your domain>, one per domain) depends on
-  your domains and is not checked here; only the frame hosted by Contentsquare is. If your security rules forbid
-  wildcards, Contentsquare provides a list of hosts for your project on request.
+  If your security rules forbid wildcards, Contentsquare provides a list of hosts for your project on request.
+fields:
+  - id: domain
+    label: Your cross-domain tracking domains
+    description: >-
+      Only with frames on your own domains: every domain you track across that has one, separated by commas.
+      Contentsquare's "csxd." is added before each. Until they are typed, their lines aren't in the policy.
+    kind: hosts
+    example: example.com
 features:
   - id: experience-analytics
     label: Experience Analytics
@@ -49,6 +55,13 @@ features:
       - type: frame
         sources: [csxd.contentsquare.net]
         reason: Loads the frame that links sessions across domains.
+  - id: cross-domain-own
+    label: Cross-domain tracking (frames on your own domains)
+    description: Instead of the frame hosted by Contentsquare.
+    requirements:
+      - type: frame
+        sources: ["csxd.{domain}"]
+        reason: Loads the frames that link sessions across domains.
   - id: product-analytics-us
     label: Product Analytics (Heap), US data centre
     description: Only when the project also loads Heap.

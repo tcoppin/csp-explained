@@ -66,6 +66,8 @@ association for blind and partially sighted people, or a paid accessibility test
   as a pop-up button with its hint, and "Choose…" first.
 - **Google's country domains** (2026-11-30): picking Google Ads, "Google's country domains, edit text" is heard with
   its hint. Typing "fr, google.zz" makes it invalid, and the error heard with it names google.zz only.
+- **Contentsquare's own domains** (2026-11-30): "Your cross-domain tracking domains, edit text" is heard with its
+  hint. Typing "example.com, shop" makes it invalid, and the error heard with it names shop only.
 - **Public CDNs** (2026-11-23): once picked, the warning is the first thing heard under the tool's name.
 
 ## Compare (`/compare`)

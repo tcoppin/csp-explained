@@ -195,6 +195,26 @@ test("Google's country domains are typed in one field, and only those on Google'
   await expect(fresh.locator('.preview-policy')).toContainText('https://www.google.co.uk');
 });
 
+test("Contentsquare's frames on the site's own domains get a value each", async ({ page }) => {
+  await openBuilder(page, '/build#b=allowlist&step=tools');
+  await pickTool(page, 'Contentsquare');
+  await page.getByRole('combobox', { name: 'Add a tool' }).press('Escape');
+  await page.getByRole('checkbox', { name: 'Cross-domain tracking (frames on your own domains)' }).check();
+  const preview = page.locator('.preview-policy');
+  await expect(preview).not.toContainText('csxd.');
+  const field = page.getByRole('textbox', { name: 'Your cross-domain tracking domains' });
+  await expect(field).toHaveAccessibleDescription(/"csxd\." is added before each/);
+  await field.fill('https://www.one.example/, csxd.two.example, shop');
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toHaveAccessibleDescription(/Not a domain: shop\./);
+  await expect(preview).toContainText('csxd.one.example');
+  await expect(preview).toContainText('csxd.two.example');
+  await expect(preview).not.toContainText('csxd.csxd.');
+  await field.fill('one.example, two.example');
+  await expect(field).not.toHaveAttribute('aria-invalid');
+  expect((await readAloud(page, '.tool-fields')).join(' ')).toContain('Your cross-domain tracking domains');
+});
+
 for (const tool of ['Google Analytics 4', 'Google Ads']) {
   test(`${tool} sends to a tagging server on a subdomain once its address is typed`, async ({ page }) => {
     await openBuilder(page, '/build#b=allowlist&step=tools');

@@ -239,6 +239,7 @@
     "fieldChoose": "Choisir…",
     "fieldInvalid": "Cela ne ressemble pas à une adresse. Tapez-la comme elle apparaît dans votre compte, sans espaces.",
     "fieldUnknown": "Absent de la liste : {values}. Tapez des terminaisons comme fr ou co.uk, ou des domaines entiers, séparés par des virgules.",
+    "fieldNotDomain": "Ce n'est pas un domaine : {values}. Tapez des domaines entiers comme example.com, séparés par des virgules.",
     "partialCheck": "Sa documentation officielle ne dit pas tout ce dont il a besoin : cette politique peut encore en bloquer une partie. Mettez d'abord la politique en ligne avec `Content-Security-Policy-Report-Only`, et ajoutez ce que montre la console du navigateur."
   },
   "report": {

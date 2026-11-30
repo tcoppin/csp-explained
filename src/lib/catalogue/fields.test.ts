@@ -156,7 +156,7 @@ describe('a field with several values', () => {
       },
     ],
   };
-  const read = (typed: string) => readHosts(field(google), typed);
+  const read = (typed: string) => readHosts(google, field(google), typed);
 
   it('reads endings, countries, domains and addresses, each once', () => {
     expect(read('fr, co.uk').hosts).toEqual(['google.fr', 'google.co.uk']);
@@ -180,5 +180,22 @@ describe('a field with several values', () => {
     expect(sources(everywhere)[0]).toHaveLength(5);
     const typed = fieldValues(withFieldValue(['f'], 'country', 'fr, uk'));
     expect(sources(resolveVendor(everywhere, typed))).toEqual([['https://www.google.com', 'https://www.google.fr', 'https://www.google.co.uk']]);
+  });
+
+  it('takes any domain when the vendor lists none, without the name the tool puts in front', () => {
+    const contentsquare: Vendor = {
+      ...piwik,
+      id: 'contentsquare',
+      fields: [{ id: 'domain', label: 'Your domains', kind: 'hosts', example: 'example.com' }],
+      features: [{ id: 'f', label: 'f', default: true, requirements: [{ type: 'frame', sources: ['csxd.{domain}'], reason: 'r' }] }],
+    };
+    expect(readHosts(contentsquare, field(contentsquare), 'one.example, https://www.two.example/cart csxd.one.example; shop, www.example')).toEqual({
+      hosts: ['one.example', 'two.example', 'www.example'],
+      unknown: ['shop'],
+    });
+    expect(sources(resolveVendor(contentsquare))).toEqual([[]]);
+    expect(sources(resolveVendor(contentsquare, {}, 'choices'))).toEqual([[]]);
+    expect(sources(resolveVendor(contentsquare, {}, 'example'))).toEqual([['csxd.example.com']]);
+    expect(sources(resolveVendor(contentsquare, { domain: 'one.example, two.example' }))).toEqual([['csxd.one.example', 'csxd.two.example']]);
   });
 });

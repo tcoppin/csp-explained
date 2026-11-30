@@ -50,7 +50,6 @@ export function validateCatalogue(dir = DIR): string[] {
     }
     for (const id of fields.keys()) if (!used.has(id)) problems.push(`${where}: field "${id}" is used by no line`);
     for (const field of fields.values()) {
-      if (field.kind === 'hosts' && !field.values) problems.push(`${where}: field "${field.id}": kind: hosts needs its values`);
       if (field.values && field.kind !== 'hosts') problems.push(`${where}: field "${field.id}": values are for kind: hosts`);
       if (field.values && !field.values.includes(field.example)) problems.push(`${where}: field "${field.id}": the example must be one of the values`);
       if (new Set(field.values).size !== (field.values?.length ?? 0)) problems.push(`${where}: field "${field.id}": a value is listed twice`);
