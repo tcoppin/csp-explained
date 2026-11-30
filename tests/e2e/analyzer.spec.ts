@@ -349,6 +349,14 @@ test("a tool's account name fills in its lines, and every account is allowed whi
   await expect(card).not.toContainText('https://*.containers.piwik.pro');
 });
 
+test('a console message about a Google country domain names the Google tool behind it', async ({ page }) => {
+  await openAnalyzer(page);
+  const message = `Refused to load the image 'https://www.google.co.uk/ads/ga-audiences?v=1' because it violates the following Content Security Policy directive: "img-src 'self'".`;
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(message);
+  await expect(page.locator('main')).toContainText('Google Ads');
+  await expect(page.locator('main')).toContainText('https://www.google.co.uk');
+});
+
 test('tools are picked from a searchable multi-select', async ({ page }) => {
   await openAnalyzer(page);
   await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(POLICY);

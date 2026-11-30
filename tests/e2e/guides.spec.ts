@@ -295,6 +295,30 @@ test('the address search knows every intake address a tool lists to pick from', 
   await expect(page.locator('.field-options')).toContainText('EU1 (datadoghq.eu): browser-intake-datadoghq.eu');
 });
 
+test("the address search finds any of Google's country domains, and the tool's page folds the list", async ({ page }) => {
+  await page.goto('/vendors');
+  const ads = page.locator('[data-name="google ads"] [data-uses]');
+  const search = page.getByRole('searchbox', { name: 'Find a tool or an address' });
+  const heard = await announced(page, async () => {
+    await search.fill('www.google.co.uk');
+    await page.waitForTimeout(600);
+  });
+  expect(heard).toContain('polite: www.google.co.uk is used by Google Analytics 4 and Google Ads.');
+  // The line shows the address searched for, not the list's first one, and follows the next search.
+  await expect(ads).toContainText('https://www.google.co.uk in img-src and connect-src');
+  await search.fill('www.google.fr');
+  await expect(ads).toContainText('https://www.google.fr in img-src and connect-src');
+  await expect(page.locator('[data-name="google analytics 4"] [data-uses]')).toContainText('https://*.google.fr');
+
+  await page.goto('/vendors/google-ads');
+  await expect(page.locator('.code-block').first()).toContainText('https://www.google.fr');
+  const values = page.locator('.field-values');
+  await expect(values.locator('p')).toBeHidden();
+  await values.getByText('The 187 domains it can be').click();
+  await expect(values).toContainText('google.co.uk');
+  expect((await readAloud(page, '.field-values')).join(' ')).toContain('The 187 domains it can be');
+});
+
 test('a tool that puts the site at risk says so in words, in the catalogue and on its page', async ({ page }) => {
   await page.goto('/vendors');
   // The highlight repeats what the words say.

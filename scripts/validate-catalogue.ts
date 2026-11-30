@@ -42,14 +42,21 @@ export function validateCatalogue(dir = DIR): string[] {
           if (!field) problems.push(`${where} › ${feature.id} › ${source}: {${id}} is not one of the tool's fields`);
           else if (field.kind === 'subdomain' && !new RegExp(`^[a-z]+://\\{${id}\\}\\.[a-z0-9.-]+[a-z]`).test(source)) {
             problems.push(`${where} › ${feature.id} › ${source}: an account name goes first in the host (https://{${id}}.vendor.com)`);
-          } else if (field.kind === 'host' && !new RegExp(`^[a-z]+://([a-z0-9-]+\\.)?\\{${id}\\}(/|$)`).test(source)) {
-            problems.push(`${where} › ${feature.id} › ${source}: a whole address goes right after the scheme (https://{${id}})`);
+          } else if (field.kind !== 'subdomain' && !new RegExp(`^(?:[a-z]+://)?((?:[a-z0-9-]+|\\*)\\.)?\\{${id}\\}(/|$)`).test(source)) {
+            problems.push(`${where} › ${feature.id} › ${source}: a whole address goes first, or after one name (https://{${id}}, www.{${id}})`);
           }
         }
       }
     }
     for (const id of fields.keys()) if (!used.has(id)) problems.push(`${where}: field "${id}" is used by no line`);
     for (const field of fields.values()) {
+      if (field.kind === 'hosts' && !field.values) problems.push(`${where}: field "${field.id}": kind: hosts needs its values`);
+      if (field.values && field.kind !== 'hosts') problems.push(`${where}: field "${field.id}": values are for kind: hosts`);
+      if (field.values && !field.values.includes(field.example)) problems.push(`${where}: field "${field.id}": the example must be one of the values`);
+      if (new Set(field.values).size !== (field.values?.length ?? 0)) problems.push(`${where}: field "${field.id}": a value is listed twice`);
+      for (const v of field.values ?? []) {
+        if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(v)) problems.push(`${where}: field "${field.id}": value "${v}" is not a host name`);
+      }
       if (field.options && field.kind !== 'host') problems.push(`${where}: field "${field.id}": options are whole addresses (kind: host)`);
       for (const o of field.options ?? []) {
         if (readField(vendor, field, o.value) !== o.value) problems.push(`${where}: field "${field.id}": option "${o.label}" is not a host name`);

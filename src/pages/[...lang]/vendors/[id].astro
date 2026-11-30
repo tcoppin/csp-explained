@@ -82,6 +82,12 @@ const checkLink = localePath(t.locale, `/#v=${vendor.id}:${vendor.features.filte
               ))}
             </ul>
           )}
+          {f.values && (
+            <details class="field-values">
+              <summary>{t(m('fieldValues'), { count: f.values.length })}</summary>
+              <p>{f.values.join(', ')}</p>
+            </details>
+          )}
         </>
       ))
     }

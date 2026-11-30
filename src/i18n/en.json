@@ -238,6 +238,7 @@
     "partialLabel": "Partly verified",
     "fieldChoose": "Choose…",
     "fieldInvalid": "This doesn't look like an address. Type it as it appears in your account, without spaces.",
+    "fieldUnknown": "Not on the list: {values}. Type endings such as fr or co.uk, or whole domains, separated by commas.",
     "partialCheck": "Its official documentation doesn't say everything it needs, so this policy may still block part of it. Put the policy live with `Content-Security-Policy-Report-Only` first, and add what the browser console shows."
   },
   "report": {

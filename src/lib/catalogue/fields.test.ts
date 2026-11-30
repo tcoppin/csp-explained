@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { selectionsOf } from '../analysis';
-import { fieldValues, readField, resolveVendor, withFieldValue } from './fields';
+import { fieldValues, readField, readHosts, resolveVendor, withFieldValue } from './fields';
 import type { Vendor } from './schema';
 
 const piwik: Vendor = {
@@ -114,5 +114,54 @@ describe('account fields', () => {
       'https://browser-intake-datadoghq.eu',
       'https://quota.browser-intake-datadoghq.eu',
     ]);
+  });
+});
+
+describe('a field with several values', () => {
+  const google: Vendor = {
+    ...piwik,
+    id: 'google-ads',
+    fields: [
+      {
+        id: 'country',
+        label: 'Country domains',
+        kind: 'hosts',
+        example: 'google.fr',
+        values: ['google.com', 'google.fr', 'google.co.uk', 'google.com.co', 'google.co.ke'],
+      },
+    ],
+    features: [
+      {
+        id: 'f',
+        label: 'f',
+        default: true,
+        requirements: [{ type: 'img', sources: ['https://www.google.com', 'https://www.{country}'], reason: 'r' }],
+      },
+    ],
+  };
+  const read = (typed: string) => readHosts(field(google), typed);
+
+  it('reads endings, countries, domains and addresses, each once', () => {
+    expect(read('fr, co.uk').hosts).toEqual(['google.fr', 'google.co.uk']);
+    expect(read('.fr; uk KE').hosts).toEqual(['google.fr', 'google.co.uk', 'google.co.ke']);
+    expect(read('google.fr https://www.google.fr/ads?x=1 *.google.fr fr').hosts).toEqual(['google.fr']);
+    expect(read('com, co, google.com.co').hosts).toEqual(['google.com', 'google.com.co']);
+    expect(read('')).toEqual({ hosts: [], unknown: [] });
+  });
+
+  it("refuses what isn't on the list, and keeps the rest", () => {
+    expect(read('fr, google.uk, zz, notgoogle.fr, google.fr.example.com')).toEqual({
+      hosts: ['google.fr'],
+      unknown: ['google.uk', 'zz', 'notgoogle.fr', 'google.fr.example.com'],
+    });
+  });
+
+  it('adds a line for each, none while empty, and survives the link', () => {
+    expect(sources(resolveVendor(google))).toEqual([['https://www.google.com']]);
+    expect(sources(resolveVendor(google, {}, 'example'))).toEqual([['https://www.google.com', 'https://www.google.fr']]);
+    const everywhere = resolveVendor(google, {}, 'choices');
+    expect(sources(everywhere)[0]).toHaveLength(5);
+    const typed = fieldValues(withFieldValue(['f'], 'country', 'fr, uk'));
+    expect(sources(resolveVendor(everywhere, typed))).toEqual([['https://www.google.com', 'https://www.google.fr', 'https://www.google.co.uk']]);
   });
 });

@@ -52,6 +52,10 @@ association for blind and partially sighted people, or a paid accessibility test
 - **Public CDNs** (2026-11-23): jsDelivr's line says "Risky for your site". On its page, "Risk:" and the warning are
   heard before "Check jsDelivr against my policy".
 
+- **Google's country domains** (2026-11-30): typing `www.google.co.uk`, the lines heard under Google Ads name that
+  address. On the Google Ads page, "The 187 domains it can be" is heard as a collapsed control, and its list only
+  once open.
+
 ## Builder (`/build`)
 
 - **Partly verified tools** (2026-11-23): picking Tealium iQ, its open card says "Partly verified:" and what's
@@ -60,11 +64,13 @@ association for blind and partially sighted people, or a paid accessibility test
 - **Account fields** (2026-11-23): picking Matomo, "Your Matomo address, edit text" is heard with its hint. Typing
   "stats shop" makes it invalid, and the error is heard with it. Datadog RUM's "Your Datadog site" is a list: heard
   as a pop-up button with its hint, and "Choose…" first.
+- **Google's country domains** (2026-11-30): picking Google Ads, "Google's country domains, edit text" is heard with
+  its hint. Typing "fr, google.zz" makes it invalid, and the error heard with it names google.zz only.
 - **Public CDNs** (2026-11-23): once picked, the warning is the first thing heard under the tool's name.
 
 ## Compare (`/compare`)
 
-- **Account fields** (2026-11-23): the same fields as in the builder, in the comparator's tools.
+- **Account fields** (2026-11-23): the same fields as in the builder, in the comparator's tools. Google Ads' country domains too (2026-11-30).
 
 ## Reports reader (`/reports`)
 

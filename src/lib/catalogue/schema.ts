@@ -15,17 +15,21 @@ const RequirementSchema = z.object({
 
 /**
  * An address of the visitor's own account that some lines name as `{id}` (see fields.ts): `subdomain`, the part
- * before the tool's domain (a wildcard while empty); `host`, a whole host name (the line is left out while empty).
+ * before the tool's domain (a wildcard while empty); `host`, a whole host name (the line is left out while empty);
+ * `hosts`, any number of the `values` (one line each, none while
+ * empty).
  */
 const FieldSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   label: z.string().min(1),
   description: z.string().optional(),
-  kind: z.enum(['subdomain', 'host']),
-  /** Shown as the field's placeholder and, on the tool's page, in its lines: a documentation domain (RFC 2606). */
+  kind: z.enum(['subdomain', 'host', 'hosts']),
+  /** Shown as the field's placeholder and, on the tool's page, in its lines: a documentation domain (RFC 2606), or one of the `values`. */
   example: z.string().min(1),
   /** The values the vendor documents, to pick from rather than type (a host each, named as the vendor names it). */
   options: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).optional(),
+  /** For `hosts`: every host it can be, as the vendor lists them. Nothing else is accepted, so a typo can't allow someone else's domain. */
+  values: z.array(z.string().min(1)).min(1).optional(),
 });
 
 const FeatureSchema = z.object({

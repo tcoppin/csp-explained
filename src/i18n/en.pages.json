@@ -516,6 +516,7 @@
     "noAddress": "No tool in the catalogue uses {address}. It may belong to your own site, or to a tool the catalogue doesn't have yet: suggest it below.",
     "fieldNote": "**{label}**: in the lines below, `{example}` stands for it. The analyzer and the builder fill it in for you.",
     "fieldOption": "{label}: `{value}`",
+    "fieldValues": { "one": "The {count} domain it can be", "other": "The {count} domains it can be" },
     "addToPolicy": "Add to your policy",
     "categories": "Categories",
     "missingTitle": "Missing a tool?",

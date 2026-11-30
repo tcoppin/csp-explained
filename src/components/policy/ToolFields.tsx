@@ -1,4 +1,4 @@
-import { fieldValues, readField, withFieldValue } from '../../lib/catalogue/fields';
+import { fieldValues, readField, readHosts, withFieldValue } from '../../lib/catalogue/fields';
 import type { Vendor } from '../../lib/catalogue/schema';
 import { useT } from '../ui/i18n';
 import './tool-fields.css';
@@ -13,7 +13,8 @@ interface Props {
 
 /**
  * The addresses of the visitor's own account a tool's lines need (Piwik PRO's organisation name, a Matomo server):
- * one field each, after the features (a list to pick from when the vendor documents the values). What is typed stays in the page and its link, like the policy.
+ * one field each, after the features (a list to pick from when the vendor documents the values, several typed in one field when more than one can apply).
+ * What is typed stays in the page and its link, like the policy.
  */
 export function ToolFields({ vendor, selected, onChange }: Props) {
   const t = useT();
@@ -24,7 +25,8 @@ export function ToolFields({ vendor, selected, onChange }: Props) {
       {vendor.fields.map((field) => {
         const id = `field-${vendor.id}-${field.id}`;
         const value = typed[field.id] ?? '';
-        const invalid = value.trim() !== '' && readField(vendor, field, value) === undefined;
+        const unknown = field.kind === 'hosts' ? readHosts(field, value).unknown : [];
+        const invalid = field.kind === 'hosts' ? unknown.length > 0 : value.trim() !== '' && readField(vendor, field, value) === undefined;
         const described = [field.description && `${id}-hint`, invalid && `${id}-error`].filter(Boolean).join(' ');
         return (
           <p key={field.id} class="tool-field">
@@ -54,7 +56,7 @@ export function ToolFields({ vendor, selected, onChange }: Props) {
               <input
                 id={id}
                 type="text"
-                inputMode="url"
+                inputMode={field.kind === 'hosts' ? 'text' : 'url'}
                 autoComplete="off"
                 spellcheck={false}
                 placeholder={field.example}
@@ -66,7 +68,9 @@ export function ToolFields({ vendor, selected, onChange }: Props) {
             )}
             {invalid && (
               <span class="tool-field-error" id={`${id}-error`}>
-                {t('vendors.fieldInvalid')}
+                {field.kind === 'hosts'
+                  ? t('vendors.fieldUnknown', { values: unknown.join(', ') })
+                  : t('vendors.fieldInvalid')}
               </span>
             )}
           </p>

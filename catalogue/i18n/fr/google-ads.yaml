@@ -6,8 +6,8 @@ nonce:
     # When loaded through Google Tag Manager or the Google tag with a nonce, the nonce is passed on.
     { en: 6a404a9b, text: "Chargé par Google Tag Manager ou la balise Google avec un nonce, le nonce est transmis." }
 notes:
-  # Google also asks to list https://www.google.<TLD> for every country domain your visitors use. Those country domains are not checked here.
-  { en: a1aec98a, text: "Google demande aussi de lister https://www.google.<TLD> pour chaque domaine national utilisé par vos visiteurs. Ces domaines nationaux ne sont pas vérifiés ici." }
+  # Google also asks to list https://www.google.<TLD>, each country domain on its own: a policy can't use a wildcard at the end of an address. They are checked once you type yours.
+  { en: "1af063e0", text: "Google demande aussi de lister https://www.google.<TLD>, chaque domaine national séparément : une politique n'accepte pas de joker à la fin d'une adresse. Ils sont vérifiés dès que vous tapez les vôtres." }
 features:
   conversions:
     label:
@@ -80,3 +80,11 @@ features:
       worker:
         # Runs a service worker from your tagging server.
         { en: ec96642b, text: "Exécute un service worker depuis votre serveur de taggage." }
+fields:
+  country-domain:
+    description:
+      # For conversion tracking and remarketing: the Google domains of the countries your visitors are in, separated by commas, such as fr, de, co.uk. Left empty, only google.com is allowed.
+      { en: "dc361d35", text: "Pour le suivi des conversions et le remarketing : les domaines Google des pays où se trouvent vos visiteurs, séparés par des virgules, par exemple fr, de, co.uk. Laissé vide, seul google.com est autorisé." }
+    label:
+      # Google's country domains
+      { en: "099f2120", text: "Domaines nationaux de Google" }

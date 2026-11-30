@@ -37,18 +37,33 @@ const missingUrl = `${REPO_URL}/issues/new?labels=catalogue&title=Add%20a%20tool
 
 /**
  * Every address a tool lists, once per feature, with the directives it goes in: the lines the address search
- * shows (hidden until an address matches them).
+ * shows (hidden until an address matches them). A line that can name any of a long list (Google's country domains)
+ * is written once, with every address it can be: the search shows the one that matches.
  */
 function uses(v: Vendor) {
-  const lines = new Map<string, { source: string; feature: string; directives: string[] }>();
+  const lines = new Map<string, { sources: string[]; feature: string; directives: string[] }>();
+  const lists = (v.fields ?? []).filter((field) => field.values);
   for (const f of v.features) {
-    for (const r of requirementsOf(f)) {
-      if (!parseHostSource(r.source)?.host.includes('.')) continue;
-      const key = `${f.id} ${r.source}`;
-      const line = lines.get(key) ?? { source: r.source, feature: f.label, directives: [] };
-      const directive = CANONICAL_DIRECTIVE[r.type];
-      if (!line.directives.includes(directive)) line.directives.push(directive);
-      lines.set(key, line);
+    for (const r of f.requirements) {
+      const add = (name: string, sources: string[]) => {
+        const key = `${f.id} ${name}`;
+        const line = lines.get(key) ?? { sources, feature: f.label, directives: [] };
+        const directive = CANONICAL_DIRECTIVE[r.type];
+        if (!line.directives.includes(directive)) line.directives.push(directive);
+        lines.set(key, line);
+      };
+      const listed = new Set<string>();
+      for (const template of r.templates ?? []) {
+        const list = lists.find((field) => template.includes(`{${field.id}}`));
+        if (!list) continue;
+        // An address the tool also names on its own (google.com) keeps its own line.
+        const sources = list.values!.map((value) => template.replace(`{${list.id}}`, value)).filter((s) => !r.templates!.includes(s));
+        for (const s of sources) listed.add(s);
+        add(template, sources);
+      }
+      for (const source of r.sources) {
+        if (!listed.has(source) && parseHostSource(source)?.host.includes('.')) add(source, [source]);
+      }
     }
   }
   return [...lines.values()];
@@ -113,10 +128,10 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
                   {lines.length > 0 && (
                     <ul class="uses" data-uses hidden>
                       {lines.map((line) => (
-                        <li data-source={line.source} hidden>
+                        <li data-source={line.sources.join(' ')} hidden>
                           {useParts.map((part) =>
                             part === '{source}' ? (
-                              <code class="host">{line.source}</code>
+                              <code class="host">{line.sources[0]}</code>
                             ) : part === '{directives}' ? (
                               directiveList(line.directives).map((p) => (p.type === 'element' ? <code class="chip">{p.value}</code> : p.value))
                             ) : part === '{feature}' ? (
@@ -187,11 +202,24 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
   const list = (names: string[]) => new Intl.ListFormat(lang, { type: 'conjunction' }).format(names);
   let pending: number | undefined;
 
+  /** How a line relates to the address. A line that can be several addresses then shows the one that matches. */
+  function match(line: HTMLElement, address: URL) {
+    const sources = line.dataset.source!.split(' ');
+    if (sources.length === 1) return sourceMatchesAddress(sources[0]!, address);
+    for (const kind of ['exact', 'domain'] as const) {
+      const source = sources.find((s) => sourceMatchesAddress(s, address) === kind);
+      if (!source) continue;
+      line.querySelector('.host')!.textContent = source;
+      return kind;
+    }
+    return undefined;
+  }
+
   function search(query: string): string {
     const address = addressOf(query);
     const lines = tools.map((tool) => [...tool.querySelectorAll<HTMLElement>('[data-source]')]);
     for (const line of lines.flat()) line.hidden = true;
-    const kinds = address ? lines.map((ls) => ls.map((l) => sourceMatchesAddress(l.dataset.source!, address))) : [];
+    const kinds = address ? lines.map((ls) => ls.map((l) => match(l, address))) : [];
     const exact = kinds.some((ks) => ks.includes('exact'));
     const wanted = exact ? 'exact' : 'domain';
 

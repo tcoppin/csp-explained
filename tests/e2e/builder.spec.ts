@@ -169,6 +169,32 @@ test('a Datadog site is picked from a list, and adds its own intake address', as
   await expect(preview).not.toContainText('https://browser-intake-datadoghq.com');
 });
 
+test("Google's country domains are typed in one field, and only those on Google's list are added", async ({ page }) => {
+  await openBuilder(page, '/build#b=allowlist&step=tools');
+  await pickTool(page, 'Google Ads');
+  await page.getByRole('combobox', { name: 'Add a tool' }).press('Escape');
+  const preview = page.locator('.preview-policy');
+  await expect(preview).toContainText('https://www.google.com');
+  await expect(preview).not.toContainText('https://www.google.fr');
+
+  const field = page.getByRole('textbox', { name: "Google's country domains" });
+  await expect(field).toHaveAccessibleDescription(/separated by commas, such as fr, de, co\.uk/);
+  await field.fill('fr, uk, google.zz');
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toHaveAccessibleDescription(/Not on the list: google\.zz\./);
+  // What was understood is added all the same.
+  await expect(preview).toContainText('https://www.google.fr');
+  await expect(preview).toContainText('https://www.google.co.uk');
+  await expect(preview).not.toContainText('google.zz');
+  await field.fill('fr, uk');
+  await expect(field).not.toHaveAttribute('aria-invalid');
+  expect((await readAloud(page, '.tool-fields')).join(' ')).toContain("Google's country domains");
+
+  const fresh = await page.context().newPage();
+  await openBuilder(fresh, page.url());
+  await expect(fresh.locator('.preview-policy')).toContainText('https://www.google.co.uk');
+});
+
 test('with a nonce, the builder explains the placeholder and what waits on it', async ({ page }) => {
   await openBuilder(page, '/build#b=nonce&n=inline-scripts&step=review');
   await expect(page.locator('.policy')).toContainText("'nonce-REPLACE_PER_PAGE' 'strict-dynamic'");

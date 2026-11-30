@@ -42,7 +42,7 @@ const templatesOf = (vendor: Vendor) => vendor.features.flatMap((f) => f.require
 /**
  * What was typed, read as the field's value: a label (`acme`, or an address of the tool that contains it, such as
  * `acme.containers.piwik.pro`) or a host name (`matomo.shop.example`, `https://matomo.shop.example/`). Undefined when
- * it can't be read, or when nothing was typed.
+ * it can't be read, or when nothing was typed. A `hosts` field has several values: see readHosts.
  */
 export function readField(vendor: Vendor, field: Field, typed: string | undefined): string | undefined {
   const text = (typed ?? '').trim().toLowerCase();
@@ -62,6 +62,32 @@ export function readField(vendor: Vendor, field: Field, typed: string | undefine
 }
 
 /**
+ * What was typed in a `hosts` field, separated by commas or spaces: the listed hosts it names, and what names none.
+ * One is read from an address (`https://www.google.fr/`), its ending (`co.uk`, `.fr`), or the end of it when only one
+ * listed host has it (`uk`).
+ */
+export function readHosts(field: Field, typed: string | undefined): { hosts: string[]; unknown: string[] } {
+  const values = field.values ?? [];
+  const among = (text: string) => {
+    const ending = text.includes('.') ? [] : values.filter((h) => h.endsWith(`.${text}`));
+    return (
+      values.find((h) => text === h || text.endsWith(`.${h}`)) ??
+      values.find((h) => text === h.slice(h.indexOf('.') + 1)) ??
+      (text && ending.length === 1 ? ending[0] : undefined)
+    );
+  };
+  const hosts = new Set<string>();
+  const unknown: string[] = [];
+  for (const word of (typed ?? '').split(/[\s,;]+/).filter(Boolean)) {
+    const text = word.toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').replace(/[/?#].*$/, '').replace(/:\d+$/, '').replace(/^\./, '');
+    const host = among(text);
+    if (host) hosts.add(host);
+    else unknown.push(word);
+  }
+  return { hosts: [...hosts], unknown };
+}
+
+/**
  * The tool with its placeholders filled in. A field left empty (or unreadable) falls back to a wildcard for an
  * account name (`https://*.containers.piwik.pro`), and leaves the line out for a whole address, which can't be
  * guessed (the line stays, with no sources). Instead, `example` shows the field's example (the tool's own page), and
@@ -75,6 +101,11 @@ export function resolveVendor(vendor: Vendor, typed: Record<string, string> = {}
   const valuesOf = (id: string): string[] | undefined => {
     const field = fields.get(id);
     if (!field) return undefined;
+    if (field.kind === 'hosts') {
+      const { hosts } = readHosts(field, typed[id]);
+      if (hosts.length > 0) return hosts;
+      return missing === 'example' ? [field.example] : missing === 'choices' ? (field.values ?? []) : [];
+    }
     const value = readField(vendor, field, typed[id]);
     if (value !== undefined) return [value];
     if (missing === 'example') return [field.example];

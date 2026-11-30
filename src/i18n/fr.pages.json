@@ -516,6 +516,7 @@
     "noAddress": "Aucun outil du catalogue n'utilise {address}. Elle appartient peut-être à votre propre site, ou à un outil que le catalogue n'a pas encore : proposez-le ci-dessous.",
     "fieldNote": "**{label}** : dans les lignes ci-dessous, `{example}` en tient lieu. L'analyseur et le constructeur font le remplacement pour vous.",
     "fieldOption": "{label} : `{value}`",
+    "fieldValues": { "one": "Le {count} domaine possible", "other": "Les {count} domaines possibles" },
     "addToPolicy": "À ajouter à votre politique",
     "categories": "Catégories",
     "missingTitle": "Un outil manque ?",
