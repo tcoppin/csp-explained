@@ -207,6 +207,8 @@ function collectValueIssues(d: Directive, policyIndex: number, issues: ParseIssu
     } else if (v.kind === 'host' && KEYWORDS.has(`'${v.value}'`)) {
       // `self` without quotes is parsed by browsers as a host named "self".
       issues.push({ code: 'missing-quotes', policyIndex, directive: d.name, value: v.raw, span: v.span });
+    } else if (withoutQuery(v) !== v.value) {
+      issues.push({ code: 'ignored-query', policyIndex, directive: d.name, value: v.raw, span: v.span });
     }
   }
 }
@@ -229,8 +231,10 @@ const NONCE = /^'nonce-[A-Za-z0-9+/\-_]+={0,2}'$/;
 const HASH = /^'(sha256|sha384|sha512)-[A-Za-z0-9+/\-_]+={0,2}'$/i;
 const SCHEME = /^[a-z][a-z0-9+.-]*:$/i;
 // host-part allows a trailing dot (a fully qualified name): `example.com.`.
+// The grammar has no query or fragment, but after a path browsers ignore them and keep the rest of the address (tested
+// in Chromium 159, Firefox 159 and WebKit 27.2). Without a path, only Firefox does: the address stays invalid.
 const HOST_SOURCE =
-  /^(?:([a-z][a-z0-9+.-]*):\/\/)?(\*|(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.?)(?::(\d+|\*))?(\/[^?#]*)?$/i;
+  /^(?:([a-z][a-z0-9+.-]*):\/\/)?(\*|(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.?)(?::(\d+|\*))?(?:(\/[^?#]*)(?:[?#].*)?)?$/i;
 
 export function classify(
   raw: string,
@@ -252,6 +256,11 @@ export function classify(
   const host = parseHostSource(raw);
   if (host) return { raw, kind: 'host', value: lower, span, host };
   return { raw, kind: 'invalid', value: raw, span };
+}
+
+/** A host address without the query or fragment browsers ignore after its path; any other value as it is. */
+export function withoutQuery(v: Pick<SourceExpression, 'kind' | 'value'>): string {
+  return v.kind === 'host' ? v.value.replace(/[?#].*$/, '') : v.value;
 }
 
 export function parseHostSource(raw: string): HostParts | undefined {

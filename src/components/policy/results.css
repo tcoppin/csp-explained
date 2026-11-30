@@ -85,6 +85,8 @@
   gap: 0.25rem 0.75rem;
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--rule);
+  /* Long addresses, in the value and in its message */
+  overflow-wrap: anywhere;
 }
 .finding .level {
   font-weight: 700;

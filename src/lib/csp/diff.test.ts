@@ -38,6 +38,14 @@ describe('effectiveChanges', () => {
   const changes = (before: string | undefined, after: string | undefined) =>
     effectiveChanges(before === undefined ? undefined : policy(before), after === undefined ? undefined : policy(after), SELF);
 
+  it('is empty when only a query changes: what was written did, not what the browser does', () => {
+    const before = 'script-src https://cdn.a.com/a.js?v=1';
+    const after = 'script-src https://cdn.a.com/a.js';
+    expect(summary(before, after)[0]![1]).toBe('changed');
+    expect(changes(before, after)).toEqual([]);
+    expect(changes(before, 'script-src https://cdn.a.com/b.js?v=1')).not.toEqual([]);
+  });
+
   it('follows the fallback: a new script-src takes scripts away from default-src', () => {
     const c = changes("default-src 'self' cdn.a.com", "default-src 'self' cdn.a.com; script-src 'self'");
     const moved = { kind: 'sources', before: 'default-src', after: 'script-src', added: [], removed: ['cdn.a.com'] };

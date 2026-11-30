@@ -97,6 +97,7 @@ describe('own tools', () => {
     expect(isValidSource('https://cdn.example.org')).toBe(true);
     expect(isValidSource("'self'")).toBe(true);
     expect(isValidSource('self')).toBe(false);
+    expect(isValidSource('https://cdn.example.org/a.js?v=1')).toBe(false);
     expect(isValidSource("'nonce-abc'")).toBe(false);
     const c = customContribution({ id: 'cdn', name: 'Our CDN', needs: [{ type: 'img', sources: ['cdn.example.org', 'not a host'] }] });
     expect(c.requirements.map((r) => r.source)).toEqual(['cdn.example.org']);

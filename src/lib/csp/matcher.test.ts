@@ -16,6 +16,17 @@ describe('expressionMatchesUrl', () => {
     expect(matches('http://cdn.example.net', 'https://cdn.example.net/a.js')).toBe(true);
   });
 
+  it('ignores a query or fragment after the path, which must still match', () => {
+    const url = 'https://cdn.example.net/d/a.js?token=1';
+    for (const source of ['/d/a.js?token=1', '/d/a.js?token=2', '/d/a.js?', '/d/a.js#x', '/d/a.js?t=1#x', '/d/?token=1', '/?token=1']) {
+      expect(matches(`https://cdn.example.net${source}`, url), source).toBe(true);
+    }
+    expect(matches('cdn.example.net/d/a.js?t=1', url)).toBe(true);
+    for (const source of ['/b.js?token=1', '/b.js#x', '/e/?token=1', '?token=1', '#x']) {
+      expect(matches(`https://cdn.example.net${source}`, url), source).toBe(false);
+    }
+  });
+
   it('handles subdomain wildcards', () => {
     expect(matches('*.example.net', 'https://a.b.example.net/')).toBe(true);
     expect(matches('*.example.net', 'https://example.net/')).toBe(false);

@@ -35,11 +35,11 @@ describe('explainViolations', () => {
     expect(data.lines).toEqual(["connect-src 'self' https://cloudflareinsights.com"]);
   });
 
-  it('accepts both addresses Cloudflare documents for its script: the host and the full address', () => {
+  it('accepts the addresses Cloudflare documents for its script: the host, and the full address with its token or not', () => {
     const vendor = vendors.find((v) => v.id === 'cloudflare-web-analytics')!;
     for (const feature of vendor.features) {
       const script = requirementsOf(feature).find((r) => r.type === 'script')!;
-      for (const source of ['static.cloudflareinsights.com', 'https://static.cloudflareinsights.com/beacon.min.js']) {
+      for (const source of ['static.cloudflareinsights.com', 'https://static.cloudflareinsights.com/beacon.min.js', 'https://static.cloudflareinsights.com/beacon.min.js?token=abc']) {
         expect(checkRequirement(parse(`script-src ${source}`), script, 'https://site.test').verdict, source).not.toBe('blocked');
       }
       expect(checkRequirement(parse("script-src 'self'"), script, 'https://site.test').verdict).toBe('blocked');

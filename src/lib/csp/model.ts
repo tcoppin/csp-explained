@@ -21,6 +21,7 @@ export interface HostParts {
   scheme?: string;
   host: string;
   port?: string;
+  /** Without what browsers ignore after it: a query (`?…`) or a fragment (`#…`). */
   path?: string;
 }
 
@@ -63,6 +64,7 @@ export type IssueCode =
   | 'ignored-in-meta'
   | 'missing-quotes'
   | 'invalid-source'
+  | 'ignored-query'
   | 'none-with-other-sources'
   | 'report-only-in-meta'
   | 'empty-directive'

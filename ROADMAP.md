@@ -262,6 +262,11 @@ Interface:
 
 ### Features
 
+- [x] **Addresses with a query or a fragment** (2026-11-30): `https://cdn.example.com/a.js?token=1` was called invalid
+      and its tool blocked. After a path, browsers ignore what follows `?` or `#`, and the path must still match
+      (tested in Chromium 159, Firefox 159 and WebKit 27.2): so does the analyzer, and Things to check says so. Risks
+      (polyfill.io, open CDNs) are found in these addresses too. Without a path (`https://cdn.example.com?x`), Chromium
+      and WebKit ignore the whole value and only Firefox doesn't: it stays invalid.
 - [x] **Cloudflare Web Analytics** (2026-11-30): the snippet added by hand (measurements go to
       `cloudflareinsights.com`) and the script Cloudflare adds by itself (they go to the site's own `/cdn-cgi/rum`).
       Both script addresses it documents count as allowed: the host, and the full address.

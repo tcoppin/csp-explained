@@ -2,7 +2,7 @@ import { DEFAULT_ORIGIN, sameFinding } from './analysis';
 import { checkRequirement, checkRequirements, type Requirement, type RequirementResult } from './csp/compat';
 import { KEYWORDS, NONCE_PLACEHOLDER, type ResourceType } from './csp/directives';
 import type { Policy } from './csp/model';
-import { classify, parse, parseSinglePolicy } from './csp/parser';
+import { classify, parse, parseSinglePolicy, withoutQuery } from './csp/parser';
 import { buildPatches, type DirectiveChange } from './csp/patch';
 import { HASH_TYPE, type InlineHash } from './csp/hash';
 import { evaluateSecurity, type SecurityFinding } from './csp/security';
@@ -98,11 +98,12 @@ export function customContribution(tool: CustomTool): Contribution {
 
 /**
  * A source expression the browser would understand as meant (keywords, schemes, hosts; not nonces or hashes,
- * which change per page or per file, nor `self` without quotes, which browsers read as a host named "self").
+ * which change per page or per file, nor `self` without quotes, which browsers read as a host named "self", nor an
+ * address with a query, which they ignore).
  */
 export function isValidSource(source: string): boolean {
   const expr = classify(source, { start: 0, end: source.length });
-  if (expr.kind === 'host') return !KEYWORDS.has(`'${expr.value}'`);
+  if (expr.kind === 'host') return !KEYWORDS.has(`'${expr.value}'`) && withoutQuery(expr) === expr.value;
   return expr.kind === 'keyword' || expr.kind === 'scheme';
 }
 

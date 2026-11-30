@@ -2,6 +2,7 @@ import { EFFECTIVE_DIRECTIVE, type ResourceType } from './directives';
 import { resolve } from './fallback';
 import { checkResource, ignoredSources, sourceApplies, type Verdict } from './matcher';
 import type { Directive, Policy, SourceExpression } from './model';
+import { withoutQuery } from './parser';
 
 /**
  * Compares two versions of a policy the way the browser reads them: what was written (directives and values) and
@@ -93,6 +94,9 @@ export const INLINE_TYPES: ResourceType[] = ['inline-script', 'inline-handler', 
 /** Nonces and hashes are case-sensitive; everything else is compared as the parser lowercased it. */
 const valueKey = (v: SourceExpression) => (v.kind === 'nonce' || v.kind === 'hash' ? v.raw : v.value);
 
+/** What the browser compares: a query added to an address or taken off changes nothing. */
+const effectiveKey = (v: SourceExpression) => (v.kind === 'host' ? withoutQuery(v) : valueKey(v));
+
 /**
  * Directives the browser reads, by name: the first of each name (it ignores the repeats). Names it doesn't know are
  * kept, since a typo fixed or introduced is a change worth showing.
@@ -158,7 +162,7 @@ function effectiveSources(policy: Policy | undefined, type: ResourceType) {
   if (!governing) return { directive: undefined, sources: new Map<string, string>(), hashes: new Set<string>(), nonce: false };
   const ignored = new Set(ignoredSources(governing, type));
   const used = governing.values.filter((v) => !ignored.has(v) && sourceApplies(v, type));
-  const sources = new Map(used.filter((v) => v.kind !== 'nonce' && v.kind !== 'hash').map((v) => [valueKey(v), v.raw]));
+  const sources = new Map(used.filter((v) => v.kind !== 'nonce' && v.kind !== 'hash').map((v) => [effectiveKey(v), v.raw]));
   const hashes = new Set(used.filter((v) => v.kind === 'hash').map((v) => v.raw));
   return { directive: governing.name, sources, hashes, nonce: used.some((v) => v.kind === 'nonce') };
 }

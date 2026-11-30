@@ -386,6 +386,30 @@ test('console messages about cloudflareinsights.com name Cloudflare Web Analytic
   }
 });
 
+test("an address with a query still allows its tool, and the part browsers ignore is said", async ({ page }) => {
+  await openAnalyzer(page);
+  const value = 'https://static.cloudflareinsights.com/beacon.min.js?token=abc';
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(`script-src ${value}; connect-src https://cloudflareinsights.com`);
+
+  // Heard with its level and the value, then what it means; the value itself isn't said to be invalid.
+  const heard = (await readAloud(page, '.issue-list')).join(' ');
+  expect(heard).toMatch(/Check.*script-src https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\?token=abc.*Browsers ignore everything from the first "\?" or "#"/);
+  expect(heard).not.toContain("isn't a valid value");
+
+  // A long address wraps, in the list and in the explanation: the page doesn't scroll sideways.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  await page.locator('button.tok', { hasText: 'beacon.min.js' }).click();
+  const explanation = page.locator('#explanation');
+  await expect(explanation.getByRole('note')).toContainText('Browsers ignore everything from the first');
+  expect(await explanation.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('tab', { name: /Will my tools work/ }).click();
+  await page.getByRole('combobox', { name: 'Add a tool' }).fill('cloudflare web');
+  await page.getByRole('option', { name: /Cloudflare Web Analytics/ }).click();
+  await expect(page.locator('.vendor-result')).toContainText('Works with this policy');
+});
+
 test('tools are picked from a searchable multi-select', async ({ page }) => {
   await openAnalyzer(page);
   await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(POLICY);

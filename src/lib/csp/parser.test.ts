@@ -61,6 +61,24 @@ describe('parse', () => {
     expect(p.directives[1]!.values[0]!.host).toEqual({ scheme: 'https', host: 'a.example.com', port: '8080', path: '/x/' });
   });
 
+  it('reads an address without the query or fragment browsers ignore after its path, and says so', () => {
+    for (const end of ['?token=1', '?', '#x', '?t=1#x', '#x?t', '?a=/b']) {
+      const p = parse(`script-src https://cdn.example.com/a.js${end}`);
+      const value = p.policies[0]!.directives[0]!.values[0]!;
+      expect(value.host, end).toEqual({ scheme: 'https', host: 'cdn.example.com', path: '/a.js' });
+      expect(p.issues.map((i) => [i.code, i.value]), end).toEqual([['ignored-query', value.raw]]);
+    }
+    expect(codes('frame-ancestors https://partner.example/?t=1')).toEqual(['ignored-query']);
+    // Addresses of reports take a query.
+    expect(codes('report-uri /csp?source=web')).not.toContain('ignored-query');
+  });
+
+  it('keeps an address with a query or fragment but no path invalid, as Chromium and WebKit do', () => {
+    for (const value of ['https://cdn.example.com?t=1', 'https://cdn.example.com#x', 'https://cdn.example.com?a=/b.js', 'cdn.example.com?t=1', '*?t', 'https:?t']) {
+      expect(codes(`script-src ${value}`), value).toEqual(['invalid-source']);
+    }
+  });
+
   it('lowercases directive names and keywords', () => {
     const d = parse("SCRIPT-SRC 'SELF'").policies[0]!.directives[0]!;
     expect(d.name).toBe('script-src');

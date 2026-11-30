@@ -5,7 +5,7 @@ import { requirementsOf } from '../src/lib/catalogue/requirements';
 import { translationReports } from '../src/lib/content-loader';
 import { parseVendor } from '../src/lib/catalogue/schema';
 import { probeFor } from '../src/lib/csp/compat';
-import { classify } from '../src/lib/csp/parser';
+import { classify, withoutQuery } from '../src/lib/csp/parser';
 import { readContentFiles } from './content-files';
 
 const DIR = join(import.meta.dirname, '..', 'catalogue', 'vendors');
@@ -71,8 +71,10 @@ export function validateCatalogue(dir = DIR): string[] {
       }
       for (const req of requirementsOf(feature)) {
         const label = `${where} › ${feature.id} › ${req.type} ${req.source}`;
-        const kind = classify(req.source, { start: 0, end: req.source.length }).kind;
+        const expr = classify(req.source, { start: 0, end: req.source.length });
+        const { kind } = expr;
         if (kind === 'invalid' || kind === 'token') problems.push(`${label}: not a valid CSP source expression`);
+        if (withoutQuery(expr) !== expr.value) problems.push(`${label}: browsers ignore what follows "?" or "#"; leave it out`);
         if (NO_URL_TYPES.has(req.type)) {
           if (kind !== 'keyword' && kind !== 'nonce' && kind !== 'hash') {
             problems.push(`${label}: inline/eval requirements take a keyword such as 'unsafe-inline'`);

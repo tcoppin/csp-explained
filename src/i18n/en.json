@@ -142,6 +142,7 @@
     "ignored-in-meta": "\"{directive}\" is ignored when the policy is set with a <meta> tag. It only works as an HTTP header.",
     "missing-quotes": "\"{value}\" in {directive} should be written with quotes ('{value}'). Without them the browser treats it as a website name.",
     "invalid-source": "\"{value}\" in {directive} isn't a valid value, so browsers ignore it.",
+    "ignored-query": "Browsers ignore everything from the first \"?\" or \"#\" in \"{value}\" ({directive}). The rest of the address still works, so you can delete that part.",
     "none-with-other-sources": "{directive} contains 'none' together with other values; 'none' is then ignored.",
     "report-only-in-meta": "Report-only policies can't be set with a <meta> tag; browsers ignore this one.",
     "empty-directive": "{directive} has no value, which blocks everything of this type.",

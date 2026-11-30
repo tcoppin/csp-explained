@@ -106,6 +106,14 @@ describe('domains that changed hands', () => {
     expect(findings.filter((f) => f.value === 'https://cdn.polyfill.io').map((f) => f.id)).toEqual(['changed-hands']);
   });
 
+  it('still warns when the address ends with a query, which browsers ignore', () => {
+    const polyfill = 'https://polyfill.io/v3/polyfill.min.js?features=fetch';
+    const about = evaluateSecurity(parse(`script-src ${polyfill}; object-src 'none'; base-uri 'none'`)).filter((f) => f.value === polyfill);
+    expect(about.map((f) => [f.id, f.level])).toEqual([['changed-hands', 'high']]);
+    expect(allowsOpenCdn('https://unpkg.com/?x')).toBe(true);
+    expect(allowsOpenCdn('https://unpkg.com/vue@3/?x')).toBe(false);
+  });
+
   it("leaves Cloudflare's copy alone", () => {
     const findings = evaluateSecurity(parse("script-src 'self' https://cdnjs.cloudflare.com/polyfill/; object-src 'none'; base-uri 'none'"));
     expect(findings.some((f) => f.id === 'changed-hands')).toBe(false);

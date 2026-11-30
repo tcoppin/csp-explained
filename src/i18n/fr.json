@@ -142,6 +142,7 @@
     "ignored-in-meta": "« {directive} » est ignorée quand la politique est définie par une balise <meta>. Elle ne fonctionne que dans un en-tête HTTP.",
     "missing-quotes": "« {value} » dans {directive} doit s'écrire entre apostrophes ('{value}'). Sans elles, le navigateur le prend pour un nom de site.",
     "invalid-source": "« {value} » dans {directive} n'est pas une valeur valide : les navigateurs l'ignorent.",
+    "ignored-query": "Les navigateurs ignorent la fin de « {value} » ({directive}), à partir du premier « ? » ou « # ». Le reste de l'adresse fonctionne : vous pouvez supprimer cette fin.",
     "none-with-other-sources": "{directive} contient 'none' avec d'autres valeurs ; 'none' est alors ignoré.",
     "report-only-in-meta": "Une politique en mode rapport seul ne peut pas être définie par une balise <meta> ; les navigateurs ignorent celle-ci.",
     "empty-directive": "{directive} n'a aucune valeur, ce qui bloque tout ce qui est de ce type.",
