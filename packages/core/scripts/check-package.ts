@@ -65,12 +65,15 @@ const files = readdirSync(installed, { recursive: true, withFileTypes: true })
   .map((f) => join(f.parentPath, f.name).slice(installed.length + 1));
 
 await step('contents: only what is meant to be published', () => {
-  const expected = /^(package\.json|README\.md|LICENSE[\w.-]*|NOTICE[\w.-]*|dist\/[\w/-]+\.(js|d\.ts)|dist\/i18n\/(en|fr)\.json)$/;
+  const expected = /^(package\.json|README\.md|LICENSE|NOTICE\.md|dist\/data\/catalogue\/LICENSE|dist\/[\w/-]+\.(js|d\.ts)|dist\/i18n\/(en|fr)\.json)$/;
   const unexpected = files.filter((f) => !expected.test(f) || /\.test\.|^dist\/loader/.test(f));
   check(unexpected.length === 0, `unexpected files: ${unexpected.join(', ')}`);
   for (const [name, target] of Object.entries(manifest.exports)) {
     for (const path of [target.types, target.default]) check(!!path && existsSync(join(installed, path)), `${name}: ${path} isn't in the package`);
   }
+  for (const path of ['README.md', 'LICENSE', 'NOTICE.md']) check(files.includes(path), `${path} isn't in the package`);
+  const licence = join(installed, 'dist/data/catalogue/LICENSE');
+  check(existsSync(licence) && readFileSync(licence, 'utf8') === readFileSync(join(ROOT, 'catalogue/LICENSE'), 'utf8'), "the catalogue's licence is missing or different");
   check(!('./loader' in manifest.exports), 'the loader is published');
   check(isDeepStrictEqual(Object.keys(manifest.dependencies ?? {}), ['csp_evaluator']), 'csp_evaluator should be the only dependency');
   check(!JSON.stringify(manifest).includes('workspace:'), 'package.json has a workspace: dependency');
@@ -111,6 +114,17 @@ for (const locale of ${JSON.stringify(LOCALES)}) {
 `,
   );
   execFileSync(process.execPath, ['use.js'], { cwd: project, stdio: 'pipe' });
+});
+
+await step("README: its examples run, and print what they say", () => {
+  const examples = [...readFileSync(join(installed, 'README.md'), 'utf8').matchAll(/^```js\n([\s\S]*?)^```$/gm)].map((m) => m[1]!);
+  check(examples.length > 0, 'no example found');
+  examples.forEach((code, i) => {
+    writeFileSync(join(project, `example${i}.js`), code);
+    const printed = execFileSync(process.execPath, [`example${i}.js`], { cwd: project, stdio: 'pipe', encoding: 'utf8' });
+    check(!/undefined|\{\w+\}/.test(printed), `example ${i + 1} prints something missing:\n${printed}`);
+    for (const [, value] of code.matchAll(/\/\/ '([^']+)'$/gm)) check(printed.split('\n').includes(value!), `example ${i + 1} doesn't print ${value}:\n${printed}`);
+  });
 });
 
 await step('types: a strict project, library types checked too', () => {

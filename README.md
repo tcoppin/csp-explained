@@ -92,14 +92,20 @@ What's next and the ideas backlog live in [ROADMAP.md](ROADMAP.md).
 
 ## Licence
 
-Free to use, host, modify and share, except to sell it as a competing service.
+Each part of the repository has its own licence:
 
-- Code: [Functional Source License 1.1, MIT Future License](LICENSE) (`FSL-1.1-MIT`). You may use, change and
-  share it for any purpose except offering it, or something substantially similar, as a commercial product or
-  service. Two years after each version is released, that version becomes available under the plain MIT licence.
-  Releases before this licence remain under the MIT licence with the Commons Clause they were published with.
-- Vendor catalogue (`catalogue/`): [CC BY-NC 4.0](catalogue/LICENSE). Reuse it with credit, for non-commercial
-  purposes: "Vendor catalogue from CSP Explained (https://csp-explained.com)".
+| Part | Licence | In short |
+|---|---|---|
+| The core: [`packages/core/`](packages/core/) | [MIT](packages/core/LICENSE) | Use it in anything, including paid and competing products. Keep the copyright and licence notice. |
+| The vendor catalogue: `catalogue/` | [CC BY 4.0](catalogue/LICENSE) | The same, with credit. |
+| The site and everything else | [FSL-1.1-MIT](LICENSE) | Use, host, change and share it, except in a commercial product or service that competes with it. |
 
-Neither is an OSI-approved open source licence while it restricts commercial use: the code becomes open source
-(MIT) two years after each release. The FSL is one of the [Fair Source](https://fair.io) licences.
+- **Crediting the catalogue**: when you share it or something made from it, give credit, link to the licence and say
+  if you changed it: "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/)".
+- **The site**: the [Functional Source License](https://fsl.software/) is one of the [Fair Source](https://fair.io)
+  licences. It isn't an open source licence, but each version also becomes available under MIT two years after its
+  release. The LICENSE file has the exact terms.
+- **Names**: tool names belong to their owners. No licence here gives the right to present something as made or
+  approved by CSP Explained.
+- **Earlier versions** stay under the licences they were published with.

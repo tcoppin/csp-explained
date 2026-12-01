@@ -8,10 +8,16 @@ FSL-1.1-MIT
 
 Copyright 2026 Tanguy Coppin
 
-This license covers all files in this repository except the vendor catalogue
-(`catalogue/`), which is licensed under CC BY-NC 4.0 (see `catalogue/LICENSE`).
-Versions released before this license was adopted remain under the MIT license
-with the Commons Clause, as published with them.
+This license covers all files in this repository except:
+
+- `packages/`: each package is under its own license, in its folder (MIT for
+  `packages/core/`, see `packages/core/LICENSE`);
+- the vendor catalogue (`catalogue/`), under CC BY 4.0 (see
+  `catalogue/LICENSE`).
+
+Earlier versions remain available under the licenses they were published with:
+the MIT license with the Commons Clause, then this one, for the code; CC BY-NC
+4.0 for the vendor catalogue.
 
 ## Terms and Conditions
 

@@ -2,7 +2,7 @@
   "name": "@csp-explained/core",
   "version": "0.0.0",
   "description": "Parse, check and explain Content-Security-Policies.",
-  "license": "FSL-1.1-MIT",
+  "license": "MIT AND CC-BY-4.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -76,7 +76,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "NOTICE.md"
   ],
   "engines": {
     "node": ">=22"

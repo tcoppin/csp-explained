@@ -7,8 +7,8 @@ entry that's out of date. Open an issue with a link to the vendor's official, pu
 Conventions and known pitfalls for working on the code, including with Claude Code, are in [CLAUDE.md](CLAUDE.md).
 Deploying the site is described in [DEPLOY.md](DEPLOY.md).
 
-Your contributions are published under the project's licences: [FSL-1.1-MIT](LICENSE) for the code, and
-[CC BY-NC 4.0](catalogue/LICENSE) for the vendor catalogue. Each commit is signed off to say so
+Your contributions are published under the project's licences: [MIT](packages/core/LICENSE) for
+`packages/core/`, [CC BY 4.0](catalogue/LICENSE) for the vendor catalogue, and [FSL-1.1-MIT](LICENSE) for the rest. Each commit is signed off to say so
 ([Commit messages](#commit-messages)).
 
 ## Develop

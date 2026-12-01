@@ -215,6 +215,9 @@ How it would run and what to watch:
   stylesheets. FCP 440 ms without, 524 ms with mono 400 only, 660 ms with the three Next weights, 800 ms with all
   four. Their only gain was the layout shift (CLS 0.0037 → 0), already far below 0.1. Measure again before
   revisiting.
+- 2026-12-01: the core is under MIT and the catalogue under CC BY 4.0, so that any tool or company can use them, even in
+  products that compete with ours. The rest stays under FSL-1.1-MIT. What could be paid later is a service we run
+  (monitoring, teams, a hosted API): its server code can stay private.
 
 ## Done
 
