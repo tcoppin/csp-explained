@@ -7,6 +7,7 @@ body:
       value: |
         Entries only come from the vendor's official, public documentation: a page anyone can read without
         logging in (see [CONTRIBUTING.md › Vendor catalogue](https://github.com/tcoppin/csp-explained/blob/main/CONTRIBUTING.md#vendor-catalogue)).
+        We write entries from that page. To give us the text of an entry, please send a pull request instead.
   - type: input
     id: tool
     attributes:

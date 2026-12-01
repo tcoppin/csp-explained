@@ -7,9 +7,19 @@ entry that's out of date. Open an issue with a link to the vendor's official, pu
 Conventions and known pitfalls for working on the code, including with Claude Code, are in [CLAUDE.md](CLAUDE.md).
 Deploying the site is described in [DEPLOY.md](DEPLOY.md).
 
-Your contributions are published under the project's licences: [MIT](packages/core/LICENSE) for
-`packages/core/`, [CC BY 4.0](catalogue/LICENSE) for the vendor catalogue, and [FSL-1.1-MIT](LICENSE) for the rest. Each commit is signed off to say so
-([Commit messages](#commit-messages)).
+## Before you contribute: the licence of your changes
+
+**Please read the [contributor terms](CONTRIBUTOR-TERMS.md): each pull request has a box to accept them.** In short:
+
+| Where your change is | You license it under | We publish it under |
+|---|---|---|
+| `packages/` | MIT | [MIT](packages/core/LICENSE) |
+| `catalogue/` | CC BY 4.0 | [CC BY 4.0](catalogue/LICENSE) |
+| Everything else, such as the site | **MIT** | [FSL-1.1-MIT](LICENSE) |
+
+You keep your copyright. **Your changes can also be in paid or closed-source versions, without payment.** Only send
+what you have the right to license this way, with your employer's permission if you need it. CI checks that the box
+is ticked, and that each commit is signed off ([Commit messages](#commit-messages)).
 
 ## Develop
 
@@ -58,7 +68,8 @@ git config core.hooksPath .githooks
 
 Every commit is also signed off: `git commit -s` adds a `Signed-off-by: Your Name <your@email>` line, matching the
 commit's author. It certifies the [Developer Certificate of Origin](https://developercertificate.org/): that you
-wrote the change, or otherwise have the right to submit it under the project's licences. CI refuses commits without
+wrote the change, or otherwise have the right to submit it under the licence the
+[contributor terms](CONTRIBUTOR-TERMS.md) give for it (MIT for the site, not the FSL). CI refuses commits without
 it (from 2026-11-25; bots are exempt), and so does the hook. `git commit --amend -s --no-edit` signs off the last
 commit; for several, `git rebase --signoff main`.
 

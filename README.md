@@ -82,7 +82,9 @@ was in production.
 
 ## Contributing
 
-Suggestions and fixes are welcome, especially for the vendor catalogue. [CONTRIBUTING.md](CONTRIBUTING.md) covers
+Suggestions and fixes are welcome, especially for the vendor catalogue. Before you send a change,
+read the [contributor terms](CONTRIBUTOR-TERMS.md): changes to the site are licensed to us under MIT, and can be in paid
+or closed-source versions. [CONTRIBUTING.md](CONTRIBUTING.md) covers
 running the project, its structure, the catalogue rules and translations. [DEPLOY.md](DEPLOY.md) describes the
 hosting setup.
 

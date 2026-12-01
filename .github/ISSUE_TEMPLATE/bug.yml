@@ -8,6 +8,7 @@ body:
         Issues are public: please don't paste a private policy, report or anything about your company. A cut-down
         example that shows the problem is enough. A security vulnerability goes through
         [private reporting](https://github.com/tcoppin/csp-explained/security/advisories/new) instead.
+        To give us code or text to include, please send a pull request.
   - type: input
     id: page
     attributes:

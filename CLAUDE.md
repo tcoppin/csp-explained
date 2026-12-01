@@ -13,6 +13,11 @@ ideas to `ROADMAP.md`, not here.
   version. Never tag or create a release by hand: the deploy workflow does it. Always commit with `git commit -s`
   (DCO sign-off as the owner's git identity; CI and the commit-msg hook refuse commits without it) and end messages
   with the `Co-Authored-By` line. Don't push or deploy unless asked.
+- Licences differ by folder (README › Licence), and so does what contributors grant: changes to the site come in
+  under MIT and go out under the FSL (`CONTRIBUTOR-TERMS.md`). Any change to the terms gets a new version and date,
+  there and in the pull request template's box. Never merge an outside pull request without its box ticked. With the
+  first outside change to the site, add a file with the MIT licence and its authors' copyright lines, shipped with
+  every copy of the site's code.
 - Before saying a UI change is done, build it and look at it: Playwright screenshots of desktop, mobile
   (390 px) and both themes, saved in the scratchpad.
 - Desktop and mobile screenshots aren't enough for a layout. After any change to CSS or markup that affects one,
