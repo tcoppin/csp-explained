@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { CORE_MESSAGES } from './core';
 import en from './en.json';
 import enPages from './en.pages.json';
 import fr from './fr.json';
 import frPages from './fr.pages.json';
-import { localePath, stripLocale, translatorFor } from './index';
+import { localePath, stripLocale, translator, translatorFor } from './index';
 import { parseRich } from './rich';
 
 describe('parseRich', () => {
@@ -89,8 +90,8 @@ describe('page messages', () => {
 });
 
 describe('translations', () => {
-  const english = new Map([...leaves(en, ''), ...leaves(enPages, 'pages')]);
-  const french = new Map([...leaves(fr, ''), ...leaves(frPages, 'pages')]);
+  const english = new Map([...leaves(en, ''), ...leaves(CORE_MESSAGES.en, ''), ...leaves(enPages, 'pages')]);
+  const french = new Map([...leaves(fr, ''), ...leaves(CORE_MESSAGES.fr, ''), ...leaves(frPages, 'pages')]);
   const shape = (text: string) => ({
     vars: [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort(),
     // Links and inline code keep their targets and content; only the words around them change.
@@ -103,6 +104,25 @@ describe('translations', () => {
 
   it.each([...english])('%s keeps its placeholders and links in French', (key, text) => {
     expect(shape(french.get(key) ?? '')).toEqual(shape(text));
+  });
+});
+
+describe('the core\'s messages and the interface\'s', () => {
+  it.each([
+    ['en', en, CORE_MESSAGES.en],
+    ['fr', fr, CORE_MESSAGES.fr],
+  ] as const)('never share a message, and are all found under their keys (%s)', (locale, site, core) => {
+    const ours = leaves(site, '').map(([key]) => key);
+    const theirs = leaves(core, '').map(([key]) => key);
+    // A message on one side can't be a group on the other either: merging would drop one of them.
+    const clash = (a: string[], b: string[]) => a.filter((key) => b.some((other) => other === key || other.startsWith(`${key}.`)));
+    expect([...clash(ours, theirs), ...clash(theirs, ours)]).toEqual([]);
+
+    const t = translator(locale);
+    for (const [key, text] of [...leaves(site, ''), ...leaves(core, '')]) {
+      // Plural forms are read through their group, with a count.
+      if (!/\.(zero|one|two|few|many|other)$/.test(key)) expect(t(key.slice(1))).toBe(text);
+    }
   });
 });
 

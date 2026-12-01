@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_REPORTS } from '../../components/violation-reports/example';
-import { translator } from '../../i18n';
+import { translator } from '../../i18n/core';
 import { parseVendor } from '../catalogue/schema';
 import { explainReports } from '../violation-reports';
 import { cell, resultsCsv, resultsJson } from './violation-results';

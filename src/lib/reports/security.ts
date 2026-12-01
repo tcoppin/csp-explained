@@ -1,4 +1,4 @@
-import type { Translate } from '../../i18n';
+import type { Translate } from '../../i18n/core';
 import { toolsNeeding, type Analysis } from '../analysis';
 import type { Audience } from '../csp/model';
 import { findingKey, type SecurityFinding } from '../csp/security';

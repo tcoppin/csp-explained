@@ -1,4 +1,4 @@
-import type { Translate } from '../../i18n';
+import type { Translate } from '../../i18n/core';
 import { NOISE_KINDS, type ExplainedReports, type ReportGroup } from '../violation-reports';
 
 /**

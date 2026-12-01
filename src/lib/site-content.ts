@@ -1,4 +1,4 @@
-import type { Locale } from '../i18n';
+import type { Locale } from '../i18n/core';
 import directives from '../content/directives.yaml?raw';
 import sources from '../content/sources.yaml?raw';
 import type { ContentBundle } from './content';

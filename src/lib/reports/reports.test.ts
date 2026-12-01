@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { translator } from '../../i18n';
+import { translator } from '../../i18n/core';
 import { analyze } from '../analysis';
 import { parseVendor } from '../catalogue/schema';
 import { CHANGED_HANDS } from '../csp/changed-hands';

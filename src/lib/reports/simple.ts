@@ -1,4 +1,4 @@
-import type { Translate } from '../../i18n';
+import type { Translate } from '../../i18n/core';
 import type { Analysis, VendorCheck } from '../analysis';
 import { patchedPolicies } from '../analysis';
 import type { Vendor } from '../catalogue/types';

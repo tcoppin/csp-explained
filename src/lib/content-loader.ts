@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
-import { DEFAULT_LOCALE } from '../i18n';
+import { DEFAULT_LOCALE } from '../i18n/core';
 import { resolveVendor } from './catalogue/fields';
 import { VendorSchema } from './catalogue/schema';
 import type { Vendor } from './catalogue/types';

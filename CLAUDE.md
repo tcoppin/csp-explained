@@ -95,10 +95,12 @@ A change is ready when all of these pass: `yarn test`, `yarn check`, `yarn build
   keyed by requirement type, so a feature lists each type once.
 - Security findings are explained by `findings.*` in the messages (`findingKey` in `src/lib/csp/security.ts`);
   the evaluator's English description is only a fallback for kinds we don't know.
-- `src/i18n/en.json`: every interface and report string; `src/i18n/en.pages.json`: the pages' copy (`pages.*`),
-  kept apart so the island bundle doesn't carry it. `fr.json` and `fr.pages.json` mirror them key for key (tests
-  check keys, placeholders and links). No hard-coded copy in pages or components. Astro pages take `t` from
-  `translatorFor(Astro)`; island components call `useT()`
+- `src/i18n/core/`: the translator and the text the core writes itself (reports, findings, parsing issues…), with
+  nothing about the site. `src/i18n/en.json`: every other interface string, merged with the core's under the same
+  keys, so a message is in one or the other, never both. `src/i18n/en.pages.json`: the pages' copy (`pages.*`), kept
+  apart so the island bundle doesn't carry it. The French files mirror them key for key (tests check keys,
+  placeholders and links). `src/lib/` imports from `src/i18n/core`, never from `src/i18n`. No hard-coded copy in
+  pages or components. Astro pages take `t` from `translatorFor(Astro)`; island components call `useT()`
   (`src/components/ui/i18n.ts`, provided by the Analyzer from its `locale` prop). Long-form copy goes through
   `<Rich t={t} msg="…" />` with its inline syntax (`code`, **strong**, *em*, [[kbd]], [label](/path)), never HTML.
 - Long pages you read (guides, the directives list, About) use `src/layouts/GuideLayout.astro`: heading, lead, contents

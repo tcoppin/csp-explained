@@ -1,4 +1,4 @@
-import type { Translate } from '../../i18n';
+import type { Translate } from '../../i18n/core';
 import type { Vendor, VendorCategory } from './types';
 
 /** Display order of vendor categories. Labels: `categories.*` in the messages. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import en from '../../i18n/en.json';
-import fr from '../../i18n/fr.json';
+import en from '../../i18n/core/en.json';
+import fr from '../../i18n/core/fr.json';
 import { CATEGORIES } from './categories';
 import { VendorSchema } from './schema';
 

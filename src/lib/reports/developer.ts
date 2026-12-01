@@ -1,4 +1,4 @@
-import type { Translate } from '../../i18n';
+import type { Translate } from '../../i18n/core';
 import { patchedPolicies, type Analysis, type PatchedPolicy } from '../analysis';
 import { directiveInfo } from '../csp/directives';
 import { parseSinglePolicy } from '../csp/parser';

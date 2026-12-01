@@ -91,7 +91,6 @@
     "siteHint": "Used to understand 'self'. Never sent anywhere.",
     "siteUnreadable": "We can't read this address, so 'self' is checked against an example site. Try something like www.example.com.",
     "policies": "{count} policies found",
-    "policy": "Policy {index}",
     "enforced": "Enforced",
     "reportOnly": "Report-only (nothing is blocked)",
     "fromHeader": "from an HTTP header",
@@ -106,7 +105,6 @@
     "hideEditor": "Done editing",
     "policiesShort": "{count} policies",
     "yourPolicy": "Your policy",
-    "reportOnlyShort": "report-only",
     "reportOnlyNote": "**Report only: this policy blocks nothing.** Browsers only report what it would block. Below is what it would do once you enforce it."
   },
   "recent": {
@@ -120,36 +118,6 @@
     "offNote": "Want to reopen your analyses later? They can be kept in this browser only, never sent anywhere.",
     "turnOn": "Keep a history on this device",
     "emptyNote": "History on: your next analyses will be listed here, in this browser only."
-  },
-  "issues": {
-    "title": "Things to check",
-    "level": {"check": "Check", "note": "Note"},
-    "securityReview": "The full security review",
-    "empty-input": "We couldn't find any directive in this text.",
-    "violation-message": "This is an error message, not your policy. It only shows the rule that blocked something ({directive}). Find the whole policy, then paste it here.",
-    "violation-message-unnamed": "This is an error message, not your policy. It only shows the rule that blocked something. Find the whole policy, then paste it here.",
-    "unknown-directive": "\"{directive}\" isn't a CSP directive, so browsers ignore it. Is it a typo?",
-    "duplicate-directive": "\"{directive}\" appears more than once. Browsers only use the first one and ignore the rest.",
-    "deprecated-directive": "\"{directive}\" is deprecated or has no effect in modern browsers.",
-    "deprecated": {
-      "report-uri": "\"report-uri\" is the older way to receive violation reports. It still works, and browsers that don't support report-to yet only report through it: keep it, and add report-to beside it.",
-      "prefetch-src": "\"prefetch-src\" was removed from the specification and current browsers ignore it. You can delete it.",
-      "block-all-mixed-content": "\"block-all-mixed-content\" is obsolete: browsers now upgrade or block insecure content on secure pages by themselves. You can delete it.",
-      "plugin-types": "\"plugin-types\" is obsolete: browsers no longer run plugins such as Flash or Java. You can delete it; object-src 'none' is what still matters.",
-      "navigate-to": "\"navigate-to\" was dropped from the specification before any browser supported it, so it has no effect. You can delete it.",
-      "require-sri-for": "\"require-sri-for\" never became a standard and current browsers ignore it. To check that scripts haven't changed, put integrity attributes on the script tags."
-    },
-    "ignored-in-meta": "\"{directive}\" is ignored when the policy is set with a <meta> tag. It only works as an HTTP header.",
-    "missing-quotes": "\"{value}\" in {directive} should be written with quotes ('{value}'). Without them the browser treats it as a website name.",
-    "invalid-source": "\"{value}\" in {directive} isn't a valid value, so browsers ignore it.",
-    "ignored-query": "Browsers ignore everything from the first \"?\" or \"#\" in \"{value}\" ({directive}). The rest of the address still works, so you can delete that part.",
-    "none-with-other-sources": "{directive} contains 'none' together with other values; 'none' is then ignored.",
-    "report-only-in-meta": "Report-only policies can't be set with a <meta> tag; browsers ignore this one.",
-    "empty-directive": "{directive} has no value, which blocks everything of this type.",
-    "strict-dynamic-without-nonce": "{directive} has 'strict-dynamic' but no nonce or hash, so no script on the page can run. 'strict-dynamic' only trusts the scripts that a nonced or hashed script loads.",
-    "placeholder-nonce": "'{value}' in {directive} is the builder's placeholder. Your server must replace it with a new random value for every page it sends.",
-    "hash-length": "The hash '{value}' in {directive} doesn't have the right length, so it never matches any code. Copy it again in full.",
-    "ignored-in-report-only": "\"{directive}\" has no effect in a Report-Only policy: browsers ignore it there. Put it in the enforced policy."
   },
   "map": {
     "title": "What this policy allows",
@@ -175,25 +143,6 @@
       "blocked": "Blocked",
       "needs-nonce": "Only with the page's nonce"
     }
-  },
-  "resources": {
-    "script": "Scripts",
-    "style": "Styles",
-    "img": "Images",
-    "font": "Fonts",
-    "connect": "Data connections",
-    "frame": "Embedded frames",
-    "media": "Audio & video",
-    "object": "Plugins",
-    "manifest": "App manifest",
-    "worker": "Background workers",
-    "form": "Form submissions",
-    "base": "Base address",
-    "inline-script": "Inline code",
-    "inline-handler": "Inline event handlers",
-    "eval": "Code from text (eval)",
-    "inline-style": "Inline styles",
-    "style-attr": "Style attributes"
   },
   "vendors": {
     "title": "Check my tools",
@@ -244,8 +193,6 @@
     "partialCheck": "Its official documentation doesn't say everything it needs, so this policy may still block part of it. Put the policy live with `Content-Security-Policy-Report-Only` first, and add what the browser console shows."
   },
   "report": {
-    "reportOnly": "This policy is report-only: it blocks nothing yet, browsers only report what it would block. What follows applies once it is enforced (sent as `Content-Security-Policy`).",
-    "needsNonceNoHow": "The vendor's documentation should explain how.",
     "title": "Your report",
     "copy": "Copy",
     "copied": "Copied",
@@ -258,44 +205,8 @@
       "chat": "Slack / Teams",
       "ticket": "Ticket (Jira, Linear…)"
     },
-    "simple": {
-      "subject": "Website security policy: request to allow {vendors}",
-      "subjectLabel": "Subject:",
-      "greeting": "Hi,",
-      "intro": "We'd like to use {vendors} on {site}. I checked our Content-Security-Policy (the browser rule that lists which outside services our pages can use) and it currently gets in the way:",
-      "introOk": "We'd like to use {vendors} on {site}. I checked our Content-Security-Policy (the browser rule that lists which outside services our pages can use) and it already allows them, so no change seems needed.",
-      "introReported": "We'd like to use {vendors} on {site}. I checked our Content-Security-Policy (the browser rule that lists which outside services our pages can use): nothing blocks them, but our report-only policy would report them, so they would show up in the violation reports:",
-      "ourSite": "our website",
-      "blockedLine": "{vendor} is blocked for {items}.",
-      "needsNonceLine": "{vendor}: our policy only trusts scripts carrying a one-time code (nonce). The tool supports it, but the way it is added to the page needs to pass the code on. {how}",
-      "reportedLine": "{vendor}: our policy is in report-only mode, so nothing is blocked, but these would show up in the violation reports.",
-      "okLine": "{vendor}: already allowed.",
-      "okReportedLine": "{vendor}: already allowed, but our report-only policy doesn't allow it yet, so it would show up in the violation reports.",
-      "changeTitle": "Proposed change (only additions, nothing is removed):",
-      "changeAdd": "{directive}: add {values}",
-      "changeCreate": "add a {directive} rule (copied from default-src) with {values}",
-      "fullPolicy": "The complete updated policy would be:",
-      "risksTitle": "Good to know before deciding:",
-      "risk": {
-        "unsafe-inline-script": "{vendor} asks for 'unsafe-inline' on scripts. It's common for marketing tools but weakens protection against malicious code. If we use (or can use) nonces, that is a safer option: {how}",
-        "unsafe-inline-style": "'unsafe-inline' on styles is requested for {vendor}. The risk is limited (it affects how the page looks, not what code runs).",
-        "unsafe-eval": "{vendor} asks for 'unsafe-eval', which lets the page turn text into code. It is only needed for the feature \"{feature}\" and could be left out if we don't use it.",
-        "wildcard": "{source} allows every subdomain of that vendor. This is what {vendor} documents."
-      },
-      "sources": "Vendor documentation:",
-      "closing": "Could you let me know if this is possible, or whether you'd prefer another approach?",
-      "thanks": "Thanks!",
-      "generatedBy": "Analysis made with {site} (the policy was analysed in my browser only)."
-    },
     "developer": {
-      "title": "Proposed CSP change",
-      "noChange": "No change needed for the selected tools.",
-      "diff": "Diff",
-      "full": "Updated policy",
       "deploy": "Where to set it",
-      "needsNonce": "Needs nonce propagation",
-      "reportOnly": "The report-only policy changes too: as it stands, it would report {vendors} on every page load.",
-      "verify": "Test it first with Content-Security-Policy-Report-Only, then watch the browser console for \"Refused to load\" messages.",
       "diffCaption": "Changes, rule by rule. Copying gives the full updated policy.",
       "targets": {
         "nginx": "nginx",
@@ -320,27 +231,6 @@
         "one": "This policy comes from a <meta> tag: replace that tag in the <head> of your pages",
         "other": "These policies come from <meta> tags: replace those tags in the <head> of your pages"
       }
-    },
-    "security": {
-      "title": "Security review",
-      "summary": "{high} high, {medium} medium, {low} low findings",
-      "summaryNotes": "{high} high, {medium} medium, {low} low findings, plus {info} for information",
-      "noFindings": "No findings from Google's CSP Evaluator.",
-      "introduced": "New findings the proposed change would add",
-      "noneIntroduced": "The proposed change doesn't add findings.",
-      "current": "Findings in the current policy",
-      "level": {
-        "high": "High",
-        "medium": "Medium",
-        "low": "Low",
-        "info": "Info"
-      },
-      "maybe": "possible",
-      "neededBy": "Your tools need it: {tools}.",
-      "nonceWay": "A nonce removes this risk and works with {tools}.",
-      "attribution": "Checks from Google's CSP Evaluator library (Apache-2.0), explained in our words.",
-      "strictHint": "Consider a nonce-based policy with 'strict-dynamic': it resists allowlist bypasses and most tag managers support nonce propagation.",
-      "multiplePolicies": "Each policy is rated on its own. The browser enforces all of them together, so a weakness reported in one policy may be covered by another."
     },
     "cta": {
       "simple": "Write the request to IT",
@@ -421,22 +311,6 @@
     "summaryValueOnly": "{value} in {directive}",
     "skippedForScripts": "For scripts: {reason} Other content that follows this rule still uses it."
   },
-  "categories": {
-    "tag-management": "Tag management",
-    "analytics": "Analytics",
-    "advertising": "Advertising",
-    "experimentation": "A/B testing & personalisation",
-    "session-replay": "Session replay & heatmaps",
-    "consent": "Consent management",
-    "chat": "Chat & support",
-    "payments": "Payments",
-    "forms": "Forms & bot protection",
-    "monitoring": "Error & performance monitoring",
-    "library": "Libraries & frameworks",
-    "fonts": "Fonts & icons",
-    "cdn": "Public CDNs",
-    "other": "Other"
-  },
   "sketch": {
     "tabs": {
       "elements": "Elements",
@@ -503,79 +377,6 @@
   },
   "trustedTypes": {
     "toolsNote": "This policy turns on Trusted Types, and the tools picked don't say in their documentation whether they work with it. Where a tool writes HTML or loads scripts, the browser may stop it. Test with `Content-Security-Policy-Report-Only` first. [What Trusted Types change](/trusted-types)"
-  },
-  "risks": {
-    "script-unsafe-inline": "Code written directly in the page is allowed to run ('unsafe-inline' in {directive}). If an attacker slips code into a page, it runs too, which removes most of what the policy protects against.",
-    "plain-url-schemes": "{value} in {directive} lets the page load code from almost any website, so an attacker can host their code nearly anywhere.",
-    "plain-wildcard": "{value} in {directive} lets the page load code from any website at all, so the policy protects nothing there.",
-    "missing-directives": {
-      "object-src": "The policy doesn't restrict plugins (object-src). Old plugin content can be used to run code; object-src 'none' closes that door and rarely breaks anything.",
-      "script-src": "The policy doesn't restrict scripts, so it gives no protection against injected code.",
-      "base-uri": "The policy doesn't restrict the page's base address (base-uri). An attacker could change where the page's own scripts load from; base-uri 'none' or 'self' prevents it."
-    },
-    "changed-hands": {
-      "polyfill-io": "Your policy still trusts polyfill.io ({value} in {directive}). The address was sold in 2024, and its new owner used it to send visitors to other websites. Ask your developers to remove it and use Cloudflare's or Fastly's copy of the service instead."
-    },
-    "script-allowlist-bypass": {
-      "open-cdn": "{value} serves files anyone can publish, so an attacker could put their own code there and your policy would let it run. Allow only the libraries your site uses, by their own address.",
-      "known": "{value} hosts files an attacker can reuse to run their own code, so allowing it weakens the policy. Remove it if nothing on your site needs it."
-    },
-    "object-allowlist-bypass": {
-      "known": "{value} in {directive} hosts files an attacker can reuse to run code through a plugin. Setting object-src to 'none' is usually possible."
-    },
-    "script-unsafe-eval": "The page is allowed to turn text into code ('unsafe-eval' in {directive}). If an attacker gets text into the page, it could end up running. Keep it only if a tool you need asks for it.",
-    "script-unsafe-hashes": "Some code written in the page's buttons and links is allowed to run ('unsafe-hashes' in {directive}). Safer than allowing all of it, but moving that code into script files would remove the need.",
-    "nonce-length": "The one-time code that lets your own scripts run ({value}) is short enough to be guessed. Your developers should make it a long random value, new for every page load.",
-    "src-http": {"resource": "{value} in {directive} is loaded without encryption (http://), so anyone on the network could change it. Use the https:// address.", "report": "Violation reports are sent to {value} without encryption (http://), so they could be read or changed on the way. Use the https:// address."}
-  },
-  "findings": {
-    "script-unsafe-inline": "'unsafe-inline' in {directive} lets any injected inline script or event handler run, which removes most of the protection against XSS. Nonces or hashes allow your own inline code without it.",
-    "script-unsafe-hashes": "'unsafe-hashes' in {directive} allows the inline event handlers whose hashes are listed. Safer than 'unsafe-inline', but those handlers remain; moving them into script files removes the need.",
-    "script-unsafe-eval": "'unsafe-eval' in {directive} lets the page turn text into code (eval(), new Function()), so injected data can end up running. Keep it only if a tool you need requires it.",
-    "plain-url-schemes": "{value} in {directive} allows scripts from any address with that scheme, including a site an attacker controls.",
-    "plain-wildcard": "{directive} allows '*', any website, so it does little against injected content.",
-    "missing-directives": {
-      "object-src": "Plugins (<object>, <embed>) aren't restricted, and they can run JavaScript. Set object-src 'none'.",
-      "script-src": "Scripts aren't restricted: there is no script-src and no default-src to fall back on. This is the rule that protects against XSS.",
-      "base-uri": "No base-uri: an injected <base> tag could send every relative script address to an attacker's server, even with nonces. Set base-uri 'none' or 'self'."
-    },
-    "changed-hands": {
-      "polyfill-io": "The policy allows polyfill.io ({value} in {directive}), which changed owner in February 2024; in June 2024 it served code that sent visitors to other websites. Remove it, and load the polyfills from Cloudflare's copy (https://cdnjs.cloudflare.com/polyfill/) or Fastly's (https://polyfill-fastly.io), or drop them: current browsers rarely need them."
-    },
-    "script-allowlist-bypass": {
-      "open-cdn": "{value} serves every package published on npm, and anyone can publish one: an attacker can put their code there and this policy lets it run. Allow only the packages you use, by their address with a path, or move to nonces with 'strict-dynamic'.",
-      "known": "{value} is known to host JSONP endpoints or Angular libraries that let an attacker run code despite this policy. Remove it, or move to nonces with 'strict-dynamic'.",
-      "unverified": "No known bypass on {value}, but if it serves JSONP replies or Angular libraries, an attacker can use it to run code. Host allowlists are hard to keep safe; nonces with 'strict-dynamic' are more robust.",
-      "self": "'self' trusts every file on your own site. If it hosts JSONP endpoints, Angular or files uploaded by users, they can be used to get around the policy."
-    },
-    "object-allowlist-bypass": {
-      "known": "{value} is known to host Flash files that let an attacker get around this policy. Set object-src 'none'.",
-      "restrict": "object-src allows {value}. Plugins are rarely needed today: can it be 'none'?"
-    },
-    "ip-source": {
-      "localhost": "{directive} allows localhost ({value}). Fine while developing; remove it in production.",
-      "ip": "{value} in {directive} is an IP address rather than a host name. Browsers may not match it, so it may allow nothing; use the host name."
-    },
-    "nonce-length": "The nonce {value} is shorter than 8 characters and could be guessed. Generate a new random value of at least 128 bits for every response.",
-    "nonce-charset": "The nonce {value} uses characters outside base64. Use a base64 value.",
-    "src-http": {
-      "resource": "{value} in {directive} is loaded over plain HTTP, which anyone on the network can change. Use https://.",
-      "report": "Violation reports are sent to {value} over plain HTTP. Use https:// so they can't be read or changed on the way."
-    },
-    "deprecated-directive": "{directive} is deprecated and modern browsers ignore it.",
-    "unknown-directive": {
-      "colon": "Directive names don't end with a colon, so {directive} is ignored.",
-      "unknown": "{directive} isn't a CSP directive, so browsers ignore it."
-    },
-    "missing-semicolon": "{value} in {directive} looks like a directive name, not a value. Is a semicolon missing before it?",
-    "invalid-keyword": {
-      "quotes": "{value} in {directive} must be written with single quotes ('{value}'). Without them it is read as a host name.",
-      "invalid": "{value} in {directive} isn't a CSP keyword, so it is ignored."
-    },
-    "ignored": {
-      "unsafe-inline": "'unsafe-inline' in {directive} is ignored because the rule also has a nonce or a hash. It only matters for very old browsers.",
-      "strict-dynamic": "{value} in {directive} is ignored because of 'strict-dynamic': only scripts with the nonce or hash, and the scripts they load, run."
-    }
   },
   "compare": {
     "inputsLabel": "The two policies",
@@ -878,33 +679,6 @@
     "title": { "one": "What the message says", "other": "What the {count} messages say" },
     "nextStep": "To check everything your tools need, not only what was blocked here, paste your whole policy instead and pick your tools ([where to find it](/find-my-csp)).",
     "announce": { "one": "1 message explained.", "other": "{count} messages explained." },
-    "what": {
-      "script": "A script from {host}",
-      "style": "A stylesheet from {host}",
-      "img": "An image from {host}",
-      "font": "A font from {host}",
-      "connect": "A connection to {host}",
-      "frame": "A frame showing {host}",
-      "media": "Audio or video from {host}",
-      "object": "A plugin from {host}",
-      "manifest": "A web app manifest from {host}",
-      "worker": "A worker from {host}",
-      "form": "A form sent to {host}",
-      "base": "A base address on {host}",
-      "inline-script": { "one": "A script written in the page", "other": "{count} scripts written in the page" },
-      "inline-style": { "one": "Styles written in the page", "other": "{count} style blocks written in the page" },
-      "style-attr": "A `style` attribute",
-      "inline-handler": "An event handler written in the page (`onclick`, `onload`…)",
-      "eval": "Code built from text (`eval`)",
-      "extension": "A browser extension",
-      "ancestors": "{host} refused to be shown in a frame",
-      "trusted": {
-        "TrustedHTML": "HTML written into the page as plain text",
-        "TrustedScript": "Code passed as plain text",
-        "TrustedScriptURL": "A script address set as plain text",
-        "unknown": "Plain text handed to the browser where it needs a Trusted Type"
-      }
-    },
     "blocked": "Blocked by `{directive}`.",
     "reported": "Not blocked: your report-only policy reported it under `{directive}`.",
     "fallback": "Your policy has no `{effective}`, so the browser used `{directive}`.",
@@ -999,32 +773,25 @@
     "problems": { "one": "1 problem, from your site", "other": "{count} problems, from your site" },
     "noise": {
       "extension": {
-        "intro": "Extensions your visitors installed add code to the pages they visit, and your policy blocks it. That's your policy doing its job: there is nothing to allow.",
-        "name": "Browser extensions"
+        "intro": "Extensions your visitors installed add code to the pages they visit, and your policy blocks it. That's your policy doing its job: there is nothing to allow."
       },
       "software": {
-        "intro": "Antivirus software, programs that inject ads and company proxies add code to every page their users open, and your policy blocks it. Their addresses are well known. Nothing to allow: it isn't part of your site.",
-        "name": "Software on visitors' devices"
+        "intro": "Antivirus software, programs that inject ads and company proxies add code to every page their users open, and your policy blocks it. Their addresses are well known. Nothing to allow: it isn't part of your site."
       },
       "translation": {
-        "intro": "When visitors translate your page (Chrome's built-in translation, or a translated copy on `translate.goog`), the translator adds its own styles and scripts. Nothing to allow: it's the visitor's tool, not your site's, and your page still works in its own language.",
-        "name": "Translation"
+        "intro": "When visitors translate your page (Chrome's built-in translation, or a translated copy on `translate.goog`), the translator adds its own styles and scripts. Nothing to allow: it's the visitor's tool, not your site's, and your page still works in its own language."
       },
       "in-app": {
-        "intro": "Instagram, Facebook, TikTok and other apps open links in a browser of their own, which adds its own code to the page. Only such browsers reported these: your site doesn't load them itself.",
-        "name": "Apps' built-in browsers"
+        "intro": "Instagram, Facebook, TikTok and other apps open links in a browser of their own, which adds its own code to the page. Only such browsers reported these: your site doesn't load them itself."
       },
       "bot": {
-        "intro": "Search engines' crawlers, monitoring and test tools, and scrapers. Only they reported these, no visitor's browser did. If one of them is your own monitoring, check its setup rather than your policy.",
-        "name": "Bots"
+        "intro": "Search engines' crawlers, monitoring and test tools, and scrapers. Only they reported these, no visitor's browser did. If one of them is your own monitoring, check its setup rather than your policy."
       },
       "copy": {
-        "intro": "These came from your pages shown somewhere else: a search engine's cache, an archive, a page saved on someone's computer. The copy keeps your policy but not your address, so things break there that work on your site.",
-        "name": "Copies of your pages"
+        "intro": "These came from your pages shown somewhere else: a search engine's cache, an archive, a page saved on someone's computer. The copy keeps your policy but not your address, so things break there that work on your site."
       },
       "browser": {
-        "intro": "Browsers' own pages and internal addresses (`about:`, `chrome://`, `resource://`…) sometimes end up in reports. They aren't part of your site.",
-        "name": "The browser itself"
+        "intro": "Browsers' own pages and internal addresses (`about:`, `chrome://`, `resource://`…) sometimes end up in reports. They aren't part of your site."
       }
     },
     "period": "Received {range}.",
@@ -1067,11 +834,6 @@
       }
     },
     "risk": {
-      "level": {
-        "high": "Check first",
-        "medium": "Then",
-        "low": "Less urgent"
-      },
       "unknown": "an address no known tool uses",
       "sensitive": "on {page}, where visitors pay or sign in",
       "enforced": "blocked for your visitors",
@@ -1140,7 +902,6 @@
         "other": "{count} allowed since a policy change"
       }
     },
-    "fixed": "Allowed",
     "fixedIntro": "The policy your pages sent from {date} allows it, and no report about it came after that. If it's still the policy your site sends, there's nothing to do. If more reports come, some pages or browsers still get the older one.",
     "linesFrom": "What to change in the policy sent from {date}",
     "linesForFrom": "What to change in policy {n}, sent from {date}",
@@ -1192,26 +953,7 @@
         }
       },
       "csvButton": "Download .csv",
-      "jsonButton": "Download .json",
-      "csv": {
-        "rank": "Rank",
-        "status": "Level",
-        "what": "Problem",
-        "blocked": "Blocked",
-        "directive": "Rule",
-        "reports": "Reports",
-        "pageCount": "Pages",
-        "pages": "Page list",
-        "browsers": "Browsers",
-        "first": "First",
-        "last": "Last",
-        "why": "Why",
-        "tools": "Tools",
-        "fix": "Safe fix",
-        "samples": "Quoted code",
-        "sources": "Running script",
-        "setApart": "Set apart"
-      }
+      "jsonButton": "Download .json"
     },
     "ownLabel": "{site} is one of my domains",
     "own": {
