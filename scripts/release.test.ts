@@ -1,6 +1,10 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   coreCommits,
+  FIRST_CORE_NOTES,
+  FIRST_CORE_VERSION,
   isCoreFile,
   isGitGenerated,
   missingSignOff,
@@ -135,7 +139,26 @@ describe("the site's and the core's versions", () => {
   it('start the core at 0.1.0, whatever came before', () => {
     expect(nextCoreVersion(undefined, [])).toBe('0.1.0');
     expect(nextCoreVersion(undefined, [commit('feat(core)!: x')])).toBe('0.1.0');
-    expect(releaseNotes([], undefined, 'core-v0.1.0')).toBe('First release.\n');
+  });
+
+  it("have notes for the core's first version, with links that work and the README's example", () => {
+    const root = join(import.meta.dirname, '..');
+    const notes = readFileSync(FIRST_CORE_NOTES, 'utf8');
+    // A release page isn't in a folder: relative links don't work there. Links to files stay on this version's.
+    const links = [...notes.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]!);
+    expect(links.filter((link) => !link.startsWith('https://'))).toEqual([]);
+    const files = links.flatMap((link) => link.split('/blob/').slice(1));
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      expect(file.startsWith(`core-v${FIRST_CORE_VERSION}/`), file).toBe(true);
+      expect(existsSync(join(root, file.slice(file.indexOf('/') + 1))), file).toBe(true);
+    }
+    // Release pages keep line breaks: a paragraph or a list item is one line.
+    const text = notes.replace(/^```[\s\S]*?^```$/gm, '```');
+    expect([...text.matchAll(/^(?!#|\||```).+\n(?!- |\||#|```|\n).+/gm)].map((m) => m[0])).toEqual([]);
+    // `yarn core:check` runs the README's examples.
+    const example = /^```js\n([\s\S]*?)^```$/m.exec(notes)![1]!;
+    expect(readFileSync(join(root, 'packages/core/README.md'), 'utf8')).toContain(example);
   });
 
   it('keep the core in 0.x until someone decides otherwise', () => {

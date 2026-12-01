@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { REPO_URL } from '../website/src/config';
 
 /**
@@ -68,6 +69,8 @@ export function nextVersion(current: string, commits: Commit[]): string | undefi
 }
 
 export const FIRST_CORE_VERSION = '0.1.0';
+/** Its notes are written by hand: there is no earlier version to list the changes from. */
+export const FIRST_CORE_NOTES = join(import.meta.dirname, '..', 'docs', 'releases', `core-v${FIRST_CORE_VERSION}.md`);
 
 /** The catalogue's published data. */
 const CATALOGUE_DATA = /^catalogue\/(vendors|i18n)\/.+\.yaml$/;
@@ -108,8 +111,7 @@ const line = (c: Commit) => {
 };
 
 /** Release notes: breaking changes, new features and fixes; housekeeping commits are left out. */
-export function releaseNotes(commits: Commit[], previousTag: string | undefined, nextTag: string): string {
-  if (!previousTag) return `First release.\n`;
+export function releaseNotes(commits: Commit[], previousTag: string, nextTag: string): string {
   const sections: [string, Commit[]][] = [
     ['Breaking changes', commits.filter((c) => c.breaking)],
     ['New features', commits.filter((c) => !c.breaking && c.type === 'feat')],
@@ -218,7 +220,7 @@ if (process.argv[1] && import.meta.filename === process.argv[1]) {
       // This commit is older than that release (an old run started again).
       console.error(`No core release: core-v${version} already exists, on another commit.`);
     } else {
-      writeFileSync(arg ?? 'notes.md', releaseNotes(commits, previous, `core-v${version}`));
+      writeFileSync(arg ?? 'notes.md', previous ? releaseNotes(commits, previous, `core-v${version}`) : readFileSync(FIRST_CORE_NOTES, 'utf8'));
       console.log(version);
     }
   } else {
