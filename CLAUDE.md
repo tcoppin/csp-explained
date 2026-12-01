@@ -38,13 +38,15 @@ yarn dev                 # no CSP in dev: our own policy only exists in the buil
 yarn test                # vitest (unit), website/src/, packages/*/src/ and scripts/ (**/*.test.ts)
 yarn check               # types: the site (astro check), the core (Node, no Astro), then scripts/
 yarn build && yarn test:e2e   # Playwright against the production build, desktop + mobile
+yarn core:check          # builds and packs the core, then tests the packed file in an empty project (uses npm)
 yarn catalogue:validate  # vendor schema, plus translation files that don't match the English ones
 yarn i18n:status [fr] [--write]   # YAML text still in English; --write adds empty entries to translate
 yarn og:image            # regenerates website/public/og-image.png (tagline or palette changed)
 yarn infra:synth         # CDK synth (infra/ workspace); never deploy without being asked
 ```
 
-A change is ready when all of these pass: `yarn test`, `yarn check`, `yarn build`, `yarn test:e2e`.
+A change is ready when all of these pass: `yarn test`, `yarn check`, `yarn build`, `yarn test:e2e`, and `yarn core:check`
+when it touches `packages/core/`, the content or the catalogue.
 
 ## Layout
 
@@ -64,8 +66,9 @@ uses a few files of `website/src/`, and the core uses neither. `packages/` holds
     `website/content-module.ts` and `scripts/` only. Never published.
   - The rest of the repository imports its entries (`exports` in its `package.json`), never its files. An entry lists
     each name it exports: they are the public API. In the core, imports end in `.ts` (JSON: `with { type: 'json' }`)
-    and TypeScript stays erasable (no `enum`), since plain Node loads it. `csp_evaluator` stays out of every entry
-    but the main one. `scripts/core-boundaries.test.ts` checks all but the erasable part, which `yarn check` does.
+    and TypeScript stays erasable (no `enum`), since plain Node loads it. Only the main entry and
+    `reports` load `csp_evaluator`. `scripts/core-boundaries.test.ts` checks all but the erasable part, which
+    `yarn check` does.
 - `website/`: the Astro site, with its `public/`, its e2e tests and `scripts/og-image.ts`. What the build uses stays
   out of `website/scripts/` and `scripts/`: the deploy workflow ignores changes there.
 - `website/src/components/`: Preact islands (`client:load`) and Astro components, grouped by who uses them. Each test

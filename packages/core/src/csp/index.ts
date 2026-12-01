@@ -1,4 +1,4 @@
-/** Reading and comparing policies. Not `security.ts`: it needs `csp_evaluator`, which only the main entry loads. */
+/** Reading and comparing policies. Not `security.ts`: it needs `csp_evaluator`, which only the main entry and the reports load. */
 export { changedHandsOf } from './changed-hands.ts';
 export type { ChangedHands } from './changed-hands.ts';
 export { allChecks, checkRequirement, checkRequirements, probeFor } from './compat.ts';

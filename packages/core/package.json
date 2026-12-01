@@ -13,16 +13,86 @@
     "./reports": "./src/reports/index.ts",
     "./i18n": "./src/i18n/index.ts",
     "./explanations": "./src/explanations.ts",
-    "./loader": "./src/loader/index.ts"
+    "./loader": "./src/loader/index.ts",
+    "./data/catalogue/en": {
+      "types": "./dist/data/catalogue/en.d.ts",
+      "default": "./dist/data/catalogue/en.js"
+    },
+    "./data/catalogue/fr": {
+      "types": "./dist/data/catalogue/fr.d.ts",
+      "default": "./dist/data/catalogue/fr.js"
+    },
+    "./data/explanations/en": {
+      "types": "./dist/data/explanations/en.d.ts",
+      "default": "./dist/data/explanations/en.js"
+    },
+    "./data/explanations/fr": {
+      "types": "./dist/data/explanations/fr.d.ts",
+      "default": "./dist/data/explanations/fr.js"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./csp": {
+        "types": "./dist/csp/index.d.ts",
+        "default": "./dist/csp/index.js"
+      },
+      "./catalogue": {
+        "types": "./dist/catalogue/index.d.ts",
+        "default": "./dist/catalogue/index.js"
+      },
+      "./reports": {
+        "types": "./dist/reports/index.d.ts",
+        "default": "./dist/reports/index.js"
+      },
+      "./i18n": {
+        "types": "./dist/i18n/index.d.ts",
+        "default": "./dist/i18n/index.js"
+      },
+      "./explanations": {
+        "types": "./dist/explanations.d.ts",
+        "default": "./dist/explanations.js"
+      },
+      "./data/catalogue/en": {
+        "types": "./dist/data/catalogue/en.d.ts",
+        "default": "./dist/data/catalogue/en.js"
+      },
+      "./data/catalogue/fr": {
+        "types": "./dist/data/catalogue/fr.d.ts",
+        "default": "./dist/data/catalogue/fr.js"
+      },
+      "./data/explanations/en": {
+        "types": "./dist/data/explanations/en.d.ts",
+        "default": "./dist/data/explanations/en.js"
+      },
+      "./data/explanations/fr": {
+        "types": "./dist/data/explanations/fr.d.ts",
+        "default": "./dist/data/explanations/fr.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
   },
   "scripts": {
-    "check": "tsc --noEmit"
+    "build": "tsx scripts/build.ts",
+    "check": "tsc --noEmit",
+    "check:package": "tsx scripts/check-package.ts"
   },
   "dependencies": {
     "csp_evaluator": "^1.1.8"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "esbuild": "0.28.2",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vite": "^8.3.8",
     "vitest": "^5.1.1",

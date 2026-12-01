@@ -10,9 +10,12 @@ import { ROOT } from '@csp-explained/core/loader';
 const CORE = join(ROOT, 'packages/core');
 const SRC = join(CORE, 'src');
 const { exports: entries, dependencies } = JSON.parse(readFileSync(join(CORE, 'package.json'), 'utf8')) as {
-  exports: Record<string, string>;
+  exports: Record<string, string | { types: string; default: string }>;
   dependencies: Record<string, string>;
 };
+
+/** The published entries that are code. The data (`./data/…`) is written by the build, which `yarn core:check` checks. */
+const code = Object.entries(entries).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[0] !== './loader');
 
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true, recursive: true })
@@ -54,17 +57,16 @@ describe('the core package', () => {
     expect(wrong).toEqual([]);
   });
 
-  it.each(Object.entries(entries).filter(([name]) => name !== './loader'))('%s never reaches the loader, Node, YAML or zod', (_, entry) => {
+  it.each(code)('%s never reaches the loader, Node, YAML or zod', (_, entry) => {
     const { files, packages } = reach(entry);
     expect(files.size).toBeGreaterThan(1);
     expect([...files].filter((f) => f.startsWith(join(SRC, 'loader')))).toEqual([]);
     expect([...packages].filter((p) => !(p in dependencies))).toEqual([]);
   });
 
-  it('only loads the evaluator from the main entry', () => {
-    expect([...reach(entries['.']!).packages]).toContain('csp_evaluator');
-    expect([...reach(entries['./csp']!).packages]).toEqual([]);
-    expect([...reach(entries['./catalogue']!).packages]).toEqual([]);
+  it('only loads the evaluator from the main entry and the reports, which need an analysis', () => {
+    const loading = code.filter(([, entry]) => reach(entry).packages.has('csp_evaluator')).map(([name]) => name);
+    expect(loading).toEqual(['.', './reports']);
   });
 });
 

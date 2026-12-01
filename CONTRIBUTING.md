@@ -26,7 +26,9 @@ yarn catalogue:validate        # vendor catalogue schema and translation files
 yarn i18n:status [fr] [--write]   # YAML text still in English; --write adds empty entries to translate
 ```
 
-A change is ready when `yarn test`, `yarn check`, `yarn build` and `yarn test:e2e` all pass.
+A change is ready when `yarn test`, `yarn check`, `yarn build` and `yarn test:e2e` all pass, and `yarn core:check` too when
+it touches `packages/core/`, the content or the catalogue: it packs the core and tests the packed file in an empty
+project.
 
 ## Commit messages
 

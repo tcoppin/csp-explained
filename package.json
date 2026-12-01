@@ -12,6 +12,8 @@
     "catalogue:validate": "tsx scripts/validate-catalogue.ts",
     "i18n:status": "tsx scripts/i18n-status.ts",
     "og:image": "yarn workspace csp-explained-website og:image",
+    "core:build": "yarn workspace @csp-explained/core build",
+    "core:check": "yarn workspace @csp-explained/core check:package",
     "infra:synth": "yarn workspace csp-explained-infra synth",
     "infra:deploy": "yarn workspace csp-explained-infra deploy"
   },
