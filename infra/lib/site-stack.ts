@@ -24,7 +24,7 @@ function bundle(entry: string): string {
     write: false,
     format: 'cjs',
     platform: 'node',
-    target: 'node22',
+    target: 'node26',
     minify: true,
   });
   return outputFiles[0]!.text;
@@ -249,7 +249,7 @@ function handler(event) {
       description,
       code: lambda.Code.fromInline(bundle(entry)),
       handler: 'index.handler',
-      runtime: lambda.Runtime.NODEJS_22_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       architecture: lambda.Architecture.ARM_64,
       memorySize: 128,
       timeout: Duration.seconds(3),
