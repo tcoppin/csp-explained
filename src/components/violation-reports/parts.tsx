@@ -1,6 +1,6 @@
 import { useT } from '../ui/i18n';
 import { Rich } from '../ui/Rich';
-import type { ReportGroup, Readiness } from '../../lib/violation-reports';
+import type { ReportGroup, Readiness } from '@csp-explained/core';
 
 /** Pages listed under a problem before "and N more". */
 const PAGES_SHOWN = 8;

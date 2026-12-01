@@ -1,13 +1,11 @@
 import type { VNode } from 'preact';
 import { SITE_URL } from '../../config';
 import { localePath, type Locale, type Translate } from '../../i18n';
-import { patchedPolicies, type Analysis } from '../../lib/analysis';
-import type { DirectiveDoc } from '../../lib/content';
-import type { Audience } from '../../lib/csp/model';
-import type { SecurityFinding } from '../../lib/csp/security';
-import { deploySnippet, headerName, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, type Target } from '../../lib/reports/developer';
+import { patchedPolicies, type Analysis, type SecurityFinding } from '@csp-explained/core';
+import type { DirectiveDoc } from '@csp-explained/core/explanations';
+import type { Audience } from '@csp-explained/core/csp';
+import { deploySnippet, headerName, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, type Target, findingText, summaryLine, toolNote } from '@csp-explained/core/reports';
 import type { ExportOptions } from '../../lib/reports/export';
-import { findingText, summaryLine, toolNote } from '../../lib/reports/security';
 import { documentFile, printDocument } from '../ui/document';
 // Applied to the page for printing, and written into the .html file as text (the paper itself: ui/document.css).
 import './report-document.css';

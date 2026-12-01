@@ -1,5 +1,4 @@
-import { fieldValues, readField, readHosts, withFieldValue } from '../../lib/catalogue/fields';
-import type { Vendor } from '../../lib/catalogue/types';
+import { fieldValues, readField, readHosts, withFieldValue, type Vendor } from '@csp-explained/core/catalogue';
 import { useT } from '../ui/i18n';
 import './tool-fields.css';
 

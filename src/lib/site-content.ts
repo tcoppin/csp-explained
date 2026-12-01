@@ -1,13 +1,13 @@
-import type { Locale } from '../i18n/core';
-import directives from '../content/directives.yaml?raw';
-import sources from '../content/sources.yaml?raw';
-import type { ContentBundle } from './content';
-import { loadContent, type ContentFiles, type LocaleFiles } from './content-loader';
+import type { Locale } from '@csp-explained/core/i18n';
+import directives from '../../packages/core/content/directives.yaml?raw';
+import sources from '../../packages/core/content/sources.yaml?raw';
+import type { ContentBundle } from '@csp-explained/core/explanations';
+import { loadContent, type ContentFiles, type LocaleFiles } from '@csp-explained/core/loader';
 
 /** Astro's side of the content: the files through Vite, so the dev server reloads when they change. */
 const glob = {
   vendors: import.meta.glob<string>('../../catalogue/vendors/*.yaml', { query: '?raw', import: 'default', eager: true }),
-  content: import.meta.glob<string>('../content/*/*.yaml', { query: '?raw', import: 'default', eager: true }),
+  content: import.meta.glob<string>('../../packages/core/content/*/*.yaml', { query: '?raw', import: 'default', eager: true }),
   vendorTranslations: import.meta.glob<string>('../../catalogue/i18n/*/*.yaml', { query: '?raw', import: 'default', eager: true }),
 };
 

@@ -3,12 +3,8 @@ import Base from '../../../layouts/Base.astro';
 import MarginNav from '../../../components/site/MarginNav.astro';
 import { Rich } from '../../../components/ui/Rich';
 import { REPO_URL } from '../../../config';
-import { groupByCategory } from '../../../lib/catalogue/categories';
-import { resolveVendor } from '../../../lib/catalogue/fields';
-import { requirementsOf } from '../../../lib/catalogue/requirements';
-import type { Vendor } from '../../../lib/catalogue/types';
-import { CANONICAL_DIRECTIVE } from '../../../lib/csp/directives';
-import { parseHostSource } from '../../../lib/csp/parser';
+import { groupByCategory, resolveVendor, requirementsOf, type Vendor } from '@csp-explained/core/catalogue';
+import { CANONICAL_DIRECTIVE, parseHostSource } from '@csp-explained/core/csp';
 import { localeOf, localeParams, localePath, translatorFor } from '../../../i18n';
 import { contentFor } from '../../../lib/site-content';
 
@@ -179,7 +175,7 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
 </Base>
 
 <script>
-  import { addressOf, sourceMatchesAddress } from '../../../lib/catalogue/lookup';
+  import { addressOf, sourceMatchesAddress } from '@csp-explained/core/catalogue';
 
   // Find a tool by its name, or by an address it uses: hides the tools that don't match and the groups left empty.
   // For an address, each tool left shows the lines that cover it; when no tool uses the address itself, the tools

@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
-import { loadContent } from '../src/lib/content-loader';
+import { loadContent } from '@csp-explained/core/loader';
 import { readContentFiles, ROOT } from './content-files';
 
 const PREFIX = 'virtual:content/';
@@ -28,7 +28,7 @@ export function contentModule(): Plugin {
     load(id) {
       if (!id.startsWith(`\0${PREFIX}`)) return undefined;
       const locale = id.slice(PREFIX.length + 1);
-      for (const file of [...contentFiles(join(ROOT, 'src', 'content')), ...contentFiles(join(ROOT, 'catalogue'))]) this.addWatchFile(file);
+      for (const file of [...contentFiles(join(ROOT, 'packages', 'core', 'content')), ...contentFiles(join(ROOT, 'catalogue'))]) this.addWatchFile(file);
       // Invalid English content throws, which fails the build as contentFor() does for the pages.
       const { bundle } = loadContent(readContentFiles(), locale);
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(bundle))});`;

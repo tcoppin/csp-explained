@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
-import type { SecurityFinding } from '../../lib/csp/security';
-import { findingText } from '../../lib/reports/security';
+import type { SecurityFinding } from '@csp-explained/core';
+import { findingText } from '@csp-explained/core/reports';
 import { useT } from '../ui/i18n';
 
 interface Props {

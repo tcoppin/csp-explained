@@ -1,8 +1,5 @@
-import { explainSource, type ContentBundle } from '../../lib/content';
-import { EFFECTIVE_DIRECTIVE, type ResourceType } from '../../lib/csp/directives';
-import { findDirective, resolve } from '../../lib/csp/fallback';
-import { checkResource, ignoredSources, sourceApplies } from '../../lib/csp/matcher';
-import type { Audience, Policy } from '../../lib/csp/model';
+import { explainSource, type ContentBundle } from '@csp-explained/core/explanations';
+import { EFFECTIVE_DIRECTIVE, type ResourceType, findDirective, resolve, checkResource, ignoredSources, sourceApplies, type Audience, type Policy } from '@csp-explained/core/csp';
 import { highlightClass } from '../policy/PolicyView';
 import { useT } from '../ui/i18n';
 

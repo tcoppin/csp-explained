@@ -1,7 +1,7 @@
 import { SITE_URL } from '../../config';
 import { localePath, type Translate } from '../../i18n';
-import { whatText } from '../../lib/reports/violation-results';
-import { NOISE_KINDS, type ExplainedReports, type ReportGroup, type ReportPolicy } from '../../lib/violation-reports';
+import { whatText } from '@csp-explained/core/reports';
+import { NOISE_KINDS, type ExplainedReports, type ReportGroup, type ReportPolicy } from '@csp-explained/core';
 import { encodeCompareState } from '../policy/compare-state';
 import { ViolationItem, ViolationWhat } from '../policy/ViolationList';
 import { I18n } from '../ui/i18n';

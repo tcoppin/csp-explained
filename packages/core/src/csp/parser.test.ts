@@ -1,0 +1,216 @@
+import { describe, expect, it } from 'vitest';
+import { distinctIssues, issueLevel, issuesAt, parse } from './parser.ts';
+
+const codes = (input: string) => parse(input).issues.map((i) => i.code);
+
+describe('parse', () => {
+  it("flags 'strict-dynamic' without a nonce or hash: no script could run", () => {
+    expect(codes("script-src 'strict-dynamic' https:")).toContain('strict-dynamic-without-nonce');
+    expect(codes("default-src 'self' 'strict-dynamic'")).toContain('strict-dynamic-without-nonce');
+    expect(codes("script-src 'nonce-r4nd0m' 'strict-dynamic'")).not.toContain('strict-dynamic-without-nonce');
+    expect(codes("script-src 'sha256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng=' 'strict-dynamic'")).not.toContain(
+      'strict-dynamic-without-nonce',
+    );
+    // default-src doesn't decide for scripts when script-src is there.
+    expect(codes("default-src 'strict-dynamic'; script-src 'nonce-r4nd0m'")).not.toContain('strict-dynamic-without-nonce');
+  });
+
+  it("flags the builder's nonce placeholder left in place", () => {
+    expect(codes("script-src 'nonce-REPLACE_PER_PAGE' 'strict-dynamic'")).toEqual(['placeholder-nonce']);
+  });
+
+  it('flags hashes whose length does not fit their algorithm', () => {
+    expect(codes("script-src 'sha256-abc'")).toEqual(['hash-length']);
+    expect(codes("script-src 'sha256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng='")).toEqual([]);
+    // Without padding, and in base64url, the length is the same.
+    expect(codes("script-src 'sha256-qznLcsROx4GACP2dm0UCKCzCG-HiZ1guq6ZZDob_Tng'")).toEqual([]);
+    expect(codes(`style-src 'sha384-${'A'.repeat(64)}' 'sha512-${'A'.repeat(86)}=='`)).toEqual([]);
+  });
+
+  it('flags directives a Report-Only policy ignores', () => {
+    const p = parse('Content-Security-Policy-Report-Only: default-src https:; sandbox allow-scripts; upgrade-insecure-requests');
+    expect(p.issues.filter((i) => i.code === 'ignored-in-report-only').map((i) => i.directive)).toEqual(['sandbox', 'upgrade-insecure-requests']);
+    expect(codes('Content-Security-Policy: default-src https:; upgrade-insecure-requests')).toEqual([]);
+  });
+
+  it("treats keywords other than 'self' and 'none' as invalid in frame-ancestors", () => {
+    const p = parse("frame-ancestors 'self' 'unsafe-inline' https://partner.example");
+    expect(p.policies[0]!.directives[0]!.values.map((v) => v.kind)).toEqual(['keyword', 'invalid', 'host']);
+    expect(p.issues.map((i) => [i.code, i.value])).toEqual([['invalid-source', "'unsafe-inline'"]]);
+  });
+
+  it('parses a bare policy into directives and classified sources', () => {
+    const { policies } = parse("default-src 'self'; script-src 'self' https://cdn.example.com 'nonce-abc123' 'sha256-AAAA'; img-src data: *");
+    expect(policies).toHaveLength(1);
+    const [p] = policies;
+    expect(p!.origin).toBe('raw');
+    expect(p!.directives.map((d) => d.name)).toEqual(['default-src', 'script-src', 'img-src']);
+    expect(p!.directives[1]!.values.map((v) => v.kind)).toEqual(['keyword', 'host', 'nonce', 'hash']);
+    expect(p!.directives[2]!.values.map((v) => v.kind)).toEqual(['scheme', 'host']);
+    expect(p!.directives[1]!.values[1]!.host).toEqual({ scheme: 'https', host: 'cdn.example.com' });
+  });
+
+  it('keeps spans pointing into the policy text', () => {
+    const { policies } = parse("  script-src   'self'  ;img-src https://a.example.com:8080/x/");
+    const p = policies[0]!;
+    for (const d of p.directives) {
+      expect(p.text.slice(d.nameSpan.start, d.nameSpan.end)).toBe(d.name);
+      for (const v of d.values) expect(p.text.slice(v.span.start, v.span.end)).toBe(v.raw);
+    }
+    expect(p.directives[1]!.values[0]!.host).toEqual({ scheme: 'https', host: 'a.example.com', port: '8080', path: '/x/' });
+  });
+
+  it('reads an address without the query or fragment browsers ignore after its path, and says so', () => {
+    for (const end of ['?token=1', '?', '#x', '?t=1#x', '#x?t', '?a=/b']) {
+      const p = parse(`script-src https://cdn.example.com/a.js${end}`);
+      const value = p.policies[0]!.directives[0]!.values[0]!;
+      expect(value.host, end).toEqual({ scheme: 'https', host: 'cdn.example.com', path: '/a.js' });
+      expect(p.issues.map((i) => [i.code, i.value]), end).toEqual([['ignored-query', value.raw]]);
+    }
+    expect(codes('frame-ancestors https://partner.example/?t=1')).toEqual(['ignored-query']);
+    // Addresses of reports take a query.
+    expect(codes('report-uri /csp?source=web')).not.toContain('ignored-query');
+  });
+
+  it('keeps an address with a query or fragment but no path invalid, as Chromium and WebKit do', () => {
+    for (const value of ['https://cdn.example.com?t=1', 'https://cdn.example.com#x', 'https://cdn.example.com?a=/b.js', 'cdn.example.com?t=1', '*?t', 'https:?t']) {
+      expect(codes(`script-src ${value}`), value).toEqual(['invalid-source']);
+    }
+  });
+
+  it('lowercases directive names and keywords', () => {
+    const d = parse("SCRIPT-SRC 'SELF'").policies[0]!.directives[0]!;
+    expect(d.name).toBe('script-src');
+    expect(d.values[0]!.value).toBe("'self'");
+  });
+
+  it('knows every keyword of the CSP Level 3 grammar', () => {
+    const keywords = [
+      "'self'", "'unsafe-inline'", "'unsafe-eval'", "'strict-dynamic'", "'unsafe-hashes'", "'report-sample'",
+      "'unsafe-allow-redirects'", "'wasm-unsafe-eval'", "'trusted-types-eval'", "'report-sha256'", "'report-sha384'",
+      "'report-sha512'", "'unsafe-webtransport-hashes'",
+    ];
+    const d = parse(`connect-src ${keywords.join(' ')}`).policies[0]!.directives[0]!;
+    expect(d.values.map((v) => v.kind)).toEqual(keywords.map(() => 'keyword'));
+  });
+
+  it('reads header lines and report-only policies from curl output', () => {
+    const { policies } = parse(
+      [
+        'HTTP/2 200',
+        'content-type: text/html',
+        "Content-Security-Policy: default-src 'self'",
+        'content-security-policy-report-only: script-src https:; report-uri /csp',
+      ].join('\n'),
+    );
+    expect(policies.map((p) => [p.origin, p.reportOnly])).toEqual([
+      ['header', false],
+      ['header', true],
+    ]);
+  });
+
+  it('splits comma separated policies', () => {
+    expect(parse("default-src 'self', img-src *").policies).toHaveLength(2);
+  });
+
+  it('extracts policies from meta tags and flags directives ignored there', () => {
+    const html = `<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-ancestors 'none'"></head>`;
+    const result = parse(html);
+    expect(result.policies[0]!.origin).toBe('meta');
+    expect(result.issues.map((i) => [i.code, i.directive])).toContainEqual(['ignored-in-meta', 'frame-ancestors']);
+  });
+
+  it('decodes HTML entities in meta content', () => {
+    const html = `<meta content="script-src &#39;self&#39;" http-equiv="content-security-policy">`;
+    expect(parse(html).policies[0]!.directives[0]!.values[0]!.kind).toBe('keyword');
+  });
+
+  it('reports common mistakes', () => {
+    expect(codes('script-src self')).toContain('missing-quotes');
+    expect(codes("script-src 'self'; script-src *")).toContain('duplicate-directive');
+    expect(codes("scirpt-src 'self'")).toContain('unknown-directive');
+    expect(codes('report-uri /csp')).toContain('deprecated-directive');
+    expect(codes("img-src 'none' https:")).toContain('none-with-other-sources');
+    expect(codes("script-src 'unsafe-inlin'")).toContain('invalid-source');
+    expect(codes('')).toContain('empty-input');
+  });
+
+  it('recognises a console error message instead of reading it as a policy', () => {
+    const errors = {
+      chrome: `Refused to load the script 'https://cdn.vendor.example/tag.js' because it violates the following Content Security Policy directive: "script-src 'self' https://www.googletagmanager.com".`,
+      // Copied from a console or a page that wrapped the message onto two lines.
+      wrapped: `Refused to load the script 'https://cdn.vendor.example/tag.js' because it violates the following\nContent Security Policy directive: "script-src 'self'".`,
+      firefox: `Content-Security-Policy: The page’s settings blocked the loading of a resource (script-src-elem) at https://cdn.vendor.example/tag.js because it violates the following directive: “script-src 'self'”`,
+      safari: `Refused to load https://cdn.vendor.example/tag.js because it does not appear in the script-src directive of the Content Security Policy.`,
+      // Report-only: Chrome's wording for frames and forms, and Firefox's.
+      chromeReportOnly: `Framing 'https://cdn.vendor.example/' violates the following report-only Content Security Policy directive: "script-src 'self'". The violation has been logged, but no further action has been taken.`,
+      firefoxReportOnly: `Content-Security-Policy: The page’s settings observed the loading of a resource (script-src-elem) at https://cdn.vendor.example/tag.js because it violates the following directive: “script-src 'self'”. A CSP report is being sent.`,
+    };
+    for (const [browser, message] of Object.entries(errors)) {
+      const result = parse(message);
+      expect(result.policies, browser).toEqual([]);
+      expect(result.issues.find((i) => i.code === 'violation-message')?.directive, browser).toMatch(/^script-src/);
+    }
+  });
+
+  it('recognises a Trusted Types message pasted with the code that caused it, instead of reading the code as a policy', () => {
+    const result = parse(`s.src = "https://cdn.vendor.example/tag.js";\nVM309:2 This document requires 'TrustedScriptURL' assignment. The action has been blocked.`);
+    expect(result.policies).toEqual([]);
+    expect(result.issues.map((i) => i.code)).toContain('violation-message');
+  });
+
+  it("recognises the find-my-csp snippet's answer when a page has no policy", () => {
+    const result = parse('No Content-Security-Policy found on https://www.example.com/');
+    expect(result.policies).toEqual([]);
+    expect(result.issues.map((i) => i.code)).toEqual(['empty-input', 'no-policy-found']);
+  });
+
+  it('still reads a policy pasted together with an error message', () => {
+    const result = parse(`Content-Security-Policy: script-src 'self'\nRefused to load the script because it violates the following Content Security Policy directive: "script-src 'self'".`);
+    expect(result.policies).toHaveLength(1);
+    expect(result.issues.map((i) => i.code)).not.toContain('violation-message');
+  });
+
+  it('marks the second occurrence of a directive as duplicate', () => {
+    const ds = parse("script-src 'self'; script-src *").policies[0]!.directives;
+    expect(ds.map((d) => d.duplicate)).toEqual([false, true]);
+  });
+
+  it('gives each directive and value only its own issues', () => {
+    const { policies, issues } = parse('script-src a; script-src b; script-src self');
+    const [first, second, third] = policies[0]!.directives;
+    expect(issuesAt(issues, 0, first!)).toEqual([]);
+    expect(issuesAt(issues, 0, second!).map((i) => i.code)).toEqual(['duplicate-directive']);
+    expect(issuesAt(issues, 0, third!).map((i) => i.code)).toEqual(['duplicate-directive']);
+    expect(issuesAt(issues, 0, third!, third!.values[0]).map((i) => i.code)).toEqual(['missing-quotes']);
+    expect(issuesAt(issues, 1, second!)).toEqual([]);
+  });
+
+  it('lists each kind of mistake once', () => {
+    const { issues } = parse('script-src a; script-src b; script-src self, img-src self');
+    expect(distinctIssues(issues).map((i) => `${i.code} ${i.directive} ${i.value ?? ''}`.trim())).toEqual([
+      'duplicate-directive script-src',
+      'missing-quotes script-src self',
+      'missing-quotes img-src self',
+    ]);
+  });
+
+  it('accepts a host written with a trailing dot', () => {
+    const d = parse('img-src example.com. https://*.cdn.example.net.:443/').policies[0]!.directives[0]!;
+    expect(d.values.map((v) => v.kind)).toEqual(['host', 'host']);
+    expect(d.values[1]!.host).toEqual({ scheme: 'https', host: '*.cdn.example.net.', port: '443', path: '/' });
+  });
+
+  it('treats values of non source-list directives as tokens', () => {
+    const d = parse('sandbox allow-scripts allow-forms').policies[0]!.directives[0]!;
+    expect(d.values.every((v) => v.kind === 'token')).toBe(true);
+  });
+});
+
+describe('issueLevel', () => {
+  it('makes report-uri a note: outdated, but some browsers only report through it', () => {
+    expect(issueLevel({ code: 'deprecated-directive', directive: 'report-uri' })).toBe('note');
+    expect(issueLevel({ code: 'deprecated-directive', directive: 'plugin-types' })).toBe('check');
+    expect(issueLevel({ code: 'unknown-directive', directive: 'foo-src' })).toBe('check');
+  });
+});

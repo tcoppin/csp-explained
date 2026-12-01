@@ -1,0 +1,31 @@
+{
+  "name": "@csp-explained/core",
+  "version": "0.0.0",
+  "description": "Parse, check and explain Content-Security-Policies.",
+  "license": "FSL-1.1-MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./csp": "./src/csp/index.ts",
+    "./catalogue": "./src/catalogue/index.ts",
+    "./reports": "./src/reports/index.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./explanations": "./src/explanations.ts",
+    "./loader": "./src/loader/index.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "csp_evaluator": "^1.1.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}

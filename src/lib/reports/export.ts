@@ -1,4 +1,4 @@
-import type { Audience } from '../csp/model';
+import type { Audience } from '@csp-explained/core/csp';
 
 /** What the printed (PDF) and .html reports carry besides the report itself. */
 export interface ExportOptions {

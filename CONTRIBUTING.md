@@ -13,7 +13,7 @@ Your contributions are published under the project's licences: [FSL-1.1-MIT](LIC
 
 ## Develop
 
-Uses Yarn 4 (committed in `.yarn/releases`, so any global `yarn` picks the right version). `infra/` is a Yarn workspace.
+Uses Yarn 4 (committed in `.yarn/releases`, so any global `yarn` picks the right version). `packages/core/` and `infra/` are Yarn workspaces.
 
 ```sh
 yarn install
@@ -66,11 +66,13 @@ Yarn refuses package versions published in the last few days (`npmMinimalAgeGate
 
 | Path | What |
 |---|---|
-| `src/lib/csp/` | Pure TypeScript core: parser, fallback resolution, URL matcher (CSP Level 3), vendor compatibility, patch builder, security findings (Google's `csp_evaluator`). |
-| `src/lib/reports/` | Report generators for each audience. |
-| `src/content/` | Plain-language explanations of directives and sources (YAML, validated at build); translations in `src/content/<locale>/`. |
+| `packages/core/` | The core, as a package (`@csp-explained/core`) the site imports through its entries (`exports` in its `package.json`). |
+| `packages/core/src/csp/` | Pure TypeScript core: parser, fallback resolution, URL matcher (CSP Level 3), vendor compatibility, patch builder, security findings (Google's `csp_evaluator`). |
+| `packages/core/src/reports/` | Report generators for each audience. |
+| `packages/core/content/` | Plain-language explanations of directives and sources (YAML, validated at build); translations in `packages/core/content/<locale>/`. |
 | `catalogue/vendors/` | One YAML file per tool, built from its official documentation. |
-| `src/i18n/` | Interface text (`<locale>.json`), page copy (`<locale>.pages.json`) and the core's own text, such as reports and findings (`core/<locale>.json`), in English and French. |
+| `src/i18n/` | Interface text (`<locale>.json`) and page copy (`<locale>.pages.json`), in English and French. |
+| `packages/core/src/i18n/` | The core's own text, such as reports and findings (`<locale>.json`), and the translator. |
 | `src/components/` | Preact islands and Astro components, grouped by who uses them: `analyzer/` and `builder/` (one island each), `policy/` (CSP pieces both islands share), `ui/` (generic building blocks), `site/` (Astro-only, static pages). |
 | `src/pages/[...lang]/` | Analyzer, Find my CSP, What is a CSP, tool pages, directive pages, about; built in English (`/`) and French (`/fr`). |
 | `src/site-policy.ts` | This site's own CSP (meta policy + header policy). |
@@ -181,12 +183,12 @@ Keeping it current: `.github/workflows/vendor-watch.yml` runs weekly. It extract
 
 The site is in English (`/`) and French (`/fr`), with the same page addresses. English is the reference.
 Interface text lives in `src/i18n/<locale>.json`, reports, findings and other text the core writes in
-`src/i18n/core/<locale>.json`, and page copy in `src/i18n/<locale>.pages.json`. YAML
-content is translated in separate files that hold text only: `src/content/<locale>/{directives,sources}.yaml` and
+`packages/core/src/i18n/<locale>.json`, and page copy in `src/i18n/<locale>.pages.json`. YAML
+content is translated in separate files that hold text only: `packages/core/content/<locale>/{directives,sources}.yaml` and
 `catalogue/i18n/<locale>/<vendor id>.yaml`. Hosts, resource types and verification dates always come from the
 English files, so a translation can't change what a tool needs.
 
-A new language also needs: its code in `LOCALES` (`src/i18n/core/index.ts`), and an entry per tool for it next to the
+A new language also needs: its code in `LOCALES` (`packages/core/src/i18n/translator.ts`), and an entry per tool for it next to the
 English and French ones (`src/components/analyzer/Analyzer.<locale>.tsx`, and the same for `Builder`, `Compare` and
 `ReportReader`), picked by the page (`src/pages/[...lang]/index.astro`, `build`, `compare`, `reports`).
 

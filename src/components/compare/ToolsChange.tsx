@@ -1,7 +1,7 @@
 import { ToolFields } from '../policy/ToolFields';
-import type { Vendor } from '../../lib/catalogue/types';
-import type { VendorChange } from '../../lib/comparison';
-import type { Audience } from '../../lib/csp/model';
+import type { Vendor } from '@csp-explained/core/catalogue';
+import type { VendorChange } from '@csp-explained/core';
+import type { Audience } from '@csp-explained/core/csp';
 import { track } from '../../scripts/track';
 import { ToolPicker } from '../policy/ToolPicker';
 import { NewTabLink } from '../ui/NewTabLink';

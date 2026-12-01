@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { translatorFor } from '../../i18n';
-import { DIRECTIVES } from '../../lib/csp/directives';
-import { parse } from '../../lib/csp/parser';
+import { DIRECTIVES, parse } from '@csp-explained/core/csp';
 import { issueText, skippedText } from './Explanation';
 
 const deprecated = [...DIRECTIVES.values()].filter((d) => d.deprecated).map((d) => d.name);

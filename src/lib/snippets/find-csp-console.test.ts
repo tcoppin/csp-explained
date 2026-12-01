@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parse } from '../csp/parser';
+import { parse } from '@csp-explained/core/csp';
 import { FIND_CSP_SNIPPET } from './find-csp-console';
 
 /**
@@ -39,6 +39,11 @@ afterEach(() => {
 });
 
 describe('find-csp console snippet', () => {
+  it('answers with the words the parser recognises when a page has no policy', () => {
+    expect(FIND_CSP_SNIPPET).toContain("'No Content-Security-Policy found on '");
+    expect(parse('No Content-Security-Policy found on https://www.example.com/').issues.map((i) => i.code)).toContain('no-policy-found');
+  });
+
   it('collects header and meta policies in a format the analyzer reads', () => {
     const { result } = run(
       { 'content-security-policy': "default-src 'self'", 'content-security-policy-report-only': 'script-src https:' },

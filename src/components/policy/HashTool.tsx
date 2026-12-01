@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
-import { withHashes } from '../../lib/build';
-import { hashSource, inlineBlocks, isAttributeKind, type HashKind, type InlineHash, type InlineKind } from '../../lib/csp/hash';
-import type { Audience } from '../../lib/csp/model';
+import { withHashes } from '@csp-explained/core';
+import { hashSource, inlineBlocks, isAttributeKind, type HashKind, type InlineHash, type InlineKind, type Audience } from '@csp-explained/core/csp';
 import { CodeBox } from '../ui/CodeBox';
 import { useT } from '../ui/i18n';
 import { Rich } from '../ui/Rich';

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Locale } from '../../i18n';
-import type { Vendor } from '../../lib/catalogue/types';
+import type { Vendor } from '@csp-explained/core/catalogue';
 
 /** Where each language's tool texts are published (src/pages/data/vendors-[locale].json.ts). */
 export const vendorTextsUrl = (locale: Locale) => `/data/vendors-${locale}.json`;

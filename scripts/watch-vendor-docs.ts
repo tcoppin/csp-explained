@@ -10,7 +10,7 @@
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseVendor } from '../src/lib/catalogue/schema';
+import { parseVendor } from '@csp-explained/core/loader';
 
 const ROOT = join(import.meta.dirname, '..');
 const VENDORS = join(ROOT, 'catalogue', 'vendors');

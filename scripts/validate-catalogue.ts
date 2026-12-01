@@ -1,11 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { readField, resolveVendor } from '../src/lib/catalogue/fields';
-import { requirementsOf } from '../src/lib/catalogue/requirements';
-import { translationReports } from '../src/lib/content-loader';
-import { parseVendor } from '../src/lib/catalogue/schema';
-import { probeFor } from '../src/lib/csp/compat';
-import { classify, withoutQuery } from '../src/lib/csp/parser';
+import { readField, resolveVendor, requirementsOf } from '@csp-explained/core/catalogue';
+import { translationReports, parseVendor } from '@csp-explained/core/loader';
+import { probeFor, classify, withoutQuery } from '@csp-explained/core/csp';
 import { readContentFiles } from './content-files';
 
 const DIR = join(import.meta.dirname, '..', 'catalogue', 'vendors');

@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { isMap, parseDocument, type Document } from 'yaml';
 import { LOCALES, DEFAULT_LOCALE } from '../src/i18n';
-import { translationReports, type PendingField, type TranslationReport } from '../src/lib/content-loader';
+import { translationReports, type PendingField, type TranslationReport } from '@csp-explained/core/loader';
 import { readContentFiles, ROOT } from './content-files';
 
 /**

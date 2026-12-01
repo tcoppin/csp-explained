@@ -1,8 +1,5 @@
-import { explainSource, type ContentBundle } from '../../lib/content';
-import { classify } from '../../lib/csp/parser';
-import { directiveInfo } from '../../lib/csp/directives';
-import { URL_TYPES, type DirectiveDiff, type EffectiveChange, type PolicyDiff } from '../../lib/csp/diff';
-import type { Audience } from '../../lib/csp/model';
+import { explainSource, type ContentBundle } from '@csp-explained/core/explanations';
+import { classify, directiveInfo, URL_TYPES, type DirectiveDiff, type EffectiveChange, type PolicyDiff, type Audience } from '@csp-explained/core/csp';
 import { highlightClass } from '../policy/PolicyView';
 import { useT } from '../ui/i18n';
 

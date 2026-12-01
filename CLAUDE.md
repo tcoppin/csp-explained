@@ -35,8 +35,8 @@ ideas to `ROADMAP.md`, not here.
 ```sh
 yarn install
 yarn dev                 # no CSP in dev: our own policy only exists in the build
-yarn test                # vitest (unit), src/**/*.test.ts and scripts/**/*.test.ts
-yarn check               # astro check (types)
+yarn test                # vitest (unit), src/, packages/*/src/ and scripts/ (**/*.test.ts)
+yarn check               # types: astro check, then the core's own (Node, no Astro)
 yarn build && yarn test:e2e   # Playwright against the production build, desktop + mobile
 yarn catalogue:validate  # vendor schema, plus translation files that don't match the English ones
 yarn i18n:status [fr] [--write]   # YAML text still in English; --write adds empty entries to translate
@@ -48,12 +48,20 @@ A change is ready when all of these pass: `yarn test`, `yarn check`, `yarn build
 
 ## Layout
 
-- `src/lib/csp/`: pure TypeScript core (parser, fallback, matcher, compat, patch, security). No UI imports.
-- `src/lib/reports/`: one report per audience (simple = IT message, developer, security).
-- `src/lib/analysis.ts`: orchestrates parse → vendor checks → patches → findings.
-- `src/lib/violations.ts`: explains console messages (`csp/violation.ts` reads them) and, through
-  `violation-reports.ts`, violation reports (`csp/violation-report.ts` reads them; real browser samples in
-  `csp/violation-reports/`).
+- `packages/core/`: `@csp-explained/core`, what the site does with policies, without the site. It will be published
+  to npm, so it imports nothing outside its folder. In `src/`:
+  - `csp/`: pure TypeScript (parser, fallback, matcher, compat, patch, security). No UI imports.
+  - `catalogue/`: working with the tools' entries (types, fields, search…).
+  - `reports/`: one report per audience (simple = IT message, developer, security). Printing and file names are the
+    site's (`src/lib/reports/export.ts`).
+  - `analysis.ts`: orchestrates parse → vendor checks → patches → findings.
+  - `violations.ts`: explains console messages (`csp/violation.ts` reads them) and, through `violation-reports.ts`,
+    violation reports (`csp/violation-report.ts` reads them; real browser samples in `csp/violation-reports/`).
+  - `loader/`: zod schema and YAML loader, for `src/lib/site-content.ts` and `scripts/` only. Never published.
+  - The rest of the repository imports its entries (`exports` in its `package.json`), never its files. An entry lists
+    each name it exports: they are the public API. In the core, imports end in `.ts` (JSON: `with { type: 'json' }`)
+    and TypeScript stays erasable (no `enum`), since plain Node loads it. `csp_evaluator` stays out of every entry
+    but the main one. `scripts/core-boundaries.test.ts` checks all but the erasable part, which `yarn check` does.
 - `src/components/`: Preact islands (`client:load`) and Astro components, grouped by who uses them. Each test and
   stylesheet stays next to its code; no folders by file type (`hooks/`, `css/`, `tests/`).
   - `analyzer/`: only the analyzer island (home page): `Analyzer` and its panels, the recent analyses list,
@@ -83,23 +91,24 @@ A change is ready when all of these pass: `yarn test`, `yarn check`, `yarn build
   of their own), `i18n` and `site` (checks run over every page). Put a test in the area it exercises; one that
   crosses islands goes with the island it ends on. Shared steps and the usage fixture (`sent`) live in `helpers.ts`:
   import `test` and `expect` from there, not from `@playwright/test`, so every test answers the usage events.
-- `src/content/*.yaml`: plain-language explanations, three voices: `simple`, `developer`, `security`.
+- `packages/core/content/*.yaml`: plain-language explanations, three voices: `simple`, `developer`, `security`.
 - `catalogue/vendors/*.yaml`: one file per tool, validated by `scripts/validate-catalogue.ts`.
-- YAML content is loaded at build time only (`src/lib/content-loader.ts`; pages call `contentFor(locale)` from
+- YAML content is loaded at build time only (`packages/core/src/loader/`; pages call `contentFor(locale)` from
   `src/lib/site-content.ts`). The islands get it from `virtual:content/<locale>` (`scripts/content-module.ts`), a
   cached JS file, through one entry per language (`Analyzer.en.tsx`, `Analyzer.fr.tsx`…) that the page picks: never
-  as a prop, which would write the whole catalogue into every page's HTML. `src/lib/content.ts` holds the types and
-  helpers the island uses: keep YAML, zod and `node:` imports out of anything the island imports.
-- Translations of YAML content: `src/content/<locale>/*.yaml` and `catalogue/i18n/<locale>/<id>.yaml`, text only,
-  each field `{ en: <hash of the English>, text }`. Missing, empty or stale fields show in English. Reasons are
+  as a prop, which would write the whole catalogue into every page's HTML. `@csp-explained/core/explanations` has the
+  types and helpers the island uses: keep YAML, zod and `node:` imports out of anything the island imports.
+- Translations of YAML content: `packages/core/content/<locale>/*.yaml` and `catalogue/i18n/<locale>/<id>.yaml`,
+  text only, each field `{ en: <hash of the English>, text }`. Missing, empty or stale fields show in English. Reasons are
   keyed by requirement type, so a feature lists each type once.
-- Security findings are explained by `findings.*` in the messages (`findingKey` in `src/lib/csp/security.ts`);
+- Security findings are explained by `findings.*` in the messages (`findingKey` in the core's
+  `csp/security.ts`);
   the evaluator's English description is only a fallback for kinds we don't know.
-- `src/i18n/core/`: the translator and the text the core writes itself (reports, findings, parsing issues…), with
-  nothing about the site. `src/i18n/en.json`: every other interface string, merged with the core's under the same
+- `packages/core/src/i18n/`: the translator and the text the core writes itself (reports, findings, parsing
+  issues…), with nothing about the site. `src/i18n/en.json`: every other interface string, merged with the core's under the same
   keys, so a message is in one or the other, never both. `src/i18n/en.pages.json`: the pages' copy (`pages.*`), kept
   apart so the island bundle doesn't carry it. The French files mirror them key for key (tests check keys,
-  placeholders and links). `src/lib/` imports from `src/i18n/core`, never from `src/i18n`. No hard-coded copy in
+  placeholders and links). No hard-coded copy in
   pages or components. Astro pages take `t` from `translatorFor(Astro)`; island components call `useT()`
   (`src/components/ui/i18n.ts`, provided by the Analyzer from its `locale` prop). Long-form copy goes through
   `<Rich t={t} msg="…" />` with its inline syntax (`code`, **strong**, *em*, [[kbd]], [label](/path)), never HTML.

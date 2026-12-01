@@ -19,7 +19,7 @@ needs our own server comes last, because it changes the site's promise that the 
       (`src/sentry/interfaces/security.py`); Datadog's intake keeps the browser's `csp-report` as sent (its CSP logs
       integration page and blog post). Neither documents its export file (columns, layout), and report-uri.com and
       URIports document theirs only behind a login. An anonymised export from someone who uses one would settle it;
-      add it to `src/lib/csp/violation-reports/` as a fixture.
+      add it to `packages/core/src/csp/violation-reports/` as a fixture.
 - [ ] Nonce guide: more stacks if asked (ASP.NET Core, Laravel, SvelteKit, Nuxt, nginx in front of an app).
 - [ ] Other languages come from contributors (decided 2026-11-12): CONTRIBUTING.md explains how to add one (the
       message files, YAML translations, `yarn i18n:status`, the locale list).
@@ -133,7 +133,7 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
       Safari only says "Refused to execute a script". Explain them (a button with a listener is the way out), and
       perhaps list them by hash, with `'unsafe-hashes'` in `script-src-elem`: Chrome hashes the address with its
       `%` escapes decoded, Firefox and Safari as written, so both hashes when they differ.
-- [ ] **Domains that changed hands, beyond polyfill.io**: add each new case to `src/lib/csp/changed-hands.ts`
+- [ ] **Domains that changed hands, beyond polyfill.io**: add each new case to `packages/core/src/csp/changed-hands.ts`
       with its public statements, and its messages (`findings.changed-hands.<id>`, `risks.…`).
 
 ## 4. Outside the site, still without our server

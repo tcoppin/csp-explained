@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { localePath, translator, type Locale } from '../../i18n';
-import type { ContentBundle } from '../../lib/content';
-import { readReports } from '../../lib/csp/violation-report';
-import { explainReports, NOISE_KINDS, type ExplainedReports, type Readiness, type ReportGroup, type ReportPolicy } from '../../lib/violation-reports';
+import type { ContentBundle } from '@csp-explained/core/explanations';
+import { readReports } from '@csp-explained/core/csp';
+import { explainReports, NOISE_KINDS, type ExplainedReports, type Readiness, type ReportGroup, type ReportPolicy } from '@csp-explained/core';
 import { track } from '../../scripts/track';
 import { encodeCompareState } from '../policy/compare-state';
 import { Lines, ViolationItem, ViolationWhat } from '../policy/ViolationList';
@@ -15,7 +15,7 @@ import { downloadFile, documentFile, printDocument } from '../ui/document';
 import { markdownOf } from '../ui/markdown';
 import { useCopy } from '../ui/useCopy';
 import { printTitle } from '../../lib/reports/export';
-import { resultsCsv, resultsJson, type ResultsMeta } from '../../lib/reports/violation-results';
+import { resultsCsv, resultsJson, type ResultsMeta } from '@csp-explained/core/reports';
 import css from './reports-document.css?raw';
 import './reports-document.css';
 // Shared view styles first, so the reader's own rules win when they tie

@@ -1,13 +1,13 @@
-import { CORE_MESSAGES, DEFAULT_LOCALE, isLocale, LOCALES, translator as translatorOf, type Locale, type Translate } from './core';
+import { CORE_MESSAGES, DEFAULT_LOCALE, isLocale, LOCALES, translator as translatorOf, type Locale, type Translate } from '@csp-explained/core/i18n';
 import en from './en.json';
 import enPages from './en.pages.json';
 import fr from './fr.json';
 import frPages from './fr.pages.json';
 
-export { DEFAULT_LOCALE, interpolate, isLocale, LOCALES } from './core';
-export type { Locale, Translate, Vars } from './core';
+export { DEFAULT_LOCALE, interpolate, isLocale, LOCALES } from '@csp-explained/core/i18n';
+export type { Locale, Translate, Vars } from '@csp-explained/core/i18n';
 
-/** The interface's text. With the core's (`core/<locale>.json`), it is all the browser downloads. */
+/** The interface's text. With the core's (`packages/core/src/i18n/`), it is all the browser downloads. */
 export type Messages = typeof en;
 /** The pages' long-form copy (`pages.*`), rendered at build time only. */
 export type PageMessages = typeof enPages;

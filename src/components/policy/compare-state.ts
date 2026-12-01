@@ -1,4 +1,4 @@
-import type { Audience } from '../../lib/csp/model';
+import type { Audience } from '@csp-explained/core/csp';
 import { decodeVendors, encodeVendors, fromBase64Url, isAudience, toBase64Url } from './state';
 
 /**

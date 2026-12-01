@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import { Rich } from '../../../components/ui/Rich';
 import { localeOf, localeParams, localePath, translatorFor } from '../../../i18n';
 import { contentFor } from '../../../lib/site-content';
-import { DIRECTIVES, type DirectiveInfo } from '../../../lib/csp/directives';
+import { DIRECTIVES, type DirectiveInfo } from '@csp-explained/core/csp';
 
 export function getStaticPaths() {
   return localeParams().flatMap(({ params }) =>

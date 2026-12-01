@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import type { HashKind, InlineHash } from '../../lib/csp/hash';
-import type { ExplainedMessages, ExplainedViolation, PolicyLine, ToolUse, WeakerFix } from '../../lib/violations';
+import type { HashKind, InlineHash } from '@csp-explained/core/csp';
+import type { ExplainedMessages, ExplainedViolation, PolicyLine, ToolUse, WeakerFix } from '@csp-explained/core';
 import { HashTool } from './HashTool';
 import { CodeBox } from '../ui/CodeBox';
 import { useT } from '../ui/i18n';

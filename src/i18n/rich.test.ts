@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CORE_MESSAGES } from './core';
+import { CORE_MESSAGES } from '@csp-explained/core/i18n';
 import en from './en.json';
 import enPages from './en.pages.json';
 import fr from './fr.json';

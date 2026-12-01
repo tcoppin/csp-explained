@@ -721,6 +721,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@csp-explained/core@workspace:*, @csp-explained/core@workspace:packages/core":
+  version: 0.0.0-use.local
+  resolution: "@csp-explained/core@workspace:packages/core"
+  dependencies:
+    "@types/node": "npm:^26.6.6"
+    csp_evaluator: "npm:^1.1.8"
+    typescript: "npm:^6.0.3"
+    vitest: "npm:^5.1.1"
+    yaml: "npm:^2.9.1"
+    zod: "npm:^4.6.7"
+  languageName: unknown
+  linkType: soft
+
 "@emmetio/abbreviation@npm:^2.3.3":
   version: 2.3.3
   resolution: "@emmetio/abbreviation@npm:2.3.3"
@@ -2619,13 +2632,13 @@ __metadata:
     "@astrojs/preact": "npm:^6.1.6"
     "@astrojs/sitemap": "npm:^3.7.5"
     "@axe-core/playwright": "npm:^4.14.0"
+    "@csp-explained/core": "workspace:*"
     "@fontsource/atkinson-hyperlegible-mono": "npm:^5.3.0"
     "@fontsource/atkinson-hyperlegible-next": "npm:^5.3.0"
     "@guidepup/virtual-screen-reader": "npm:0.33.0"
     "@playwright/test": "npm:^1.65.1"
     "@types/node": "npm:^26.6.6"
     astro: "npm:^7.4.12"
-    csp_evaluator: "npm:^1.1.8"
     playwright-core: "npm:1.65.1"
     preact: "npm:^11.2.0"
     tsx: "npm:^4.23.15"

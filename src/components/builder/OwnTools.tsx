@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
-import { isValidSource, type CustomTool } from '../../lib/build';
-import { CANONICAL_DIRECTIVE, type ResourceType } from '../../lib/csp/directives';
+import { isValidSource, type CustomTool } from '@csp-explained/core';
+import { CANONICAL_DIRECTIVE, type ResourceType } from '@csp-explained/core/csp';
 import { useT } from '../ui/i18n';
 
 /**

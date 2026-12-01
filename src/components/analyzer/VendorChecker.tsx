@@ -1,9 +1,8 @@
 import { outdatedIssueUrl } from '../../config';
 import type { Translate } from '../../i18n';
-import type { VendorCheck } from '../../lib/analysis';
-import type { Vendor } from '../../lib/catalogue/types';
-import { allChecks, type RequirementResult, type RequirementVerdict } from '../../lib/csp/compat';
-import type { Audience } from '../../lib/csp/model';
+import type { VendorCheck } from '@csp-explained/core';
+import type { Vendor } from '@csp-explained/core/catalogue';
+import { allChecks, type RequirementResult, type RequirementVerdict, type Audience } from '@csp-explained/core/csp';
 import { track } from '../../scripts/track';
 import { NewTabLink } from '../ui/NewTabLink';
 import { ToolPicker } from '../policy/ToolPicker';

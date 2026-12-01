@@ -1,0 +1,21 @@
+/** Reading and comparing policies. Not `security.ts`: it needs `csp_evaluator`, which only the main entry loads. */
+export { changedHandsOf } from './changed-hands.ts';
+export type { ChangedHands } from './changed-hands.ts';
+export { allChecks, checkRequirement, checkRequirements, probeFor } from './compat.ts';
+export type { PolicyCheck, Requirement, RequirementResult, RequirementVerdict } from './compat.ts';
+export { diffPolicies, URL_TYPES } from './diff.ts';
+export type { DirectiveDiff, EffectiveChange, PolicyDiff, ValueDiff } from './diff.ts';
+export { CANONICAL_DIRECTIVE, directiveInfo, DIRECTIVES, EFFECTIVE_DIRECTIVE, KEYWORDS } from './directives.ts';
+export type { DirectiveCategory, DirectiveInfo, ResourceType } from './directives.ts';
+export { findDirective, requiresTrustedTypes, resolve } from './fallback.ts';
+export type { Resolution } from './fallback.ts';
+export { hashSource, inlineBlocks, isAttributeKind } from './hash.ts';
+export type { HashKind, InlineBlock, InlineHash, InlineKind } from './hash.ts';
+export { checkResource, ignoredSources, sourceApplies } from './matcher.ts';
+export type { MatchResult, Verdict } from './matcher.ts';
+export type { Audience, Directive, IssueCode, ParseIssue, ParseResult, Policy, PolicyOrigin, SourceExpression, Span } from './model.ts';
+export { classify, distinctIssues, issueLevel, issuesAt, parse, parseHostSource, withoutQuery } from './parser.ts';
+export { buildPatches } from './patch.ts';
+export type { DirectiveChange, PolicyPatch } from './patch.ts';
+export { readReports } from './violation-report.ts';
+export type { ReadReports, ViolationReport } from './violation-report.ts';

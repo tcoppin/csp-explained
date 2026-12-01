@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { translator, type Locale } from '../../i18n';
-import type { ContentBundle } from '../../lib/content';
-import type { Audience } from '../../lib/csp/model';
+import type { ContentBundle } from '@csp-explained/core/explanations';
+import type { Audience } from '@csp-explained/core/csp';
 import { STEPS, type Step } from './build-state';
 import { PolicyPreview, ReviewPanel, SitePanel, StartPanel, ToolsPanel } from './BuildPanels';
 import { track } from '../../scripts/track';

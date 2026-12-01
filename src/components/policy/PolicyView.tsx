@@ -1,11 +1,7 @@
 import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
-import type { ContentBundle } from '../../lib/content';
-import type { ResourceType } from '../../lib/csp/directives';
-import { changedHandsOf } from '../../lib/csp/changed-hands';
-import { ignoredSources } from '../../lib/csp/matcher';
-import { issueLevel } from '../../lib/csp/parser';
-import type { Directive, ParseIssue, Policy, SourceExpression } from '../../lib/csp/model';
+import type { ContentBundle } from '@csp-explained/core/explanations';
+import { type ResourceType, changedHandsOf, ignoredSources, issueLevel, type Directive, type ParseIssue, type Policy, type SourceExpression } from '@csp-explained/core/csp';
 import type { Translate } from '../../i18n';
 import { useT } from '../ui/i18n';
 import './policy-view.css';

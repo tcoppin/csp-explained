@@ -1,4 +1,4 @@
-import type { Vendor } from '../../lib/catalogue/types';
+import type { Vendor } from '@csp-explained/core/catalogue';
 import { useT } from '../ui/i18n';
 import { excerpt, type RecentAnalysis } from '../policy/recent';
 

@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { COMPARE_EXAMPLE } from '../../config';
 import { translator, type Locale } from '../../i18n';
-import { DEFAULT_ORIGIN, selectionsOf, type VendorSelection } from '../../lib/analysis';
-import { compare } from '../../lib/comparison';
-import type { ContentBundle } from '../../lib/content';
-import type { Audience, ParseResult } from '../../lib/csp/model';
+import { DEFAULT_ORIGIN, selectionsOf, type VendorSelection, compare } from '@csp-explained/core';
+import type { ContentBundle } from '@csp-explained/core/explanations';
+import type { Audience, ParseResult } from '@csp-explained/core/csp';
 import { track } from '../../scripts/track';
 import { FindingList } from '../policy/FindingList';
 import { excerpt, loadRecent, loadRecentOn, type RecentAnalysis } from '../policy/recent';

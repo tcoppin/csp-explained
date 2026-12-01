@@ -1,5 +1,4 @@
-import type { Audience } from '../../lib/csp/model';
-import { parse } from '../../lib/csp/parser';
+import { type Audience, parse } from '@csp-explained/core/csp';
 import { isAudience, VIEWS, type View } from './state';
 
 /**

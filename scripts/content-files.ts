@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import type { ContentFiles, LocaleFiles } from '../src/lib/content-loader';
+import type { ContentFiles, LocaleFiles } from '@csp-explained/core/loader';
 
 export const ROOT = join(import.meta.dirname, '..');
 
@@ -10,7 +10,7 @@ const read = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : 
 
 /** The same files Astro reads through Vite (`src/lib/site-content.ts`), from disk. */
 export function readContentFiles(root = ROOT): ContentFiles {
-  const content = join(root, 'src', 'content');
+  const content = join(root, 'packages', 'core', 'content');
   const vendors = join(root, 'catalogue', 'vendors');
   const vendorTranslations = join(root, 'catalogue', 'i18n');
 

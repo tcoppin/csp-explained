@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classify, parse } from '../../lib/csp/parser';
+import { classify, parse } from '@csp-explained/core/csp';
 import { highlightClass, valueTone } from './PolicyView';
 
 const tone = (raw: string) => highlightClass(classify(raw, { start: 0, end: raw.length }));

@@ -1,14 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { EXAMPLE_POLICY } from '../../config';
 import { localePath, translator, type Locale } from '../../i18n';
-import { analyze, DEFAULT_ORIGIN, selectionsOf, type VendorSelection } from '../../lib/analysis';
-import type { ContentBundle } from '../../lib/content';
-import type { Audience, ParseResult } from '../../lib/csp/model';
-import { requiresTrustedTypes, resolve } from '../../lib/csp/fallback';
-import { distinctIssues, issueLevel } from '../../lib/csp/parser';
+import { analyze, DEFAULT_ORIGIN, selectionsOf, type VendorSelection, explainViolations } from '@csp-explained/core';
+import type { ContentBundle } from '@csp-explained/core/explanations';
+import { type Audience, type ParseResult, requiresTrustedTypes, resolve, distinctIssues, issueLevel } from '@csp-explained/core/csp';
 import { DEFAULT_EXPORT, type ExportOptions } from '../../lib/reports/export';
-import { risksToCheck, riskText, toolNote } from '../../lib/reports/security';
-import { explainViolations } from '../../lib/violations';
+import { risksToCheck, riskText, toolNote } from '@csp-explained/core/reports';
 import { track } from '../../scripts/track';
 import { AllowMap } from './AllowMap';
 import { Explanation, explanationSummary, issueText } from '../policy/Explanation';

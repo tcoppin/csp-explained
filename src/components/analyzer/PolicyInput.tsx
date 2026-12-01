@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { localePath, type Translate } from '../../i18n';
-import type { ParseResult, Policy } from '../../lib/csp/model';
+import type { ParseResult, Policy } from '@csp-explained/core/csp';
 import { track } from '../../scripts/track';
 import { useT } from '../ui/i18n';
 import { SiteField } from '../policy/SiteField';

@@ -1,7 +1,6 @@
 import { Fragment } from 'preact';
-import type { ContentBundle } from '../../lib/content';
-import type { DirectiveDiff, PolicyDiff, ValueDiff } from '../../lib/csp/diff';
-import type { SourceExpression } from '../../lib/csp/model';
+import type { ContentBundle } from '@csp-explained/core/explanations';
+import type { DirectiveDiff, PolicyDiff, ValueDiff, SourceExpression } from '@csp-explained/core/csp';
 import { highlightClass, SpokenNote, valueNote } from '../policy/PolicyView';
 import { useT } from '../ui/i18n';
 import type { DiffLayout } from './diff-layout';

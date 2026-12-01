@@ -1,12 +1,7 @@
 import { Fragment } from 'preact';
 import { localePath, type Translate } from '../../i18n';
-import { explainSource, type ContentBundle } from '../../lib/content';
-import { changedHandsOf } from '../../lib/csp/changed-hands';
-import { directiveInfo, DIRECTIVES } from '../../lib/csp/directives';
-import { resolve } from '../../lib/csp/fallback';
-import { issuesAt } from '../../lib/csp/parser';
-import { ignoredSources } from '../../lib/csp/matcher';
-import type { Audience, Directive, ParseIssue, Policy, SourceExpression } from '../../lib/csp/model';
+import { explainSource, type ContentBundle } from '@csp-explained/core/explanations';
+import { changedHandsOf, directiveInfo, DIRECTIVES, resolve, issuesAt, ignoredSources, type Audience, type Directive, type ParseIssue, type Policy, type SourceExpression } from '@csp-explained/core/csp';
 import { useT } from '../ui/i18n';
 import { ignoredValues, valueTone, type Selection } from './PolicyView';
 import './explanation.css';

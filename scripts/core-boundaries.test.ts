@@ -1,0 +1,88 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { ROOT } from './content-files';
+
+/**
+ * What keeps `packages/core` publishable: it depends on nothing of the site's, what will be published never reaches
+ * the YAML loader, and everything else uses its entries rather than its files.
+ */
+const CORE = join(ROOT, 'packages/core');
+const SRC = join(CORE, 'src');
+const { exports: entries, dependencies } = JSON.parse(readFileSync(join(CORE, 'package.json'), 'utf8')) as {
+  exports: Record<string, string>;
+  dependencies: Record<string, string>;
+};
+
+const files = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true, recursive: true })
+    .filter((f) => f.isFile() && /\.(ts|tsx|astro|mjs)$/.test(f.name) && !f.parentPath.includes('node_modules'))
+    .map((f) => join(f.parentPath, f.name));
+
+/** Every module a file names: `from '…'`, `import '…'` and `import('…')`. */
+const importsOf = (file: string) =>
+  [...readFileSync(file, 'utf8').matchAll(/(?:^|[\s;}])(?:from\s+|import\s+|import\(\s*)(['"])([^'"\n]+)\1/g)].map((m) => m[2]!);
+
+/** The files an entry loads, itself included, and the packages they import. */
+function reach(entry: string): { files: Set<string>; packages: Set<string> } {
+  const seen = new Set<string>();
+  const packages = new Set<string>();
+  const visit = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    if (!file.endsWith('.ts')) return;
+    for (const spec of importsOf(file)) {
+      if (spec.startsWith('.')) visit(resolve(dirname(file), spec));
+      else packages.add(spec.startsWith('node:') ? spec : spec.split('/')[0]!);
+    }
+  };
+  visit(join(CORE, entry));
+  return { files: seen, packages };
+}
+
+describe('the core package', () => {
+  it('imports nothing outside its folder, each file by its full name', () => {
+    const wrong = files(SRC).flatMap((file) =>
+      importsOf(file)
+        .filter((spec) => spec.startsWith('.'))
+        .filter((spec) => {
+          const target = resolve(dirname(file), spec);
+          return !target.startsWith(`${SRC}/`) || !existsSync(target) || !/\.(ts|json)$/.test(target);
+        })
+        .map((spec) => `${relative(ROOT, file)}: ${spec}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it.each(Object.entries(entries).filter(([name]) => name !== './loader'))('%s never reaches the loader, Node, YAML or zod', (_, entry) => {
+    const { files, packages } = reach(entry);
+    expect(files.size).toBeGreaterThan(1);
+    expect([...files].filter((f) => f.startsWith(join(SRC, 'loader')))).toEqual([]);
+    expect([...packages].filter((p) => !(p in dependencies))).toEqual([]);
+  });
+
+  it('only loads the evaluator from the main entry', () => {
+    expect([...reach(entries['.']!).packages]).toContain('csp_evaluator');
+    expect([...reach(entries['./csp']!).packages]).toEqual([]);
+    expect([...reach(entries['./catalogue']!).packages]).toEqual([]);
+  });
+});
+
+describe('the rest of the repository', () => {
+  const outside = ['src', 'scripts', 'tests', 'infra/bin', 'infra/lib', 'infra/lambda'].flatMap((dir) => files(join(ROOT, dir)));
+  const used = outside.flatMap((file) => importsOf(file).map((spec) => ({ file: relative(ROOT, file), spec })));
+
+  it('uses the core only through its entries', () => {
+    const core = used.filter(({ spec }) => spec.startsWith('@csp-explained/core'));
+    expect(core.length).toBeGreaterThan(50);
+    expect(core.filter(({ spec }) => !(spec.replace('@csp-explained/core', '.') in entries))).toEqual([]);
+    // The content's YAML is data, not code: Vite reads it for the pages.
+    expect(used.filter(({ spec }) => spec.startsWith('.') && spec.includes('packages/') && !spec.endsWith('.yaml?raw'))).toEqual([]);
+  });
+
+  it('uses the loader only at build time', () => {
+    const loader = used.filter(({ spec }) => spec === '@csp-explained/core/loader').map(({ file }) => file);
+    expect(loader).toContain('src/lib/site-content.ts');
+    expect(loader.filter((file) => file !== 'src/lib/site-content.ts' && !file.startsWith('scripts/'))).toEqual([]);
+  });
+});

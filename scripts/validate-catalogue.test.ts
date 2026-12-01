@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseVendor } from '../src/lib/catalogue/schema';
+import { parseVendor } from '@csp-explained/core/loader';
 import { validateCatalogue } from './validate-catalogue';
 
 describe('vendor catalogue', () => {

@@ -5,10 +5,8 @@ import { NewTabLink } from '../../../components/ui/NewTabLink';
 import { Rich } from '../../../components/ui/Rich';
 import { outdatedIssueUrl } from '../../../config';
 import { DEFAULT_LOCALE, localeOf, localeParams, localePath, translatorFor } from '../../../i18n';
-import { resolveVendor } from '../../../lib/catalogue/fields';
-import { requirementsOf } from '../../../lib/catalogue/requirements';
-import type { Feature } from '../../../lib/catalogue/types';
-import { CANONICAL_DIRECTIVE } from '../../../lib/csp/directives';
+import { resolveVendor, requirementsOf, type Feature } from '@csp-explained/core/catalogue';
+import { CANONICAL_DIRECTIVE } from '@csp-explained/core/csp';
 import { contentFor } from '../../../lib/site-content';
 
 export function getStaticPaths() {
