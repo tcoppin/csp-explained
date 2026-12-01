@@ -3,7 +3,20 @@
   "version": "0.0.0",
   "description": "Parse, check and explain Content-Security-Policies.",
   "license": "MIT AND CC-BY-4.0",
-  "private": true,
+  "homepage": "https://csp-explained.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tcoppin/csp-explained.git",
+    "directory": "packages/core"
+  },
+  "bugs": "https://github.com/tcoppin/csp-explained/issues",
+  "keywords": [
+    "csp",
+    "content-security-policy",
+    "security",
+    "security-headers",
+    "parser"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -32,6 +45,7 @@
     }
   },
   "publishConfig": {
+    "access": "public",
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",

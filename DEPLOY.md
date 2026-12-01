@@ -46,3 +46,53 @@ your own account and domain; after that, every push to `main` that passes CI is 
    manual run (Actions › Deploy › Run workflow) always deploys. A run you reject, or leave waiting until it times
    out, shows as failed in Actions: nothing was deployed, and the next approved run deploys everything since the
    commit that is live.
+
+## The core package
+
+`.github/workflows/publish-core.yml` runs after CI passes on `main`. When the commits since the last `core-v*` tag call
+for a version ([CONTRIBUTING.md](CONTRIBUTING.md#the-core-packages-version)), it packs it, checks the packed file on Node 24 and
+the oldest version we support, and waits for approval. It then publishes that same file to npm, tags the commit and
+creates the GitHub release.
+
+- **No npm token is stored**: npm trusts the workflow (trusted publishing), and adds provenance, which links each version to
+  the commit and run that made it.
+- **If a run fails**, use "Re-run failed jobs": it keeps the same packed file. If the version is already on npm, it must be
+  that very file (same checksum): nothing is published, and only the missing tag or release is created.
+  Any other file stops the run.
+
+### Before the first push with this workflow
+
+Create the `npm` environment (repository Settings › Environments) **first**: GitHub creates a missing one without
+protection.
+
+- **Required reviewers**: yourself. Leave "Prevent self-review" off if you are the only one.
+- **Deployment branches**: `main` only.
+- No secrets.
+
+Also make the "Contributor terms" check (`accepted`) required on `main` (Settings › Rules), or it doesn't prevent
+merging.
+
+### The first version, by hand
+
+npm's trusted publishing is set up in the settings of a package that already exists, so 0.1.0 is published by hand. It
+has no provenance. Use an npm account with two-factor authentication and an email address that can be public.
+
+1. Push, and wait until the workflow asks for approval. **Don't approve yet.**
+2. Download the `core-release` artifact from that run, unzip it, and check that `openssl dgst -sha512 -binary core.tgz |
+   base64` gives the checksum in the run's summary.
+3. In that folder: `npm login`, `npm publish ./core.tgz --access public --ignore-scripts`, then `npm logout`.
+4. Once `npm view @csp-explained/core@0.1.0 dist.integrity` gives the same checksum, approve the run. It finds the
+   same file on npm, and only creates the tag and the release.
+
+### Trusted publishing, from the second version on
+
+A new trusted publisher **expires if it hasn't published within 2 days** (npm's rule, read on 2026-12-01). So set it up when
+the next version is waiting for approval, not before:
+
+1. On npmjs.com, in the package's Settings › Trusted Publisher, choose GitHub Actions: owner `tcoppin`, repository
+   `csp-explained`, workflow `publish-core.yml`, environment `npm`. **Allow `npm publish`**: it is off by default.
+2. Approve the run, and check that the version has provenance on npm.
+3. In Settings › Publishing access, choose "Require two-factor authentication and disallow tokens".
+
+Renaming the workflow or the environment stops publishing: create a new trusted publisher with the new names (they
+can't be edited).

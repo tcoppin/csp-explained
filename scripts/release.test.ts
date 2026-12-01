@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { isGitGenerated, missingSignOff, nextVersion, parseCommit, releaseNotes, SIGN_OFF_FROM, type Commit } from './release';
+import {
+  coreCommits,
+  isCoreFile,
+  isGitGenerated,
+  missingSignOff,
+  nextCoreVersion,
+  nextVersion,
+  parseCommit,
+  releaseNotes,
+  SIGN_OFF_FROM,
+  siteCommits,
+  type Commit,
+} from './release';
 
 describe('parseCommit', () => {
   it('reads the type, scope and summary', () => {
@@ -90,4 +102,80 @@ describe('missingSignOff', () => {
     expect(missingSignOff({ ...me, body: '', authorEmail: '49699333+dependabot[bot]@users.noreply.github.com' })).toBe(false);
     expect(missingSignOff({ ...me, body: '', subject: "Merge branch 'main'" })).toBe(false);
   });
+});
+
+describe("the site's and the core's versions", () => {
+  const PARSER = 'packages/core/src/csp/parser.ts';
+  const TOOL = 'catalogue/vendors/hotjar.yaml';
+  const PAGE = 'website/src/pages/404.astro';
+
+  it.each([
+    // title, files, site (from 1.2.3), core (from 0.2.3), core (from 1.2.3)
+    ['feat(core): a new function', [PARSER], undefined, '0.3.0', '1.3.0'],
+    ['fix(core): a wrong type', [PARSER], undefined, '0.2.4', '1.2.4'],
+    ['feat(core)!: rename a function', [PARSER], undefined, '0.3.0', '2.0.0'],
+    ['docs(core): the README', ['packages/core/README.md'], undefined, undefined, undefined],
+    ['feat(catalogue): a tool', [TOOL], '1.3.0', '0.3.0', '1.3.0'],
+    ['fix(catalogue): a translation', ['catalogue/i18n/fr/hotjar.yaml'], '1.2.4', '0.2.4', '1.2.4'],
+    ['fix(catalogue)!: rename the types', [TOOL], '2.0.0', '0.3.0', '2.0.0'],
+    ['fix(catalogue): the snapshots', ['catalogue/doc-snapshots.json'], '1.2.4', undefined, undefined],
+    ['fix(analyzer): read a policy better', [PARSER, PAGE], '1.2.4', '0.2.4', '1.2.4'],
+    ['feat: a new explanation', ['packages/core/content/fr/sources.yaml'], '1.3.0', '0.3.0', '1.3.0'],
+    ['feat(analyzer)!: new share links', [PARSER, PAGE], '2.0.0', '0.3.0', '1.3.0'],
+    ['fix(analyzer)!: new share links', [PARSER, PAGE], '2.0.0', '0.2.4', '1.2.4'],
+    ['feat(analyzer): a new view', [PAGE], '1.3.0', undefined, undefined],
+    ['refactor: move a function', [PARSER], undefined, undefined, undefined],
+  ])('%s', (title, files, site, core, stableCore) => {
+    const c = commit(title);
+    expect(nextVersion('v1.2.3', siteCommits([c]))).toBe(site);
+    expect(nextCoreVersion('core-v0.2.3', coreCommits([{ ...c, files }]))).toBe(core);
+    expect(nextCoreVersion('core-v1.2.3', coreCommits([{ ...c, files }]))).toBe(stableCore);
+  });
+
+  it('start the core at 0.1.0, whatever came before', () => {
+    expect(nextCoreVersion(undefined, [])).toBe('0.1.0');
+    expect(nextCoreVersion(undefined, [commit('feat(core)!: x')])).toBe('0.1.0');
+    expect(releaseNotes([], undefined, 'core-v0.1.0')).toBe('First release.\n');
+  });
+
+  it('keep the core in 0.x until someone decides otherwise', () => {
+    expect(nextCoreVersion('core-v0.9.9', [commit('feat(core)!: x'), commit('fix(core): y')])).toBe('0.10.0');
+  });
+
+  it('list in the notes what is breaking for the core only', () => {
+    const commits = coreCommits([
+      { ...commit('feat(core)!: rename a function'), files: [PARSER] },
+      { ...commit('feat(analyzer)!: new share links'), files: [PARSER] },
+    ]);
+    const [breaking, features] = releaseNotes(commits, 'core-v0.1.0', 'core-v0.2.0').split('## New features');
+    expect(breaking).toContain('Rename a function');
+    expect(breaking).not.toContain('New share links');
+    expect(features).toContain('New share links');
+    expect(features).toContain('core-v0.1.0...core-v0.2.0');
+  });
+
+  it.each([
+    'packages/core/src/index.ts',
+    'packages/core/src/i18n/fr.json',
+    'packages/core/src/loader/content-loader.ts',
+    'packages/core/content/directives.yaml',
+    'packages/core/scripts/build.ts',
+    'packages/core/package.json',
+    'packages/core/tsconfig.build.json',
+    'packages/core/README.md',
+    'catalogue/LICENSE',
+    TOOL,
+  ])('%s is in the package, or shapes it', (path) => expect(isCoreFile(path)).toBe(true));
+
+  it.each([
+    'packages/core/src/csp/parser.test.ts',
+    'packages/core/src/csp/violation-reports/firefox-reporting-api.json',
+    'packages/core/src/csp/console-messages/firefox-enforced.txt',
+    'packages/core/src/reports/shop-reports.log',
+    'packages/core/scripts/check-package.ts',
+    'catalogue/doc-snapshots.json',
+    'scripts/release.ts',
+    'yarn.lock',
+    PAGE,
+  ])("%s isn't", (path) => expect(isCoreFile(path)).toBe(false));
 });

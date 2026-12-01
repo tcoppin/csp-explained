@@ -8,9 +8,12 @@ import { REPO_URL } from '../website/src/config';
  *   yarn tsx scripts/release.ts check <range>          fails on any commit in the range whose title doesn't follow it,
  *                                                      or that isn't signed off (from SIGN_OFF_FROM on)
  *   yarn tsx scripts/release.ts check-message <file>   the same for one message (the commit-msg hook)
- *   yarn tsx scripts/release.ts next [notes.md]        prints the next version and writes its notes, or prints nothing
+ *   yarn tsx scripts/release.ts next [notes.md]        prints the site's next version and writes its notes, or prints
+ *                                                      nothing
+ *   yarn tsx scripts/release.ts next-core [notes.md]   the same for the core package
  *
- * The deploy workflow runs `next` once the site is live, then tags and publishes the release.
+ * The deploy workflow runs `next` once the site is live, then tags (`v*`) and publishes the release. The publish-core
+ * workflow runs `next-core`, publishes to npm, then does the same (`core-v*`).
  */
 
 export const TYPES = ['feat', 'fix', 'perf', 'docs', 'chore', 'ci', 'test', 'refactor', 'style', 'build', 'revert'] as const;
@@ -42,6 +45,9 @@ export function parseCommit(subject: string, body = ''): Commit | undefined {
 /** Messages git writes itself (merges, reverts, autosquash) are let through. */
 export const isGitGenerated = (subject: string) => /^(Merge |Revert "|fixup! |squash! |amend! )/.test(subject);
 
+/** What the site's version counts: everything but changes to the package alone. */
+export const siteCommits = (commits: Commit[]) => commits.filter((c) => c.scope !== 'core');
+
 type Bump = 'major' | 'minor' | 'patch';
 
 function bumpOf(c: Commit): Bump | undefined {
@@ -61,13 +67,49 @@ export function nextVersion(current: string, commits: Commit[]): string | undefi
   return undefined;
 }
 
+export const FIRST_CORE_VERSION = '0.1.0';
+
+/** The catalogue's published data. */
+const CATALOGUE_DATA = /^catalogue\/(vendors|i18n)\/.+\.yaml$/;
+/** What else ends up in the package, or shapes what does (the loader and the build write the data). */
+const CORE_FILES = /^(packages\/core\/((src|content)\/.+|scripts\/build\.ts|package\.json|tsconfig[\w.]*\.json|README\.md|NOTICE\.md|LICENSE)|catalogue\/LICENSE)$/;
+const CORE_TEST_FILES = /\.test\.ts$|^packages\/core\/src\/(csp\/(console-messages|violation-reports)\/|reports\/shop-reports\.log$)/;
+
+export const isCatalogueData = (path: string) => CATALOGUE_DATA.test(path);
+export const isCoreFile = (path: string) => isCatalogueData(path) || (CORE_FILES.test(path) && !CORE_TEST_FILES.test(path));
+
+/**
+ * The commits the core's version counts, as they count for it. `core` ones always do. Others do when they change what
+ * is in the package (for `catalogue`, its data), and a breaking change elsewhere than in the core or the catalogue
+ * breaks the site, not the package.
+ */
+export function coreCommits(commits: (Commit & { files: string[] })[]): Commit[] {
+  return commits.flatMap(({ files, ...c }) => {
+    if (c.scope === 'core') return [c];
+    if (c.scope === 'catalogue') return files.some(isCatalogueData) ? [c] : [];
+    return files.some(isCoreFile) ? [{ ...c, breaking: false }] : [];
+  });
+}
+
+/**
+ * The core's version after these commits (see `coreCommits`), from its last one if any. During 0.x, a breaking change
+ * is a minor version, so 1.0.0 never comes by itself: releasing it is a decision.
+ */
+export function nextCoreVersion(current: string | undefined, commits: Commit[]): string | undefined {
+  if (!current) return FIRST_CORE_VERSION;
+  const version = current.replace(/^core-/, '');
+  const initial = /^v?0\./.test(version);
+  return nextVersion(version, initial ? commits.map((c) => (c.breaking ? { ...c, breaking: false, type: 'feat' } : c)) : commits);
+}
+
 const line = (c: Commit) => {
   const text = c.summary.charAt(0).toUpperCase() + c.summary.slice(1);
   return `- ${c.scope ? `**${c.scope}**: ` : ''}${text}${c.hash ? ` (${c.hash.slice(0, 7)})` : ''}`;
 };
 
 /** Release notes: breaking changes, new features and fixes; housekeeping commits are left out. */
-export function releaseNotes(commits: Commit[], previousTag: string, nextTag: string): string {
+export function releaseNotes(commits: Commit[], previousTag: string | undefined, nextTag: string): string {
+  if (!previousTag) return `First release.\n`;
   const sections: [string, Commit[]][] = [
     ['Breaking changes', commits.filter((c) => c.breaking)],
     ['New features', commits.filter((c) => !c.breaking && c.type === 'feat')],
@@ -116,6 +158,18 @@ function gitCommits(range: string): GitCommit[] {
     });
 }
 
+/** The files a commit changes; a moved file counts at both places. */
+const filesOf = (hash: string) =>
+  execFileSync('git', ['diff-tree', '--no-commit-id', '--name-only', '--no-renames', '-r', '-z', hash], { encoding: 'utf8' }).split('\0').filter(Boolean);
+
+const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+
+const parsedCommits = (range: string) =>
+  gitCommits(range).flatMap((c) => {
+    const parsed = parseCommit(c.subject, c.body);
+    return parsed ? [{ ...parsed, hash: c.hash }] : [];
+  });
+
 const HELP = 'Commit titles follow `type(scope): summary`, e.g. `feat(catalogue): add Axeptio` (CONTRIBUTING.md › Commit messages).';
 const SIGN_OFF_HELP = 'Sign off each commit with `git commit -s` (CONTRIBUTING.md › Commit messages); `git commit --amend -s --no-edit` fixes the last one.';
 
@@ -145,11 +199,8 @@ if (process.argv[1] && import.meta.filename === process.argv[1]) {
       process.exit(1);
     }
   } else if (command === 'next') {
-    const previous = execFileSync('git', ['describe', '--tags', '--abbrev=0', '--match', 'v*'], { encoding: 'utf8' }).trim();
-    const commits = gitCommits(`${previous}..HEAD`).flatMap((c) => {
-      const parsed = parseCommit(c.subject, c.body);
-      return parsed ? [{ ...parsed, hash: c.hash }] : [];
-    });
+    const previous = git('describe', '--tags', '--abbrev=0', '--match', 'v*');
+    const commits = siteCommits(parsedCommits(`${previous}..HEAD`));
     const version = nextVersion(previous, commits);
     if (version) {
       writeFileSync(arg ?? 'notes.md', releaseNotes(commits, previous, `v${version}`));
@@ -157,8 +208,21 @@ if (process.argv[1] && import.meta.filename === process.argv[1]) {
     } else {
       console.error(`No release: no feat, fix or breaking commit since ${previous}.`);
     }
+  } else if (command === 'next-core') {
+    const previous = git('tag', '--merged', 'HEAD', '--list', 'core-v*', '--sort=-v:refname').split('\n')[0] || undefined;
+    const commits = previous ? coreCommits(parsedCommits(`${previous}..HEAD`).map((c) => ({ ...c, files: filesOf(c.hash) }))) : [];
+    const version = nextCoreVersion(previous, commits);
+    if (!version) {
+      console.error(`No core release: nothing in the package calls for one since ${previous}.`);
+    } else if (git('tag', '--list', `core-v${version}`)) {
+      // This commit is older than that release (an old run started again).
+      console.error(`No core release: core-v${version} already exists, on another commit.`);
+    } else {
+      writeFileSync(arg ?? 'notes.md', releaseNotes(commits, previous, `core-v${version}`));
+      console.log(version);
+    }
   } else {
-    console.error('Usage: release.ts check <range> | check-message <file> | next [notes.md]');
+    console.error('Usage: release.ts check <range> | check-message <file> | next [notes.md] | next-core [notes.md]');
     process.exit(2);
   }
 }
