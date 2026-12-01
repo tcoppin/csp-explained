@@ -1,4 +1,4 @@
-import type { Field, Vendor } from './schema';
+import type { Field, Vendor } from './types';
 
 /**
  * Addresses that belong to the visitor's own account (`https://{account}.containers.piwik.pro`, `https://{server}`):

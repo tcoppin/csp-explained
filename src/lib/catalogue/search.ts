@@ -1,4 +1,4 @@
-import type { Vendor } from './schema';
+import type { Vendor } from './types';
 
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 

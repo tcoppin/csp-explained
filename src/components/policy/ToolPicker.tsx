@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { REPO_URL } from '../../config';
 import { groupByCategory } from '../../lib/catalogue/categories';
-import type { Vendor } from '../../lib/catalogue/schema';
+import type { Vendor } from '../../lib/catalogue/types';
 import { matchesTool } from '../../lib/catalogue/search';
 import { NewTabLink } from '../ui/NewTabLink';
 import { useT } from '../ui/i18n';

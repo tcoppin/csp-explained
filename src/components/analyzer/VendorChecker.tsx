@@ -1,7 +1,7 @@
 import { outdatedIssueUrl } from '../../config';
 import type { Translate } from '../../i18n';
 import type { VendorCheck } from '../../lib/analysis';
-import type { Vendor } from '../../lib/catalogue/schema';
+import type { Vendor } from '../../lib/catalogue/types';
 import { allChecks, type RequirementResult, type RequirementVerdict } from '../../lib/csp/compat';
 import type { Audience } from '../../lib/csp/model';
 import { track } from '../../scripts/track';

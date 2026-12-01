@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { selectionsOf } from '../analysis';
 import { fieldValues, readField, readHosts, resolveVendor, withFieldValue } from './fields';
-import type { Vendor } from './schema';
+import type { Vendor } from './types';
 
 const piwik: Vendor = {
   id: 'piwik-pro',

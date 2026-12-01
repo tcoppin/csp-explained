@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import { SITE_URL } from '../../config';
 import { LOCALE_NAMES, LOCALES, localePath, translator, type Locale, type Translate } from '../../i18n';
 import { patchedPolicies, type Analysis } from '../../lib/analysis';
-import type { Vendor } from '../../lib/catalogue/schema';
+import type { Vendor } from '../../lib/catalogue/types';
 import type { DirectiveDoc } from '../../lib/content';
 import type { Audience } from '../../lib/csp/model';
 import { deploySnippet, developerReport, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, TARGETS, type Target } from '../../lib/reports/developer';

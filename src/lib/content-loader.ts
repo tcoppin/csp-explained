@@ -3,7 +3,8 @@ import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 import { DEFAULT_LOCALE } from '../i18n';
 import { resolveVendor } from './catalogue/fields';
-import { VendorSchema, type Vendor } from './catalogue/schema';
+import { VendorSchema } from './catalogue/schema';
+import type { Vendor } from './catalogue/types';
 import type { ContentBundle, DirectiveDoc, SourceDoc } from './content';
 
 /**

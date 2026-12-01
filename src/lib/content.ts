@@ -1,4 +1,4 @@
-import type { Vendor } from './catalogue/schema';
+import type { Vendor } from './catalogue/types';
 import type { SourceExpression } from './csp/model';
 
 /**

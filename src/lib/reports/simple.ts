@@ -1,7 +1,7 @@
 import type { Translate } from '../../i18n';
 import type { Analysis, VendorCheck } from '../analysis';
 import { patchedPolicies } from '../analysis';
-import type { Vendor } from '../catalogue/schema';
+import type { Vendor } from '../catalogue/types';
 import type { DirectiveChange } from '../csp/patch';
 
 export type MessageFormat = 'email' | 'chat' | 'ticket';

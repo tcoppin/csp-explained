@@ -1,5 +1,5 @@
 import { ToolFields } from '../policy/ToolFields';
-import type { Vendor } from '../../lib/catalogue/schema';
+import type { Vendor } from '../../lib/catalogue/types';
 import type { VendorChange } from '../../lib/comparison';
 import type { Audience } from '../../lib/csp/model';
 import { track } from '../../scripts/track';

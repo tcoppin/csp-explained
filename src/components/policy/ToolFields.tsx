@@ -1,5 +1,5 @@
 import { fieldValues, readField, readHosts, withFieldValue } from '../../lib/catalogue/fields';
-import type { Vendor } from '../../lib/catalogue/schema';
+import type { Vendor } from '../../lib/catalogue/types';
 import { useT } from '../ui/i18n';
 import './tool-fields.css';
 

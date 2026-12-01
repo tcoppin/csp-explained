@@ -1,5 +1,5 @@
 import type { Requirement } from '../csp/compat';
-import type { Feature } from './schema';
+import type { Feature } from './types';
 
 /**
  * Flattens a feature into one requirement per source expression.

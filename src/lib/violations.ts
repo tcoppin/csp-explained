@@ -1,6 +1,6 @@
 import { addressOf, sourceMatchesAddress } from './catalogue/lookup';
 import { requirementsOf } from './catalogue/requirements';
-import type { Feature, Vendor } from './catalogue/schema';
+import type { Feature, Vendor } from './catalogue/types';
 import { checkRequirement, type RequirementResult } from './csp/compat';
 import { CANONICAL_DIRECTIVE, type ResourceType } from './csp/directives';
 import type { ParseResult } from './csp/model';

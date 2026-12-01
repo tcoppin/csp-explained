@@ -1,6 +1,6 @@
 import { fieldValues, resolveVendor } from './catalogue/fields';
 import { requirementsOf } from './catalogue/requirements';
-import type { Feature, Vendor } from './catalogue/schema';
+import type { Feature, Vendor } from './catalogue/types';
 import { checkRequirements, probeFor, type RequirementResult, type RequirementVerdict } from './csp/compat';
 import type { ParseResult, PolicyOrigin } from './csp/model';
 import { classify, parse, parseSinglePolicy } from './csp/parser';

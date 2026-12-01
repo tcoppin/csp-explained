@@ -1,4 +1,4 @@
-import type { Vendor } from './catalogue/schema';
+import type { Vendor } from './catalogue/types';
 import { checkRequirement } from './csp/compat';
 import { resolve } from './csp/fallback';
 import { parseSinglePolicy } from './csp/parser';
