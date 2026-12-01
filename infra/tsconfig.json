@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["bin", "lib", "lambda", "../src/site-policy.ts", "../src/usage.ts"]
+  "include": ["bin", "lib", "lambda", "../website/src/site-policy.ts", "../website/src/usage.ts"]
 }

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test, expect, openReader, announced, readAloud, watchErrors, stubPrint, printed } from './helpers';
 
 /** Chromium's own reports (report-uri format, one per line): 16 of them, from an enforced and a report-only policy. */
-const CHROMIUM = readFileSync(join(import.meta.dirname, '../../packages/core/src/csp/violation-reports/chromium-report-uri.ndjson'), 'utf8');
+const CHROMIUM = readFileSync(join(import.meta.dirname, '../../../packages/core/src/csp/violation-reports/chromium-report-uri.ndjson'), 'utf8');
 
 // The example's dates, as a visitor in Paris reads them (the same days in most time zones).
 test.use({ timezoneId: 'Europe/Paris' });

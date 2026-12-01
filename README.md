@@ -11,7 +11,7 @@ Understand any Content-Security-Policy, in plain language. Paste a policy and ge
 - **A report per audience**: a message for IT that people can send as is (email, chat, ticket), a diff plus server snippets for developers, and a security review for security teams.
 
 Everything runs in the browser: the policy is never sent anywhere. Share links keep it in the URL fragment (`#…`).
-Tools described in the builder, and the last analyses once you turn the history on (to reopen one), are also remembered in the browser's own storage, never sent anywhere. The About page lists everything kept there (`src/stored.ts`); nothing is stored before the visitor does something that needs it.
+Tools described in the builder, and the last analyses once you turn the history on (to reopen one), are also remembered in the browser's own storage, never sent anywhere. The About page lists everything kept there (`website/src/stored.ts`); nothing is stored before the visitor does something that needs it.
 
 ## Usage counts
 
@@ -40,25 +40,25 @@ you describe, any identifier. There are no cookies, nothing is stored in the bro
 How it works, so you can check it:
 
 - The page sends a request to the site's own `/e` with the event name and its label, without a referrer
-  ([`src/scripts/track.ts`](src/scripts/track.ts)).
+  ([`website/src/scripts/track.ts`](website/src/scripts/track.ts)).
 - CloudFront forwards only the query string to a small Lambda: no headers, so no IP address or user agent
   ([`infra/lib/site-stack.ts`](infra/lib/site-stack.ts)).
 - The Lambda drops unknown events and any label that isn't a short id, then writes one log line per event: the time,
-  the event name and its label, nothing else ([`src/usage.ts`](src/usage.ts), [`infra/lambda/usage.ts`](infra/lambda/usage.ts)).
+  the event name and its label, nothing else ([`website/src/usage.ts`](website/src/usage.ts), [`infra/lambda/usage.ts`](infra/lambda/usage.ts)).
   CloudWatch counts these lines for the dashboard. The lines are kept 13 months; the counts, 15 months.
 
-The list above, [`src/usage.ts`](src/usage.ts) and the About page must stay in sync.
+The list above, [`website/src/usage.ts`](website/src/usage.ts) and the About page must stay in sync.
 
 ### What our own policy blocks
 
 The site's policy is in a `<meta>` tag, where browsers ignore `report-uri` and `report-to`. So the first script of
-every page ([`src/layouts/Base.astro`](src/layouts/Base.astro)) listens for the `securitypolicyviolation` event and
+every page ([`website/src/layouts/Base.astro`](website/src/layouts/Base.astro)) listens for the `securitypolicyviolation` event and
 sends a request to `/csp-violation`, the same way as the usage counts: the directive, what was blocked and the file
 that tried (cut to scheme, host and path: no query string), the line, and the page's path. Never a code sample, which
 could hold what the visitor typed. Violations caused by browser extensions aren't sent, and each page sends at most five.
 
 A second Lambda checks it all again, since anyone can call the address, and writes one line per violation
-([`src/own-violations.ts`](src/own-violations.ts), [`infra/lambda/violations.ts`](infra/lambda/violations.ts)), kept
+([`website/src/own-violations.ts`](website/src/own-violations.ts), [`infra/lambda/violations.ts`](infra/lambda/violations.ts)), kept
 3 months. Our pages trigger none (the end-to-end tests fail on any), so the `CspExplained-ScriptViolations` alarm goes
 off after a single violation by code (scripts, `eval`, Trusted Types) and stays on for 24 hours. It doesn't notify
 anyone: check it, and the tables of what was blocked where, on the `CspExplained-Usage` dashboard.

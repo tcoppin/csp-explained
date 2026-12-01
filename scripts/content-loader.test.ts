@@ -2,10 +2,9 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { readContentFiles } from './content-files';
 import { writeStubs } from './i18n-status';
 import { validateTranslations } from './validate-catalogue';
-import { loadContent, textHash, translationReports, type ContentFiles } from '@csp-explained/core/loader';
+import { readContentFiles, loadContent, textHash, translationReports, type ContentFiles } from '@csp-explained/core/loader';
 
 const DIRECTIVES = `
 - name: script-src

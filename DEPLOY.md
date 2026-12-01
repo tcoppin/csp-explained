@@ -3,10 +3,10 @@
 The site is a static build on AWS: S3 and CloudFront, defined with the CDK in `infra/`. These steps set it up for
 your own account and domain; after that, every push to `main` that passes CI is deployed.
 
-1. Create the GitHub repository and set `REPO_URL` in `src/config.ts` and `githubRepo` in `infra/cdk.json`. Newer
+1. Create the GitHub repository and set `REPO_URL` in `website/src/config.ts` and `githubRepo` in `infra/cdk.json`. Newer
    repositories need `githubRepo` as GitHub writes it in the deploy token, with IDs (`owner@123/repo@456`): a refused
    deploy shows it as `userName` in the `AssumeRoleWithWebIdentity` event in CloudTrail.
-2. Choose the domain: set `SITE_URL` in `src/config.ts`. For a custom domain, its Route 53 hosted zone must exist
+2. Choose the domain: set `SITE_URL` in `website/src/config.ts`. For a custom domain, its Route 53 hosted zone must exist
    (created automatically when the domain is registered with Route 53). Create an ACM certificate in **us-east-1**
    for both `example.com` and `*.example.com` (a wildcard alone doesn't cover the bare domain), then set
    `domainName`, `certificateArn` and `hostedZoneId` in `infra/cdk.json`.

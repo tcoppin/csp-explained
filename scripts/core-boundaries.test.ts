@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ROOT } from './content-files';
+import { ROOT } from '@csp-explained/core/loader';
 
 /**
  * What keeps `packages/core` publishable: it depends on nothing of the site's, what will be published never reaches
@@ -16,7 +16,7 @@ const { exports: entries, dependencies } = JSON.parse(readFileSync(join(CORE, 'p
 
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true, recursive: true })
-    .filter((f) => f.isFile() && /\.(ts|tsx|astro|mjs)$/.test(f.name) && !f.parentPath.includes('node_modules'))
+    .filter((f) => f.isFile() && /\.(ts|tsx|astro|mjs)$/.test(f.name) && !/\/(node_modules|dist|\.astro)(\/|$)/.test(f.parentPath))
     .map((f) => join(f.parentPath, f.name));
 
 /** Every module a file names: `from '…'`, `import '…'` and `import('…')`. */
@@ -69,7 +69,7 @@ describe('the core package', () => {
 });
 
 describe('the rest of the repository', () => {
-  const outside = ['src', 'scripts', 'tests', 'infra/bin', 'infra/lib', 'infra/lambda'].flatMap((dir) => files(join(ROOT, dir)));
+  const outside = ['website', 'scripts', 'infra/bin', 'infra/lib', 'infra/lambda'].flatMap((dir) => files(join(ROOT, dir)));
   const used = outside.flatMap((file) => importsOf(file).map((spec) => ({ file: relative(ROOT, file), spec })));
 
   it('uses the core only through its entries', () => {
@@ -82,7 +82,8 @@ describe('the rest of the repository', () => {
 
   it('uses the loader only at build time', () => {
     const loader = used.filter(({ spec }) => spec === '@csp-explained/core/loader').map(({ file }) => file);
-    expect(loader).toContain('src/lib/site-content.ts');
-    expect(loader.filter((file) => file !== 'src/lib/site-content.ts' && !file.startsWith('scripts/'))).toEqual([]);
+    const build = ['website/content-module.ts', 'website/src/lib/site-content.ts'];
+    expect(loader).toEqual(expect.arrayContaining(build));
+    expect(loader.filter((file) => !build.includes(file) && !file.startsWith('scripts/'))).toEqual([]);
   });
 });

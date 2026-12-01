@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { REPO_URL } from '../src/config';
+import { REPO_URL } from '../website/src/config';
 
 /**
  * Versions come from commit titles (Conventional Commits, see CONTRIBUTING.md › Commit messages):

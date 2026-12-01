@@ -2,39 +2,27 @@
   "name": "csp-explained",
   "description": "Understand any Content-Security-Policy, in plain language.",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "check": "astro check && yarn workspace @csp-explained/core check",
+    "dev": "yarn workspace csp-explained-website dev",
+    "build": "yarn workspace csp-explained-website build",
+    "preview": "yarn workspace csp-explained-website preview",
+    "check": "yarn workspace csp-explained-website check && yarn workspace @csp-explained/core check && tsc",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "yarn workspace csp-explained-website test:e2e",
     "catalogue:validate": "tsx scripts/validate-catalogue.ts",
     "i18n:status": "tsx scripts/i18n-status.ts",
-    "og:image": "tsx scripts/og-image.ts",
+    "og:image": "yarn workspace csp-explained-website og:image",
     "infra:synth": "yarn workspace csp-explained-infra synth",
     "infra:deploy": "yarn workspace csp-explained-infra deploy"
   },
   "license": "FSL-1.1-MIT",
   "type": "module",
   "dependencies": {
-    "@astrojs/preact": "^6.1.6",
-    "@astrojs/sitemap": "^3.7.5",
     "@csp-explained/core": "workspace:*",
-    "@fontsource/atkinson-hyperlegible-mono": "^5.3.0",
-    "@fontsource/atkinson-hyperlegible-next": "^5.3.0",
-    "astro": "^7.4.12",
-    "preact": "^11.2.0",
-    "yaml": "^2.9.1",
-    "zod": "^4.6.7"
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
-    "@axe-core/playwright": "^4.14.0",
-    "@guidepup/virtual-screen-reader": "0.33.0",
-    "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
-    "playwright-core": "1.65.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vite": "^8.3.8",
@@ -44,6 +32,7 @@
   "packageManager": "yarn@4.18.1",
   "workspaces": [
     "packages/*",
+    "website",
     "infra"
   ]
 }

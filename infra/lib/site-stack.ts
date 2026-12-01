@@ -12,9 +12,9 @@ import * as targets from 'aws-cdk-lib/aws-route53-targets';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
 import { buildSync } from 'esbuild';
-import { HEADER_POLICY } from '../../src/site-policy.ts';
-import { USAGE_EVENTS, USAGE_NAMESPACE } from '../../src/usage.ts';
-import { VIOLATION_NAMESPACE } from '../../src/own-violations.ts';
+import { HEADER_POLICY } from '../../website/src/site-policy.ts';
+import { USAGE_EVENTS, USAGE_NAMESPACE } from '../../website/src/usage.ts';
+import { VIOLATION_NAMESPACE } from '../../website/src/own-violations.ts';
 
 /** Bundles a small handler into one CommonJS file, inlined in the template (no asset to upload). */
 function bundle(entry: string): string {
@@ -138,7 +138,7 @@ function handler(event) {
       },
     });
 
-    // Usage counts (see src/usage.ts) and our own policy's violations (see src/own-violations.ts): each a small
+    // Usage counts (see website/src/usage.ts) and our own policy's violations (see website/src/own-violations.ts): each a small
     // Lambda writing to its own log group. Their function URLs only accept CloudFront, through Origin Access Control.
     const usage = this.counter('Usage', 'CSP Explained usage counts', '../lambda/usage.ts', logs.RetentionDays.THIRTEEN_MONTHS);
     const violations = this.counter('Violations', "CSP Explained: what this site's own policy blocks", '../lambda/violations.ts', logs.RetentionDays.THREE_MONTHS);

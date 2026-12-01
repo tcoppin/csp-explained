@@ -728,6 +728,7 @@ __metadata:
     "@types/node": "npm:^26.6.6"
     csp_evaluator: "npm:^1.1.8"
     typescript: "npm:^6.0.3"
+    vite: "npm:^8.3.8"
     vitest: "npm:^5.1.1"
     yaml: "npm:^2.9.1"
     zod: "npm:^4.6.7"
@@ -2624,9 +2625,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"csp-explained@workspace:.":
+"csp-explained-website@workspace:website":
   version: 0.0.0-use.local
-  resolution: "csp-explained@workspace:."
+  resolution: "csp-explained-website@workspace:website"
   dependencies:
     "@astrojs/check": "npm:^0.9.12"
     "@astrojs/preact": "npm:^6.1.6"
@@ -2645,8 +2646,20 @@ __metadata:
     typescript: "npm:^6.0.3"
     vite: "npm:^8.3.8"
     vitest: "npm:^5.1.1"
+  languageName: unknown
+  linkType: soft
+
+"csp-explained@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "csp-explained@workspace:."
+  dependencies:
+    "@csp-explained/core": "workspace:*"
+    "@types/node": "npm:^26.6.6"
+    tsx: "npm:^4.23.15"
+    typescript: "npm:^6.0.3"
+    vite: "npm:^8.3.8"
+    vitest: "npm:^5.1.1"
     yaml: "npm:^2.9.1"
-    zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
 

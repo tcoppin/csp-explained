@@ -4,6 +4,7 @@
  * `--theme dark` for the dark palette, `--out <file>` to write elsewhere).
  */
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from '@playwright/test';
@@ -24,9 +25,14 @@ function tokens(theme: string): Record<string, string> {
   return Object.fromEntries([...block.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{3,8})/gi)].map((m) => [m[1]!, m[2]!]));
 }
 
-/** Fonts are embedded: the page is rendered from about:blank, which can't load local files. */
+const require = createRequire(import.meta.url);
+
+/**
+ * Fonts are embedded: the page is rendered from about:blank, which can't load local files. Node finds them, as Yarn
+ * may install them here or at the repository's root.
+ */
 const font = (pkg: string, file: string) =>
-  `url(data:font/woff2;base64,${readFileSync(new URL(`node_modules/@fontsource/${pkg}/files/${file}`, root)).toString('base64')}) format('woff2')`;
+  `url(data:font/woff2;base64,${readFileSync(require.resolve(`@fontsource/${pkg}/files/${file}`)).toString('base64')}) format('woff2')`;
 
 const c = tokens(args.theme);
 

@@ -1,14 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import type { ContentFiles, LocaleFiles } from '@csp-explained/core/loader';
+import type { ContentFiles, LocaleFiles } from './content-loader.ts';
 
-export const ROOT = join(import.meta.dirname, '..');
+/** The repository's root: the catalogue is there, next to the packages. */
+export const ROOT = join(import.meta.dirname, '..', '..', '..', '..');
 
 const yamlFiles = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.yaml')).sort() : []);
 const folders = (dir: string) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : []);
 const read = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
 
-/** The same files Astro reads through Vite (`src/lib/site-content.ts`), from disk. */
+/** The same files Astro reads through Vite (`website/src/lib/site-content.ts`), from disk. */
 export function readContentFiles(root = ROOT): ContentFiles {
   const content = join(root, 'packages', 'core', 'content');
   const vendors = join(root, 'catalogue', 'vendors');

@@ -1,8 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
-import { loadContent } from '@csp-explained/core/loader';
-import { readContentFiles, ROOT } from './content-files';
+import { readContentFiles, ROOT, loadContent } from '@csp-explained/core/loader';
 
 const PREFIX = 'virtual:content/';
 

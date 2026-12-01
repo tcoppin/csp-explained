@@ -1,9 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { isMap, parseDocument, type Document } from 'yaml';
-import { LOCALES, DEFAULT_LOCALE } from '../src/i18n';
-import { translationReports, type PendingField, type TranslationReport } from '@csp-explained/core/loader';
-import { readContentFiles, ROOT } from './content-files';
+import { LOCALES, DEFAULT_LOCALE } from '@csp-explained/core/i18n';
+import { readContentFiles, ROOT, translationReports, type PendingField, type TranslationReport } from '@csp-explained/core/loader';
 
 /**
  * What the YAML translations still show in English.

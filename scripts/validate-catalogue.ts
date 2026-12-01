@@ -1,9 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { readField, resolveVendor, requirementsOf } from '@csp-explained/core/catalogue';
-import { translationReports, parseVendor } from '@csp-explained/core/loader';
+import { readContentFiles, translationReports, parseVendor } from '@csp-explained/core/loader';
 import { probeFor, classify, withoutQuery } from '@csp-explained/core/csp';
-import { readContentFiles } from './content-files';
 
 const DIR = join(import.meta.dirname, '..', 'catalogue', 'vendors');
 const NO_URL_TYPES = new Set(['inline-script', 'inline-handler', 'eval', 'inline-style', 'style-attr']);
