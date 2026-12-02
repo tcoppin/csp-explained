@@ -95,8 +95,13 @@
     },
     "security": {
       "title": "Security review",
-      "summary": "{high} high, {medium} medium, {low} low findings",
-      "summaryNotes": "{high} high, {medium} medium, {low} low findings, plus {info} for information",
+      "summary": "{high}, {medium}, {low} findings",
+      "summaryNotes": "{high}, {medium}, {low} findings, plus {info} for information",
+      "count": {
+        "high": { "one": "{count} high", "other": "{count} high" },
+        "medium": { "one": "{count} medium", "other": "{count} medium" },
+        "low": { "one": "{count} low", "other": "{count} low" }
+      },
       "noFindings": "No findings from Google's CSP Evaluator.",
       "introduced": "New findings the proposed change would add",
       "noneIntroduced": "The proposed change doesn't add findings.",

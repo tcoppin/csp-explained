@@ -6,9 +6,9 @@ import { analyze } from '../analysis.ts';
 import { parseVendor } from '../loader/schema.ts';
 import { CHANGED_HANDS } from '../csp/changed-hands.ts';
 import { parse } from '../csp/parser.ts';
-import { evaluateSecurity, findingKey } from '../csp/security.ts';
+import { evaluateSecurity, findingKey, type SecurityFinding } from '../csp/security.ts';
 import { deploySnippet, developerReport, headersBesideMeta, metaBesideHeaders, policyDiff } from './developer.ts';
-import { findingText, risksToCheck, riskText, securityReport, toolNote } from './security.ts';
+import { findingText, risksToCheck, riskText, securityReport, summaryLine, toolNote } from './security.ts';
 import { itRequest } from './simple.ts';
 
 const t = translator('en');
@@ -198,6 +198,24 @@ describe('security report', () => {
     expect(report).not.toContain('{high}');
     // The policy as it is first, then what the change would add.
     expect(report.indexOf(t('report.security.current'))).toBeLessThan(report.indexOf(t('report.security.introduced')));
+  });
+});
+
+describe('summaryLine', () => {
+  const findings = (...levels: SecurityFinding['level'][]) => levels.map((level) => ({ level }) as SecurityFinding);
+
+  it('counts each level in English as before', () => {
+    const t = translator('en');
+    expect(summaryLine(t, findings('high', 'high', 'medium'))).toBe('2 high, 1 medium, 0 low findings');
+    expect(summaryLine(t, findings('high', 'info'))).toBe('1 high, 0 medium, 0 low findings, plus 1 for information');
+  });
+
+  it('gives each French count its own plural, 0 and 1 being singular, never apart from its number', () => {
+    const t = translator('fr');
+    // `_` is a non-breaking space: it keeps each number on the same line as its word.
+    const fr = (text: string) => text.replaceAll('_', '\u00a0');
+    expect(summaryLine(t, findings('high', 'high', 'medium'))).toBe(fr('Constats_: 2_élevés, 1_moyen, 0_faible'));
+    expect(summaryLine(t, findings('medium', 'medium', 'low', 'low', 'info'))).toBe(fr('Constats_: 0_élevé, 2_moyens, 2_faibles, plus 1 pour information'));
   });
 });
 

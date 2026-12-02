@@ -9,10 +9,14 @@ export function countByLevel(findings: SecurityFinding[]) {
   return counts;
 }
 
-/** "2 high, 1 medium, 0 low findings", with the informational notes when there are some. */
+/**
+ * "2 high, 1 medium, 0 low findings", with the informational notes when there are some. Each count is a message of its
+ * own: a plural form follows one number, and "1 moyen" isn't "2 moyens".
+ */
 export function summaryLine(t: Translate, findings: SecurityFinding[]): string {
-  const counts = countByLevel(findings);
-  return t(counts.info > 0 ? 'report.security.summaryNotes' : 'report.security.summary', counts);
+  const { info, ...counts } = countByLevel(findings);
+  const levels = Object.fromEntries(Object.entries(counts).map(([level, count]) => [level, t(`report.security.count.${level}`, { count })]));
+  return t(info > 0 ? 'report.security.summaryNotes' : 'report.security.summary', { ...levels, info });
 }
 
 /** Our explanation of a finding, or the evaluator's English one for a kind we don't know yet. */

@@ -95,8 +95,13 @@
     },
     "security": {
       "title": "Examen de sécurité",
-      "summary": "Constats : {high} élevés, {medium} moyens, {low} faibles",
-      "summaryNotes": "Constats : {high} élevés, {medium} moyens, {low} faibles, plus {info} pour information",
+      "summary": "Constats : {high}, {medium}, {low}",
+      "summaryNotes": "Constats : {high}, {medium}, {low}, plus {info} pour information",
+      "count": {
+        "high": { "one": "{count} élevé", "other": "{count} élevés" },
+        "medium": { "one": "{count} moyen", "other": "{count} moyens" },
+        "low": { "one": "{count} faible", "other": "{count} faibles" }
+      },
       "noFindings": "Aucun constat de CSP Evaluator de Google.",
       "introduced": "Nouveaux constats qu'ajouterait le changement proposé",
       "noneIntroduced": "Le changement proposé n'ajoute aucun constat.",
