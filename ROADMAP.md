@@ -23,6 +23,15 @@ needs our own server comes last, because it changes the site's promise that the 
 - [ ] French security summary: "1 moyens" (found 2026-12-01). `report.security.summary` counts three levels in one
       message, and a plural form only follows `{count}`: give each count its own plural message. In the core, so a
       `fix` that also makes a core patch version.
+- [ ] **Review the tests across the core, the CLI and the site** (2026-12-02): each one tests what belongs to it, once.
+      The core: what a policy means (parser, analysis, findings, reports, catalogue), in its unit tests, and
+      `core:check` for the packed package. The CLI: its options, `csp-explained.json`, formats, exit codes and input,
+      without checking again what the core found (its text comes from the core: check that it is shown, not what it
+      says). The site: what a visitor does and sees (typing, tabs, share links, layout, accessibility, our own CSP),
+      not what the analysis finds. Start by listing the overlap: the e2e tests that check a finding or a verdict the
+      core's tests already check are the ones to move down, since they are the slowest (291 tests, about 1.2 min).
+      Keep one test per boundary through the real core, not a stand-in, so a broken connection still fails. A shared
+      set of policies with their expected results, kept in the core, could serve all three.
 - [ ] Nonce guide: more stacks if asked (ASP.NET Core, Laravel, SvelteKit, Nuxt, nginx in front of an app).
 - [ ] Other languages come from contributors (decided 2026-11-12): CONTRIBUTING.md explains how to add one (the
       message files, YAML translations, `yarn i18n:status`, the locale list).
@@ -144,17 +153,23 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
 - [x] **The core as an npm package** (2026-12-01): [`@csp-explained/core`](https://www.npmjs.com/package/@csp-explained/core),
       0.1.0. The engine, the catalogue (CC BY 4.0), the explanations and the reports, in English and French, under MIT.
       Its versions are published by `publish-core.yml` (DEPLOY.md › The core package).
-  - [ ] Set up npm's trusted publishing when the second version waits for approval (it expires after 2 days), then
-        disallow tokens on the package.
+  - [x] npm's trusted publishing (0.1.1, 2026-12-02), then tokens disallowed on the package.
   - [ ] Decide when to release 1.0.0: after the CLI and the MCP server have used the API (the test helpers and
         the policy readers below would test it further).
 - [x] **A CLI** (2026-12-02): `@csp-explained/cli`, MIT, the `csp-explained` command. `check` says whether the tools
       listed work with a policy (text, file or piped in) and fails on a blocked tool or a finding at `--fail-on`;
       text, Markdown, JSON or SARIF; `csp-explained.json`; English and French, in the three voices. `tools` lists the
       catalogue. Published by `publish-cli.yml` after the core's (DEPLOY.md › The CLI package).
-  - [ ] Publish 0.2.0 by hand once the core's 0.2.0 is out (2026-12-02: the core and the CLI share one version, and
-        every release publishes both), then set up trusted publishing with the second version, and make the `cli`
-        checks required on `main`.
+  - [x] 0.2.0 published by hand with the core's 0.2.0 (2026-12-02: the core and the CLI share one version, and every
+        release publishes both). Its trusted publisher was set up the same day, before a version waited for it: if
+        it expires (2 days without publishing), set it up again when the next version waits for approval.
+  - [ ] Make the `cli (24)` and `cli (22.0.0)` checks required on `main`, and disallow tokens on the package.
+  - [ ] **The CLI's run fails when npm doesn't serve the new core yet** (2026-12-02, with 0.2.0): its pack job checks
+        the CLI against the core from npm minutes after the core's run published it, while npm still reviews it, and
+        has to be re-run by hand. Either wait in the job until `npm view @csp-explained/core@<version>` answers (every
+        30 s, for up to 15 minutes, then fail with a clear message), or check against the core's own packed file,
+        downloaded from the core's run and compared with npm's checksum, and keep the check from npm for the publish
+        job only. The first is simpler; the second doesn't depend on npm's delay.
   - [ ] More commands: `explain` (the three reports), `compare` (two policies), `violations` (console messages and
         violation reports), `build` (a policy from a list of tools).
   - [ ] Read the policy from a URL. The request comes from the user's machine, not our server, but the README says it
