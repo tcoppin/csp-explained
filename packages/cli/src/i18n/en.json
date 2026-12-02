@@ -1,7 +1,8 @@
 {
   "cli": {
     "usage": {
-      "main": "Usage: csp-explained <command> [options]"
+      "main": "Usage: csp-explained <command> [options]",
+      "check": "Usage: csp-explained check [policy] [options]"
     },
     "help": {
       "intro": "Check a Content-Security-Policy and the tools a site uses, in plain language. Nothing you check leaves your machine.",
@@ -9,20 +10,78 @@
       "options": "Options:",
       "more": "Help on a command: csp-explained <command> --help. Documentation: https://csp-explained.com"
     },
-    "commands": {},
+    "commands": {
+      "check": "Check a policy: will the tools you list work, and what risks it leaves. Give the policy as text, with --file, or through a pipe (curl -sI https://your-site | csp-explained check). It fails when a tool is blocked, or on a finding at --fail-on or above."
+    },
     "options": {
       "help": "Show this help",
       "version": "Show the version",
-      "lang": "Language of the text: en or fr (by default, the system's when it is one of them, otherwise English)"
+      "lang": "Language of the text: en or fr (by default, the system's when it is one of them, otherwise English)",
+      "file": "Read the policy from this file: the policy itself, HTTP headers, or HTML with a <meta> tag",
+      "tool": "A tool your site uses, by its id (csp-explained tools lists them), with the features you use and your account's addresses. Repeat it for each tool",
+      "origin": "Your site's address, which 'self' stands for (by default, a placeholder)",
+      "fail-on": "Fail on findings at this level or above: high (the default), medium, low, or never to fail on nothing, blocked tools included",
+      "audience": "Who the text is for: developer (the default), simple (everyone) or security"
     },
     "values": {
-      "lang": "en|fr"
+      "lang": "en|fr",
+      "file": "path",
+      "tool": "id[:feature,…][,field=value]",
+      "origin": "url",
+      "fail-on": "high|medium|low|never",
+      "audience": "developer|simple|security"
     },
     "errors": {
       "usage": "{detail}\nSee csp-explained{command} --help.",
       "lang": "There is no \"{lang}\" language. Languages: {langs}.",
-      "command": "There is no \"{command}\" command. Commands: {commands}.\nSee csp-explained --help."
+      "command": "There is no \"{command}\" command. Commands: {commands}.\nSee csp-explained --help.",
+      "choice": "{option} can't be \"{value}\". Choices: {choices}.",
+      "twoPolicies": "Give the policy once: as text or with --file, not both.",
+      "noPolicy": "No policy to check. Give it as text (csp-explained check \"default-src 'self'\"), with --file, or through a pipe.",
+      "noFile": "There is no file {path}.",
+      "file": "Couldn't read {path}: {detail}",
+      "origin": "\"{origin}\" isn't a site address. Write it in full, like https://shop.example.",
+      "tool": {
+        "empty": "\"{spec}\" names no tool. Write it as id:feature,…, like hotjar:tracking.",
+        "unknown": "There is no \"{tool}\" tool. Did you mean: {close}? csp-explained tools lists them all.",
+        "unknownAlone": "There is no \"{tool}\" tool. csp-explained tools lists them all.",
+        "feature": "{tool} has no \"{feature}\" feature. Its features: {features}.",
+        "field": "{tool} has no \"{field}\" address to fill in. Its addresses: {fields}.",
+        "value": "\"{value}\" isn't an address {tool} can use for {field}. For example: {example}."
+      },
+      "emptyInput": "There is no directive in this text: is it the whole policy?",
+      "violation": "This is an error message, not your policy. It only shows the rule that blocked something ({directive}). Check the whole policy: the Content-Security-Policy header, or the <meta> tag.",
+      "violationUnnamed": "This is an error message, not your policy. It only shows the rule that blocked something. Check the whole policy: the Content-Security-Policy header, or the <meta> tag."
     },
-    "credit": "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+    "credit": "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+    "check": {
+      "tools": "Your tools",
+      "change": "To make your tools work",
+      "label": "{label}: {text}"
+    },
+    "verdict": {
+      "allowed": "works with this policy",
+      "blocked": "blocked by this policy",
+      "needs-nonce": "works only if your pages pass their nonce on to it",
+      "reported": "would be reported, not blocked"
+    },
+    "requirement": {
+      "blocked": "{what}: blocked by {directive}",
+      "needs-nonce": "{what}: only with the page's nonce ({directive})",
+      "reported": "{what}: reported by {directive}, not blocked"
+    },
+    "result": {
+      "passed": "Passed: no tool is blocked, and no finding is rated {level} or above.",
+      "failed": "Failed: {reasons}.",
+      "blocked": {
+        "one": "{count} tool blocked ({tools})",
+        "other": "{count} tools blocked ({tools})"
+      },
+      "findings": {
+        "one": "{count} finding rated {level} or above",
+        "other": "{count} findings rated {level} or above"
+      },
+      "never": "Nothing fails with --fail-on never."
+    }
   }
 }

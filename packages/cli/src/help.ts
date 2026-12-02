@@ -27,8 +27,7 @@ export function helpText(t: Translate, command?: Command): string {
       t(`cli.commands.${command}`),
       '',
       t('cli.help.options'),
-      ...options(t, own),
-      ...options(t, GLOBAL_OPTIONS),
+      ...options(t, { ...own, ...GLOBAL_OPTIONS }),
       '',
     ].join('\n');
   }

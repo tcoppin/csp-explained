@@ -1,7 +1,8 @@
 {
   "cli": {
     "usage": {
-      "main": "Utilisation : csp-explained <commande> [options]"
+      "main": "Utilisation : csp-explained <commande> [options]",
+      "check": "Utilisation : csp-explained check [politique] [options]"
     },
     "help": {
       "intro": "Vérifie une Content-Security-Policy et les outils d'un site, en langage clair. Rien de ce que vous vérifiez ne quitte votre machine.",
@@ -9,20 +10,78 @@
       "options": "Options :",
       "more": "Aide sur une commande : csp-explained <commande> --help. Documentation : https://csp-explained.com/fr"
     },
-    "commands": {},
+    "commands": {
+      "check": "Vérifie une politique : les outils indiqués fonctionneront-ils, et quels risques laisse-t-elle. Donnez la politique en texte, avec --file ou par un tube (curl -sI https://votre-site | csp-explained check). Échoue quand un outil est bloqué, ou sur un constat de niveau --fail-on ou plus."
+    },
     "options": {
       "help": "Afficher cette aide",
       "version": "Afficher la version",
-      "lang": "Langue du texte : en ou fr (par défaut, celle du système si c'est l'une des deux, sinon l'anglais)"
+      "lang": "Langue du texte : en ou fr (par défaut, celle du système si c'est l'une des deux, sinon l'anglais)",
+      "file": "Lire la politique dans ce fichier : la politique seule, des en-têtes HTTP ou du HTML avec une balise <meta>",
+      "tool": "Un outil de votre site, par son identifiant (csp-explained tools les liste), avec les fonctions utilisées et les adresses de votre compte. À répéter pour chaque outil",
+      "origin": "L'adresse de votre site, celle que désigne 'self' (par défaut, une adresse fictive)",
+      "fail-on": "Échouer sur les constats de ce niveau ou plus : high (par défaut), medium, low, ou never pour n'échouer sur rien, outils bloqués compris",
+      "audience": "Pour qui est le texte : developer (par défaut), simple (tout le monde) ou security"
     },
     "values": {
-      "lang": "en|fr"
+      "lang": "en|fr",
+      "file": "chemin",
+      "tool": "id[:fonction,…][,champ=valeur]",
+      "origin": "url",
+      "fail-on": "high|medium|low|never",
+      "audience": "developer|simple|security"
     },
     "errors": {
       "usage": "{detail}\nVoir csp-explained{command} --help.",
       "lang": "La langue « {lang} » n'existe pas. Langues : {langs}.",
-      "command": "La commande « {command} » n'existe pas. Commandes : {commands}.\nVoir csp-explained --help."
+      "command": "La commande « {command} » n'existe pas. Commandes : {commands}.\nVoir csp-explained --help.",
+      "choice": "{option} ne peut pas valoir « {value} ». Choix : {choices}.",
+      "twoPolicies": "Donnez la politique une seule fois : en texte ou avec --file, pas les deux.",
+      "noPolicy": "Aucune politique à vérifier. Donnez-la en texte (csp-explained check \"default-src 'self'\"), avec --file ou par un tube.",
+      "noFile": "Le fichier {path} n'existe pas.",
+      "file": "Impossible de lire {path} : {detail}",
+      "origin": "« {origin} » n'est pas l'adresse d'un site. Écrivez-la en entier, comme https://boutique.example.",
+      "tool": {
+        "empty": "« {spec} » ne nomme aucun outil. Écrivez-le id:fonction,…, comme hotjar:tracking.",
+        "unknown": "L'outil « {tool} » n'existe pas. Vouliez-vous dire : {close} ? csp-explained tools les liste tous.",
+        "unknownAlone": "L'outil « {tool} » n'existe pas. csp-explained tools les liste tous.",
+        "feature": "{tool} n'a pas de fonction « {feature} ». Ses fonctions : {features}.",
+        "field": "{tool} n'a pas d'adresse « {field} » à renseigner. Ses adresses : {fields}.",
+        "value": "« {value} » n'est pas une adresse que {tool} peut utiliser pour {field}. Par exemple : {example}."
+      },
+      "emptyInput": "Ce texte ne contient aucune directive : est-ce bien toute la politique ?",
+      "violation": "C'est un message d'erreur, pas votre politique. Il ne montre que la règle qui a bloqué quelque chose ({directive}). Vérifiez la politique complète : l'en-tête Content-Security-Policy ou la balise <meta>.",
+      "violationUnnamed": "C'est un message d'erreur, pas votre politique. Il ne montre que la règle qui a bloqué quelque chose. Vérifiez la politique complète : l'en-tête Content-Security-Policy ou la balise <meta>."
     },
-    "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)"
+    "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)",
+    "check": {
+      "tools": "Vos outils",
+      "change": "Pour que vos outils fonctionnent",
+      "label": "{label} : {text}"
+    },
+    "verdict": {
+      "allowed": "fonctionne avec cette politique",
+      "blocked": "bloqué par cette politique",
+      "needs-nonce": "ne fonctionne que si vos pages lui transmettent leur nonce",
+      "reported": "serait signalé, pas bloqué"
+    },
+    "requirement": {
+      "blocked": "{what} : bloqué par {directive}",
+      "needs-nonce": "{what} : seulement avec le nonce de la page ({directive})",
+      "reported": "{what} : signalé par {directive}, pas bloqué"
+    },
+    "result": {
+      "passed": "Réussi : aucun outil n'est bloqué, et aucun constat n'est de niveau {level} ou plus.",
+      "failed": "Échec : {reasons}.",
+      "blocked": {
+        "one": "{count} outil bloqué ({tools})",
+        "other": "{count} outils bloqués ({tools})"
+      },
+      "findings": {
+        "one": "{count} constat de niveau {level} ou plus",
+        "other": "{count} constats de niveau {level} ou plus"
+      },
+      "never": "Rien n'échoue avec --fail-on never."
+    }
   }
 }

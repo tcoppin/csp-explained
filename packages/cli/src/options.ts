@@ -11,7 +11,15 @@ export const GLOBAL_OPTIONS = {
 } as const satisfies ParseArgsOptionsConfig;
 
 /** The commands, in the order help lists them, with their own options. Each one's text is `cli.commands.<name>`. */
-export const COMMANDS = {} as const satisfies Record<string, ParseArgsOptionsConfig>;
+export const COMMANDS = {
+  check: {
+    file: { type: 'string', short: 'f' },
+    tool: { type: 'string', short: 't', multiple: true },
+    origin: { type: 'string' },
+    'fail-on': { type: 'string' },
+    audience: { type: 'string' },
+  },
+} as const satisfies Record<string, ParseArgsOptionsConfig>;
 
 export type Command = keyof typeof COMMANDS;
 export const isCommand = (name: string): name is Command => Object.hasOwn(COMMANDS, name);

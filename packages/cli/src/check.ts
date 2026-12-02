@@ -1,0 +1,123 @@
+import { resolve } from 'node:path';
+import { analyze, DEFAULT_ORIGIN, selectionsOf, type Analysis, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
+import type { Audience } from '@csp-explained/core/csp';
+import type { Translate } from '@csp-explained/core/i18n';
+import type { ContentSource } from './content.ts';
+import { EXIT, type Io } from './io.ts';
+import { pickTools } from './selection.ts';
+import { textReport } from './text.ts';
+
+export const FAIL_LEVELS = ['high', 'medium', 'low', 'never'] as const;
+export type FailOn = (typeof FAIL_LEVELS)[number];
+export const AUDIENCES = ['developer', 'simple', 'security'] as const satisfies readonly Audience[];
+
+/** Where the policy came from: SARIF needs a file to point at. */
+export type PolicySource = { kind: 'text' } | { kind: 'stdin' } | { kind: 'file'; path: string };
+
+export interface CheckResult {
+  analysis: Analysis;
+  source: PolicySource;
+  failOn: FailOn;
+  /** Tools the enforced policies block. A tool that needs the page's nonce, or is only reported, doesn't fail. */
+  blocked: VendorCheck[];
+  /** Findings at `failOn` or above, in the policies as they are (not in the change proposed for the tools). */
+  failing: SecurityFinding[];
+  passed: boolean;
+}
+
+const RANK = { high: 0, medium: 1, low: 2, info: 3 } as const;
+
+/** What fails, for `--fail-on`: blocked tools and findings at that level or above; nothing at all with `never`. */
+export function evaluate(analysis: Analysis, source: PolicySource, failOn: FailOn): CheckResult {
+  const blocked = failOn === 'never' ? [] : analysis.vendors.filter((v) => v.verdict === 'blocked');
+  const failing = failOn === 'never' ? [] : analysis.findings.filter((f) => RANK[f.level] <= RANK[failOn]);
+  return { analysis, source, failOn, blocked, failing, passed: blocked.length === 0 && failing.length === 0 };
+}
+
+/** The options of `check` once read, from the command line (and, later, a config file). */
+export interface CheckOptions {
+  policy?: string;
+  file?: string;
+  tool: string[];
+  origin?: string;
+  failOn?: string;
+  audience?: string;
+}
+
+type Outcome<T> = { ok: T } | { error: string };
+
+const choice = <T extends string>(t: Translate, option: string, value: string | undefined, choices: readonly T[], fallback: T): Outcome<T> =>
+  value === undefined || choices.includes(value as T)
+    ? { ok: (value as T | undefined) ?? fallback }
+    : { error: t('cli.errors.choice', { option, value, choices: choices.join(', ') }) };
+
+/** The policy's text: given on the command line, in a file, or piped in. */
+async function readPolicy(o: CheckOptions, io: Io, t: Translate): Promise<Outcome<{ text: string; source: PolicySource }>> {
+  if (o.policy !== undefined && o.file !== undefined) return { error: t('cli.errors.twoPolicies') };
+  if (o.policy !== undefined) return { ok: { text: o.policy, source: { kind: 'text' } } };
+  if (o.file !== undefined) {
+    try {
+      return { ok: { text: io.readFile(resolve(io.cwd, o.file)), source: { kind: 'file', path: o.file } } };
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      return { error: t(code === 'ENOENT' ? 'cli.errors.noFile' : 'cli.errors.file', { path: o.file, detail: e instanceof Error ? e.message : String(e) }) };
+    }
+  }
+  const piped = await io.stdin();
+  if (piped !== undefined) return { ok: { text: piped, source: { kind: 'stdin' } } };
+  return { error: t('cli.errors.noPolicy') };
+}
+
+/** `--origin`: the site's own address, for `'self'`. */
+function readOrigin(t: Translate, typed: string | undefined): Outcome<string> {
+  if (typed === undefined) return { ok: DEFAULT_ORIGIN };
+  try {
+    const url = new URL(typed);
+    if (url.protocol === 'https:' || url.protocol === 'http:') return { ok: url.origin };
+  } catch {
+    // Said below.
+  }
+  return { error: t('cli.errors.origin', { origin: typed }) };
+}
+
+/** Why there is nothing to check: an error message pasted instead of the policy, or no directive at all. */
+function noPolicyText(t: Translate, analysis: Analysis): string {
+  const violation = analysis.parsed.issues.find((i) => i.code === 'violation-message');
+  if (!violation) return t('cli.errors.emptyInput');
+  return violation.directive ? t('cli.errors.violation', { directive: violation.directive }) : t('cli.errors.violationUnnamed');
+}
+
+/** `csp-explained check`: prints what it found, and gives the exit code. */
+export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: ContentSource): Promise<number> {
+  const failOn = choice(t, '--fail-on', o.failOn, FAIL_LEVELS, 'high');
+  const audience = choice(t, '--audience', o.audience, AUDIENCES, 'developer');
+  const origin = readOrigin(t, o.origin);
+  const { vendors } = await content(t.locale);
+  const tools = pickTools(vendors, o.tool);
+  for (const outcome of [failOn, audience, origin]) {
+    if ('error' in outcome) {
+      io.err(outcome.error);
+      return EXIT.usage;
+    }
+  }
+  if ('error' in tools) {
+    const { code, vars } = tools.error;
+    io.err(t(`cli.errors.tool.${code}${code === 'unknown' && !vars.close ? 'Alone' : ''}`, vars));
+    return EXIT.usage;
+  }
+  const policy = await readPolicy(o, io, t);
+  if ('error' in policy) {
+    io.err(policy.error);
+    return EXIT.usage;
+  }
+  if (!('ok' in failOn && 'ok' in audience && 'ok' in origin)) return EXIT.usage;
+
+  const analysis = analyze(policy.ok.text, selectionsOf(vendors, tools.picked), origin.ok);
+  if (analysis.parsed.policies.length === 0) {
+    io.err(noPolicyText(t, analysis));
+    return EXIT.usage;
+  }
+  const result = evaluate(analysis, policy.ok.source, failOn.ok);
+  io.out(textReport(result, t, audience.ok, io.colour));
+  return result.passed ? EXIT.ok : EXIT.failed;
+}

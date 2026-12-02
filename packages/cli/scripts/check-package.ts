@@ -74,10 +74,14 @@ const files = readdirSync(installed, { recursive: true, withFileTypes: true })
 
 /** Runs the installed command: its output and exit code, whatever the code. */
 function run(...cliArgs: string[]): { stdout: string; stderr: string; status: number } {
+  return runWith(undefined, ...cliArgs);
+}
+function runWith(input: string | undefined, ...cliArgs: string[]): { stdout: string; stderr: string; status: number } {
   try {
     const stdout = execFileSync(join(project, 'node_modules', '.bin', 'csp-explained'), cliArgs, {
       cwd: project,
       encoding: 'utf8',
+      input: input ?? '',
       stdio: 'pipe',
       env: { ...process.env, LANG: 'en_US.UTF-8', LC_ALL: '', NO_COLOR: '1' },
     });
@@ -106,6 +110,21 @@ await step(`Node ${process.version}: the command runs`, () => {
   check(french.status === 0 && french.stdout.includes('Utilisation'), `--help --lang fr: ${JSON.stringify(french)}`);
   const unknown = run('nothing-like-this');
   check(unknown.status === 2 && unknown.stderr.includes('nothing-like-this'), `an unknown command: ${JSON.stringify(unknown)}`);
+});
+
+await step("check: with the core's packaged catalogue, in each language, from text, a file and a pipe", () => {
+  const policy = "default-src 'self'; script-src 'self' 'nonce-abcdefgh12345678' 'strict-dynamic'; object-src 'none'; base-uri 'none'";
+  const blocked = run('check', policy, '--tool', 'hotjar');
+  check(blocked.status === 1 && blocked.stdout.includes('Hotjar: blocked by this policy'), `a blocked tool: ${JSON.stringify(blocked)}`);
+  const french = run('check', policy, '--tool', 'hotjar', '--lang', 'fr');
+  check(french.status === 1 && french.stdout.includes('Hotjar : bloqué par cette politique'), `in French: ${JSON.stringify(french)}`);
+  writeFileSync(join(project, 'headers.txt'), `HTTP/2 200\ncontent-security-policy: ${policy}\n`);
+  const file = run('check', '--file', 'headers.txt');
+  check(file.status === 0 && file.stdout.includes('Passed'), `from a file: ${JSON.stringify(file)}`);
+  const piped = runWith(`content-security-policy: ${policy}; script-src 'unsafe-inline'`, 'check');
+  check(piped.status === 0 && piped.stdout.includes('Passed'), `piped in: ${JSON.stringify(piped)}`);
+  const unknown = run('check', policy, '--tool', 'hotjr');
+  check(unknown.status === 2 && unknown.stderr.includes('hotjar (Hotjar)'), `an unknown tool: ${JSON.stringify(unknown)}`);
 });
 
 rmSync(work, { recursive: true, force: true });

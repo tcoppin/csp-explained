@@ -14,7 +14,7 @@
     "og:image": "yarn workspace csp-explained-website og:image",
     "core:build": "yarn workspace @csp-explained/core build",
     "core:check": "yarn workspace @csp-explained/core check:package",
-    "cli": "tsx packages/cli/src/cli.ts",
+    "cli": "tsx packages/cli/scripts/dev.ts",
     "cli:build": "yarn workspace @csp-explained/cli build",
     "cli:check": "yarn workspace @csp-explained/cli check:package",
     "infra:synth": "yarn workspace csp-explained-infra synth",
