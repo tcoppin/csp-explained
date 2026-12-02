@@ -2,6 +2,7 @@ import { Fragment } from 'preact';
 import { localePath, type Translate } from '../../i18n';
 import { explainSource, type ContentBundle } from '@csp-explained/core/explanations';
 import { changedHandsOf, directiveInfo, DIRECTIVES, resolve, issuesAt, ignoredSources, type Audience, type Directive, type ParseIssue, type Policy, type SourceExpression } from '@csp-explained/core/csp';
+import { issueText } from '@csp-explained/core/reports';
 import { useT } from '../ui/i18n';
 import { ignoredValues, valueTone, type Selection } from './PolicyView';
 import './explanation.css';
@@ -12,13 +13,6 @@ interface Props {
   issues: ParseIssue[];
   audience: Audience;
   content: ContentBundle;
-}
-
-export function issueText(t: Translate, i: ParseIssue): string {
-  // Each deprecated directive has its own story (report-uri still works, plugin-types does nothing).
-  const own = `issues.deprecated.${i.directive ?? ''}`;
-  const key = i.code === 'deprecated-directive' && t.has(own) ? own : `issues.${i.code}`;
-  return t(key, { directive: i.directive ?? '', value: (i.value ?? '').replace(/'/g, '') });
 }
 
 /**
