@@ -3,21 +3,23 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 /**
- * Publishes a packed core to npm: this very file, which the checks ran on. Safe to run again: when the version is
+ * Publishes a packed package to npm: this very file, which the checks ran on. Safe to run again: when the version is
  * already there, it must be the same file, and nothing is published.
  *
- *   node scripts/publish-core.ts <file.tgz> <version>
+ *   node scripts/publish-package.ts <name> <file.tgz> <version>
  *
- * Run by .github/workflows/publish-core.yml with Node alone: the job that can publish installs nothing.
+ * Run by .github/workflows/publish-core.yml and publish-cli.yml with Node alone: the job that can publish installs
+ * nothing.
  */
-const NAME = '@csp-explained/core';
+export const PACKAGES = ['@csp-explained/core', '@csp-explained/cli'] as const;
+export type PackageName = (typeof PACKAGES)[number];
 
 /** npm's checksum of a file, as the registry gives it (`dist.integrity`). */
 export const integrityOf = (file: Uint8Array) => `sha512-${createHash('sha512').update(file).digest('base64')}`;
 
 /** What the registry says about a version: its checksum, or undefined when it isn't published. */
-export async function publishedIntegrity(version: string, get: typeof fetch = fetch): Promise<string | undefined> {
-  const response = await get(`https://registry.npmjs.org/${NAME.replace('/', '%2f')}/${version}`, { cache: 'no-store' });
+export async function publishedIntegrity(name: PackageName, version: string, get: typeof fetch = fetch): Promise<string | undefined> {
+  const response = await get(`https://registry.npmjs.org/${name.replace('/', '%2f')}/${version}`, { cache: 'no-store' });
   if (response.status === 404) return undefined;
   if (!response.ok) throw new Error(`npm answered ${response.status}: can't tell whether ${version} is published`);
   const { dist } = (await response.json()) as { dist?: { integrity?: string } };
@@ -32,9 +34,9 @@ export function toPublish(file: string, published: string | undefined): boolean 
   throw new Error(`This version is already on npm with another content (${published}, not ${file}). Nothing was published.`);
 }
 
-export function checkManifest(manifest: { name?: string; version?: string; private?: boolean }, version: string) {
-  if (manifest.name !== NAME || manifest.version !== version || manifest.private) {
-    throw new Error(`Expected ${NAME}@${version}, but the file is ${manifest.name}@${manifest.version}${manifest.private ? ' (private)' : ''}`);
+export function checkManifest(manifest: { name?: string; version?: string; private?: boolean }, name: PackageName, version: string) {
+  if (manifest.name !== name || manifest.version !== version || manifest.private) {
+    throw new Error(`Expected ${name}@${version}, but the file is ${manifest.name}@${manifest.version}${manifest.private ? ' (private)' : ''}`);
   }
 }
 
@@ -45,14 +47,15 @@ export function canTrustPublish(npm: string): boolean {
 }
 
 if (process.argv[1] && import.meta.filename === process.argv[1]) {
-  const [path, version] = process.argv.slice(2);
-  if (!path || !version || !/^\d+\.\d+\.\d+$/.test(version)) {
-    console.error('Usage: publish-core.ts <file.tgz> <version>');
+  const [name, path, version] = process.argv.slice(2);
+  if (!PACKAGES.includes(name as PackageName) || !path || !version || !/^\d+\.\d+\.\d+$/.test(version)) {
+    console.error(`Usage: publish-package.ts <${PACKAGES.join('|')}> <file.tgz> <version>`);
     process.exit(2);
   }
+  const NAME = name as PackageName;
   try {
-    checkManifest(JSON.parse(execFileSync('tar', ['-xzOf', path, 'package/package.json'], { encoding: 'utf8' })), version);
-    if (toPublish(integrityOf(readFileSync(path)), await publishedIntegrity(version))) {
+    checkManifest(JSON.parse(execFileSync('tar', ['-xzOf', path, 'package/package.json'], { encoding: 'utf8' })), NAME, version);
+    if (toPublish(integrityOf(readFileSync(path)), await publishedIntegrity(NAME, version))) {
       const npm = execFileSync('npm', ['--version'], { encoding: 'utf8' });
       if (!canTrustPublish(npm)) throw new Error(`npm ${npm.trim()} can't use trusted publishing: it needs 11.5.1 or later`);
       // `./`: npm reads a bare "a/b" as a GitHub repository.

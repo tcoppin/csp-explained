@@ -12,6 +12,7 @@ import { isDeepStrictEqual } from 'node:util';
  *   yarn cli:check <cli.tgz>                checks this file
  *   yarn cli:check --out <file>             builds, packs the CLI to this file, and checks it
  *   yarn cli:check … --core <core.tgz>      with this core instead of one packed now (CI: the one its core job checked)
+ *   yarn cli:check … --core npm             with the core from npm, as its dependency names it (before publishing)
  */
 const CLI = join(import.meta.dirname, '..');
 const CORE = join(CLI, '..', 'core');
@@ -53,21 +54,23 @@ if (args[0]) {
   execFileSync('yarn', ['build'], { cwd: CLI, stdio: 'inherit' });
   execFileSync('yarn', ['pack', '--out', tarball], { cwd: CLI, stdio: 'pipe' });
 }
-let core = coreOption ? fromCaller(coreOption) : join(work, 'core.tgz');
+const fromNpm = coreOption === 'npm';
+const core = fromNpm ? undefined : coreOption ? fromCaller(coreOption) : join(work, 'core.tgz');
 if (!coreOption) {
   execFileSync('yarn', ['build'], { cwd: CORE, stdio: 'pipe' });
-  execFileSync('yarn', ['pack', '--out', core], { cwd: CORE, stdio: 'pipe' });
+  execFileSync('yarn', ['pack', '--out', core!], { cwd: CORE, stdio: 'pipe' });
 }
 
 const project = join(work, 'project');
 mkdirSync(project);
 writeFileSync(join(project, 'package.json'), '{ "name": "check", "private": true, "type": "module" }\n');
-// Both files at once: npm takes the core from its file rather than from the registry.
-execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline', core, tarball], { cwd: project, stdio: 'pipe' });
+// Both files at once: npm takes the core from its file rather than from the registry. With `--core npm`, from npm.
+const files = core ? [core, tarball] : [tarball];
+execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...(fromNpm ? [] : ['--prefer-offline']), ...files], { cwd: project, stdio: 'pipe' });
 
 const installed = join(project, 'node_modules', NAME);
 const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8')) as { bin: Record<string, string>; dependencies?: Record<string, string> };
-const files = readdirSync(installed, { recursive: true, withFileTypes: true })
+const contents = readdirSync(installed, { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile())
   .map((f) => join(f.parentPath, f.name).slice(installed.length + 1))
   .sort();
@@ -93,10 +96,12 @@ function runWith(input: string | undefined, ...cliArgs: string[]): { stdout: str
 }
 
 await step('contents: only what is meant to be published', () => {
-  check(isDeepStrictEqual(files, ['LICENSE', 'NOTICE.md', 'README.md', 'dist/cli.js', 'package.json']), `unexpected files: ${files.join(', ')}`);
+  check(isDeepStrictEqual(contents, ['LICENSE', 'NOTICE.md', 'README.md', 'dist/cli.js', 'package.json']), `unexpected files: ${contents.join(', ')}`);
   check(isDeepStrictEqual(manifest.bin, { 'csp-explained': 'dist/cli.js' }) || isDeepStrictEqual(manifest.bin, { 'csp-explained': './dist/cli.js' }), 'the command is missing');
   check(isDeepStrictEqual(Object.keys(manifest.dependencies ?? {}), ['@csp-explained/core']), 'the core should be the only dependency');
   check(!JSON.stringify(manifest).includes('workspace:'), 'package.json has a workspace: dependency');
+  // The repository's 0.0.0 would make ^0.0.0, which no published core satisfies: the publish workflow sets the range.
+  if (fromNpm) check(!/^\^?0\.0\.0$/.test(manifest.dependencies?.['@csp-explained/core'] ?? ''), `the core's range is ${manifest.dependencies?.['@csp-explained/core']}`);
   const tops = readdirSync(join(project, 'node_modules')).filter((f) => !f.startsWith('.'));
   check(!tops.some((f) => ['esbuild', 'tsx', 'typescript', 'zod', 'yaml'].includes(f)), `installed with it: ${tops.join(', ')}`);
 });

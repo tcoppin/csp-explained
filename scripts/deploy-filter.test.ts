@@ -47,6 +47,9 @@ describe('the deploy workflow', () => {
     'CONTRIBUTOR-TERMS.md',
     'LICENSE',
     '.github/workflows/publish-core.yml',
+    '.github/workflows/publish-cli.yml',
+    'scripts/publish-package.ts',
+    'docs/releases/cli-v0.1.0.md',
   ])("doesn't deploy for %s alone", (path) => {
     expect(existsSync(join(ROOT, path)), 'the file moved: update the workflow and this test').toBe(true);
     expect(NOT_SITE.test(path)).toBe(true);

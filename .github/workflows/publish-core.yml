@@ -128,7 +128,7 @@ jobs:
           name: core-release
       - env:
           VERSION: ${{ needs.version.outputs.version }}
-        run: node scripts/publish-core.ts core.tgz "$VERSION"
+        run: node scripts/publish-package.ts @csp-explained/core core.tgz "$VERSION"
 
   # Run again after a failure, it only creates what is missing.
   release:

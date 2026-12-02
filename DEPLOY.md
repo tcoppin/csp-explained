@@ -102,3 +102,34 @@ the next version is waiting for approval, not before:
 
 Renaming the workflow or the environment stops publishing: create a new trusted publisher with the new names (they
 can't be edited).
+
+## The CLI package
+
+`.github/workflows/publish-cli.yml` publishes `@csp-explained/cli` the same way, with its own tags (`cli-v*`). It runs
+after "Publish core" has finished on the same commit, because each core version also makes a CLI version that depends
+on it ([CONTRIBUTING.md](CONTRIBUTING.md#the-packages-versions)):
+
+- When both have a new version, **approve the core first**. The CLI's run starts once the core's has finished.
+- The packed CLI depends on `^` the last core version this commit contains (its `core-v*` tag), and is checked against
+  that core **from npm**, on Node 24 and the oldest version we support. A CLI that needs a core change npm doesn't have
+  yet fails there, before asking for approval.
+- It uses the same `npm` environment, and `scripts/publish-package.ts`, as the core.
+
+### Its first version, by hand
+
+As for the core: wait until the run asks for approval, download its `cli-release` artifact
+(`gh run download <run id> -n cli-release -D <folder>`), check its checksum against the run's summary, and in that
+folder run `npm login`, `npm publish ./cli.tgz --access public --ignore-scripts`, then `npm logout`. Once
+`npm view @csp-explained/cli@<version> dist.integrity` gives the same checksum, approve the run: it only creates the
+tag and the release. Its notes are `docs/releases/cli-v0.1.0.md`.
+
+### Trusted publishing, from its second version on
+
+As for the core, when the CLI's second version waits for approval: a trusted publisher on the `@csp-explained/cli`
+package, with workflow `publish-cli.yml` and environment `npm`, **`npm publish` allowed**. Then require two-factor
+authentication and disallow tokens on the package.
+
+### On GitHub
+
+Make the CI checks `cli (24)` and `cli (22.0.0)` required on `main` (Settings › Rules), next to `core` and
+`core-oldest-node`.

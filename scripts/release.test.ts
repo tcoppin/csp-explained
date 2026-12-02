@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   cliCommits,
+  FIRST_CLI_NOTES,
+  FIRST_CLI_VERSION,
   coreCommits,
   FIRST_CORE_NOTES,
   FIRST_CORE_VERSION,
@@ -237,6 +239,21 @@ describe("the CLI's version", () => {
 
   it("doesn't count CLI changes for the core", () => {
     expect(coreCommits([{ ...commit('feat(cli): a new option'), files: [CHECK] }])).toEqual([]);
+  });
+
+  it('has notes for its first version, with links that work', () => {
+    const root = join(import.meta.dirname, '..');
+    const notes = readFileSync(FIRST_CLI_NOTES, 'utf8');
+    const links = [...notes.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]!);
+    expect(links.filter((link) => !link.startsWith('https://'))).toEqual([]);
+    const files = links.flatMap((link) => link.split('/blob/').slice(1));
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      expect(file.startsWith(`cli-v${FIRST_CLI_VERSION}/`), file).toBe(true);
+      expect(existsSync(join(root, file.slice(file.indexOf('/') + 1))), file).toBe(true);
+    }
+    const text = notes.replace(/^```[\s\S]*?^```$/gm, '```');
+    expect([...text.matchAll(/^(?!#|\||```).+\n(?!- |\||#|```|\n).+/gm)].map((m) => m[0])).toEqual([]);
   });
 
   it('starts at 0.1.0, and stays in 0.x until someone decides otherwise', () => {
