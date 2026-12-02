@@ -131,6 +131,13 @@ await step("check: with the core's packaged catalogue, in each language, from te
   check(unknown.status === 2 && unknown.stderr.includes('hotjar (Hotjar)'), `an unknown tool: ${JSON.stringify(unknown)}`);
 });
 
+await step('tools: the catalogue, listed and in full', () => {
+  const list = run('tools');
+  check(list.status === 0 && /^  hotjar +Hotjar$/m.test(list.stdout) && list.stdout.includes('CC BY 4.0'), `the list: ${JSON.stringify(list)}`);
+  const one = run('tools', 'google-ads', '--lang', 'fr');
+  check(one.status === 0 && one.stdout.includes('country-domain=…'), `one tool: ${JSON.stringify(one)}`);
+});
+
 rmSync(work, { recursive: true, force: true });
 if (problems.length > 0) process.exit(1);
 console.log(`✓ the CLI is ready${out ? `: ${tarball}` : ''}`);

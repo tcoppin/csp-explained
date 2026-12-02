@@ -2,7 +2,8 @@
   "cli": {
     "usage": {
       "main": "Usage: csp-explained <command> [options]",
-      "check": "Usage: csp-explained check [policy] [options]"
+      "check": "Usage: csp-explained check [policy] [options]",
+      "tools": "Usage: csp-explained tools [search]"
     },
     "help": {
       "intro": "Check a Content-Security-Policy and the tools a site uses, in plain language. Nothing you check leaves your machine.",
@@ -11,7 +12,8 @@
       "more": "Help on a command: csp-explained <command> --help. Documentation: https://csp-explained.com"
     },
     "commands": {
-      "check": "Check a policy: will the tools you list work, and what risks it leaves. Give the policy as text, with --file, or through a pipe (curl -sI https://your-site | csp-explained check). It fails when a tool is blocked, or on a finding at --fail-on or above."
+      "check": "Check a policy: will the tools you list work, and what risks it leaves. Give the policy as text, with --file, or through a pipe (curl -sI https://your-site | csp-explained check). It fails when a tool is blocked, or on a finding at --fail-on or above.",
+      "tools": "List the tools csp-explained knows, by category, or those a search finds (by name, id, initials or category). Give a tool's id to see its features and addresses, to write --tool."
     },
     "options": {
       "help": "Show this help",
@@ -63,7 +65,8 @@
         "string": "In {path}, \"{key}\" should be text.",
         "tools": "In {path}, \"tools\" should be a list of tools written as for --tool, like [\"hotjar:tracking\", \"stripe\"]."
       },
-      "sarifFile": "SARIF points at the policy in its file: give it with --file, or as file in csp-explained.json."
+      "sarifFile": "SARIF points at the policy in its file: give it with --file, or as file in csp-explained.json.",
+      "oneSearch": "Search for one thing at a time, in quotes if it has spaces."
     },
     "credit": "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
     "check": {
@@ -103,6 +106,22 @@
         "needs-nonce": "A tool your site uses needs the page's nonce",
         "reported": "A tool your site uses would be reported by the report-only policy"
       }
+    },
+    "tools": {
+      "category": "Category",
+      "features": "Features",
+      "preselected": "preselected",
+      "fields": "Addresses of your account",
+      "example": "for example {example}",
+      "nonce": "Nonce",
+      "nonceYes": "supported",
+      "nonceNo": "not supported",
+      "use": "Check it",
+      "sources": "Sources",
+      "verified": "Last checked",
+      "partial": "the documentation couldn't be read in full",
+      "page": "Page",
+      "more": "Features and addresses of a tool: csp-explained tools <id>."
     }
   }
 }

@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import { runCheck } from './check.ts';
 import { readConfig, type Config } from './config.ts';
 import { packagedContent, type ContentSource } from './content.ts';
+import { runTools } from './tools.ts';
 import { helpText } from './help.ts';
 import { cliTranslator, localeOf, LOCALES } from './i18n.ts';
 import { EXIT, type Io } from './io.ts';
@@ -80,6 +81,13 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
       content,
       VERSION,
     );
+  }
+  if (known === 'tools') {
+    if (positionals.length > 1) {
+      io.err(t('cli.errors.usage', { detail: t('cli.errors.oneSearch'), command: ' tools' }));
+      return EXIT.usage;
+    }
+    return runTools(positionals[0], io, t, content);
   }
   // No command: what there is to do.
   io.err(helpText(t));

@@ -21,6 +21,7 @@ export const COMMANDS = {
     format: { type: 'string' },
     config: { type: 'string', short: 'c' },
   },
+  tools: {},
 } as const satisfies Record<string, ParseArgsOptionsConfig>;
 
 export type Command = keyof typeof COMMANDS;
