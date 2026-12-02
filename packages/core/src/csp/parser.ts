@@ -23,6 +23,9 @@ const VIOLATION =
   /violates\s+the\s+following\s+(?:report-only\s+)?(?:content\s+security\s+policy\s+)?directive|directive\s+of\s+the\s+content\s+security\s+policy|content[- ]security[- ]policy:\s+the\s+page.s\s+settings\s+(?:blocked|observed)|requires\s+(?:'Trusted(?:HTML|Script|ScriptURL)'\s+assignment|a\s+Trusted(?:HTML|Script|ScriptURL)\s+value)/i;
 // What the Find my CSP console snippet copies when the page has no policy.
 const NO_POLICY = /^\s*No Content-Security-Policy found\b/i;
+// HTTP response headers (`curl -I`, DevTools): a status line, or only `Name: value` lines.
+const STATUS_LINE = /^\s*HTTP\/[\d.]+\s+\d{3}\b/i;
+const HEADER = /^\s*([A-Za-z0-9!#$%&'*+.^_`|~-]+):\s/;
 const VIOLATED_DIRECTIVE = /directive:?\s*["“]([a-z-]+)|in\s+the\s+([a-z-]+)\s+directive|\(“?([a-z-]+)”?\)/i;
 
 /**
@@ -42,12 +45,26 @@ export function parse(input: string): ParseResult {
     const directive = (m?.[1] ?? m?.[2] ?? m?.[3])?.toLowerCase();
     return { input, policies: [], issues: [{ code: 'empty-input', policyIndex: 0 }, { code: 'violation-message', policyIndex: 0, directive }] };
   }
+  // Response headers without a CSP header: the page sends no policy. Their commas would otherwise cut them into
+  // dozens of "policies".
+  if (raws.every((r) => r.origin === 'raw') && looksLikeHeaders(input)) {
+    return { input, policies: [], issues: [{ code: 'empty-input', policyIndex: 0 }, { code: 'no-policy-found', policyIndex: 0 }] };
+  }
   const policies = raws.map((raw, i) => parsePolicy(raw, i, issues));
 
   if (policies.length === 0 || policies.every((p) => p.directives.length === 0)) {
     issues.unshift({ code: 'empty-input', policyIndex: 0 });
   }
   return { input, policies, issues };
+}
+
+function looksLikeHeaders(input: string): boolean {
+  const lines = input.split(/\r?\n/).filter((l) => l.trim() !== '');
+  if (lines.length === 0) return false;
+  if (STATUS_LINE.test(lines[0]!)) return true;
+  // `default-src: 'self'` is a policy with a typo, not a header.
+  const names = lines.map((l) => HEADER.exec(l)?.[1]);
+  return names.length >= 2 && names.every((n) => n !== undefined && !directiveInfo(n));
 }
 
 function extractPolicies(input: string): RawPolicy[] {

@@ -165,6 +165,34 @@ describe('parse', () => {
     expect(result.issues.map((i) => i.code)).toEqual(['empty-input', 'no-policy-found']);
   });
 
+  it('finds no policy in response headers without a CSP header, instead of splitting them at their commas', () => {
+    const redirect = [
+      'HTTP/2 301',
+      'date: Wed, 02 Dec 2026 12:00:00 GMT',
+      'location: https://example.com/',
+      'strict-transport-security: max-age=31536000; includeSubDomains; preload',
+      'accept-ch: Sec-CH-UA, Sec-CH-UA-Platform, DPR',
+      'nel: {"success_fraction":0.0,"max_age":604800}',
+    ].join('\r\n');
+    for (const input of [redirect, redirect.split('\r\n').slice(1).join('\n')]) {
+      const result = parse(input);
+      expect(result.policies).toEqual([]);
+      expect(result.issues.map((i) => i.code)).toEqual(['empty-input', 'no-policy-found']);
+    }
+  });
+
+  it('still reads the policy in response headers', () => {
+    const result = parse("HTTP/2 200\r\ncache-control: no-cache, private\r\ncontent-security-policy: script-src 'self'\r\n");
+    expect(result.policies).toHaveLength(1);
+    expect(result.policies[0]!.origin).toBe('header');
+  });
+
+  it('still reads a bare policy written over several lines', () => {
+    expect(parse("default-src 'self';\nscript-src 'self' https://cdn.example").policies[0]!.directives).toHaveLength(2);
+    expect(parse("default-src 'self'").policies).toHaveLength(1);
+    expect(parse("default-src: 'self';\nscript-src: 'self'").policies).toHaveLength(1);
+  });
+
   it('still reads a policy pasted together with an error message', () => {
     const result = parse(`Content-Security-Policy: script-src 'self'\nRefused to load the script because it violates the following Content Security Policy directive: "script-src 'self'".`);
     expect(result.policies).toHaveLength(1);
