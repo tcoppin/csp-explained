@@ -74,14 +74,20 @@ merging.
 
 ### The first version, by hand
 
-npm's trusted publishing is set up in the settings of a package that already exists, so 0.1.0 is published by hand. It
-has no provenance. Use an npm account with two-factor authentication and an email address that can be public.
+npm's trusted publishing is set up in the settings of a package that already exists, so 0.1.0 was published by
+hand, on 2026-12-01 (it has no provenance). The same steps work for any version the workflow can't publish, with an
+npm account that has two-factor authentication and an email address that can be public:
 
-1. Push, and wait until the workflow asks for approval. **Don't approve yet.**
-2. Download the `core-release` artifact from that run, unzip it, and check that `openssl dgst -sha512 -binary core.tgz |
-   base64` gives the checksum in the run's summary.
-3. In that folder: `npm login`, `npm publish ./core.tgz --access public --ignore-scripts`, then `npm logout`.
-4. Once `npm view @csp-explained/core@0.1.0 dist.integrity` gives the same checksum, approve the run. It finds the
+1. Wait until the workflow asks for approval. **Don't approve yet.**
+2. Download the run's `core-release` artifact into a new folder
+   (`gh run download <run id> -n core-release -D <folder>`), and check that
+   `echo "sha512-$(openssl dgst -sha512 -binary core.tgz | base64 | tr -d '\n')"` gives the checksum in the run's
+   summary.
+3. In that folder: `npm login`, `npm publish ./core.tgz --access public --ignore-scripts`, then `npm logout`. Never run
+   `npm publish` in the repository: it would pack another file.
+4. npm reviews the version first: "Your package is being processed", and "Validating" on npmjs.com, for a few minutes.
+   For a new package, it also publishes a `0.0.0-stage` placeholder, tagged `latest` until the review ends.
+5. Once `npm view @csp-explained/core@<version> dist.integrity` gives the same checksum, approve the run. It finds the
    same file on npm, and only creates the tag and the release.
 
 ### Trusted publishing, from the second version on

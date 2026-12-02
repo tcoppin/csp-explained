@@ -91,6 +91,12 @@ or closed-source versions. [CONTRIBUTING.md](CONTRIBUTING.md) covers
 running the project, its structure, the catalogue rules and translations. [DEPLOY.md](DEPLOY.md) describes the
 hosting setup.
 
+## The core, as a package
+
+The engine behind the site is on npm as [`@csp-explained/core`](https://www.npmjs.com/package/@csp-explained/core):
+check, explain, build and compare policies in your own tools, with the vendor catalogue. See
+[its README](packages/core/README.md).
+
 ## Roadmap
 
 What's next and the ideas backlog live in [ROADMAP.md](ROADMAP.md).

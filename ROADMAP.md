@@ -20,6 +20,9 @@ needs our own server comes last, because it changes the site's promise that the 
       integration page and blog post). Neither documents its export file (columns, layout), and report-uri.com and
       URIports document theirs only behind a login. An anonymised export from someone who uses one would settle it;
       add it to `packages/core/src/csp/violation-reports/` as a fixture.
+- [ ] French security summary: "1 moyens" (found 2026-12-01). `report.security.summary` counts three levels in one
+      message, and a plural form only follows `{count}`: give each count its own plural message. In the core, so a
+      `fix` that also makes a core patch version.
 - [ ] Nonce guide: more stacks if asked (ASP.NET Core, Laravel, SvelteKit, Nuxt, nginx in front of an app).
 - [ ] Other languages come from contributors (decided 2026-11-12): CONTRIBUTING.md explains how to add one (the
       message files, YAML translations, `yarn i18n:status`, the locale list).
@@ -138,8 +141,14 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
 
 ## 4. Outside the site, still without our server
 
-- [ ] **The core as an npm package or CLI** (2026-11-12): check a policy and a list of tools in CI with the same
-      engine. Comes before any hosted API.
+- [x] **The core as an npm package** (2026-12-01): [`@csp-explained/core`](https://www.npmjs.com/package/@csp-explained/core),
+      0.1.0. The engine, the catalogue (CC BY 4.0), the explanations and the reports, in English and French, under MIT.
+      Its versions are published by `publish-core.yml` (DEPLOY.md › The core package).
+  - [ ] Set up npm's trusted publishing when the second version waits for approval (it expires after 2 days), then
+        disallow tokens on the package.
+  - [ ] Decide when to release 1.0.0: after the CLI and the MCP server have used the API.
+- [ ] **A CLI** (2026-11-12): check a policy and a list of tools in CI with the same engine, built on the package.
+      Comes before any hosted API.
 - [ ] **An MCP server for AI assistants**, shipped with that package and run on the user's machine.
 - [ ] **Browser extension**: analyse the current tab's policy and violations in one click, on the device.
 - [ ] **A violation collector site owners host themselves** (2026-11-05): an open-source endpoint as templates
