@@ -72,6 +72,8 @@ describe('csp-explained check', () => {
     ['a missing file', ['--file', 'missing.txt'], 'There is no file missing.txt.'],
     ['an error message instead of the policy', [`Refused to load the script 'https://x.example/a.js' because it violates the following Content Security Policy directive: "script-src 'self'"`], 'This is an error message, not your policy'],
     ['text without a directive', ['  '], 'There is no directive in this text'],
+    ['headers without a policy', ['HTTP/2 200\ncache-control: no-cache, private\nvary: accept, origin'], "the page doesn't send a policy"],
+    ['a redirect without a policy', ['HTTP/2 301\nlocation: https://example.com/\naccept-ch: DPR, RTT'], 'add -L to follow redirects'],
     ['a tool we don\'t know, with close ones', [OPEN, '--tool', 'hotjr'], 'There is no "hotjr" tool. Did you mean: hotjar (Hotjar)?'],
     ['a feature the tool doesn\'t have', [OPEN, '--tool', 'hotjar:heatmapz'], 'Hotjar has no "heatmapz" feature. Its features: tracking.'],
     ['an address the tool doesn\'t ask for', [OPEN, '--tool', 'hotjar:tracking,site=1'], 'Hotjar has no "site" address to fill in'],
