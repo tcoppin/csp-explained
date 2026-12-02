@@ -20,9 +20,8 @@ needs our own server comes last, because it changes the site's promise that the 
       integration page and blog post). Neither documents its export file (columns, layout), and report-uri.com and
       URIports document theirs only behind a login. An anonymised export from someone who uses one would settle it;
       add it to `packages/core/src/csp/violation-reports/` as a fixture.
-- [ ] French security summary: "1 moyens" (found 2026-12-01). `report.security.summary` counts three levels in one
-      message, and a plural form only follows `{count}`: give each count its own plural message. In the core, so a
-      `fix` that also makes a core patch version.
+- [x] French security summary: "1 moyens" (found 2026-12-01, fixed 2026-12-02 in c8fa80d, core 0.1.1). Each level
+      is counted by a plural message of its own.
 - [ ] **Review the tests across the core, the CLI and the site** (2026-12-02): each one tests what belongs to it, once.
       The core: what a policy means (parser, analysis, findings, reports, catalogue), in its unit tests, and
       `core:check` for the packed package. The CLI: its options, `csp-explained.json`, formats, exit codes and input,
