@@ -12,8 +12,9 @@ import {
   isCoreFile,
   isGitGenerated,
   missingSignOff,
-  nextCliVersion,
-  nextCoreVersion,
+  coreNotes,
+  nextPackagesVersion,
+  packagesCommits,
   nextVersion,
   parseCommit,
   releaseNotes,
@@ -137,13 +138,13 @@ describe("the site's and the core's versions", () => {
   ])('%s', (title, files, site, core, stableCore) => {
     const c = commit(title);
     expect(nextVersion('v1.2.3', siteCommits([c]))).toBe(site);
-    expect(nextCoreVersion('core-v0.2.3', coreCommits([{ ...c, files }]))).toBe(core);
-    expect(nextCoreVersion('core-v1.2.3', coreCommits([{ ...c, files }]))).toBe(stableCore);
+    expect(nextPackagesVersion('core-v0.2.3', coreCommits([{ ...c, files }]))).toBe(core);
+    expect(nextPackagesVersion('core-v1.2.3', coreCommits([{ ...c, files }]))).toBe(stableCore);
   });
 
   it('start the core at 0.1.0, whatever came before', () => {
-    expect(nextCoreVersion(undefined, [])).toBe('0.1.0');
-    expect(nextCoreVersion(undefined, [commit('feat(core)!: x')])).toBe('0.1.0');
+    expect(nextPackagesVersion(undefined, [])).toBe('0.1.0');
+    expect(nextPackagesVersion(undefined, [commit('feat(core)!: x')])).toBe('0.1.0');
   });
 
   it("have notes for the core's first version, with links that work and the README's example", () => {
@@ -167,7 +168,7 @@ describe("the site's and the core's versions", () => {
   });
 
   it('keep the core in 0.x until someone decides otherwise', () => {
-    expect(nextCoreVersion('core-v0.9.9', [commit('feat(core)!: x'), commit('fix(core): y')])).toBe('0.10.0');
+    expect(nextPackagesVersion('core-v0.9.9', [commit('feat(core)!: x'), commit('fix(core): y')])).toBe('0.10.0');
   });
 
   it('list in the notes what is breaking for the core only', () => {
@@ -208,33 +209,44 @@ describe("the site's and the core's versions", () => {
   ])("%s isn't", (path) => expect(isCoreFile(path)).toBe(false));
 });
 
-describe("the CLI's version", () => {
+describe("the CLI's version, shared with the core", () => {
   const PARSER = 'packages/core/src/csp/parser.ts';
   const TOOL = 'catalogue/vendors/hotjar.yaml';
   const CHECK = 'packages/cli/src/check.ts';
   const PAGE = 'website/src/pages/404.astro';
 
   it.each([
-    // title, files, site (from 1.2.3), CLI (from 0.2.3), CLI (from 1.2.3)
+    // title, files, site (from 1.2.3), packages (from 0.2.3), packages (from 1.2.3)
     ['feat(cli): a new option', [CHECK], undefined, '0.3.0', '1.3.0'],
     ['fix(cli): a wrong exit code', [CHECK], undefined, '0.2.4', '1.2.4'],
     ['feat(cli)!: rename an option', [CHECK], undefined, '0.3.0', '2.0.0'],
     ['docs(cli): the README', ['packages/cli/README.md'], undefined, undefined, undefined],
     ['test(cli): more cases', ['packages/cli/src/check.test.ts'], undefined, undefined, undefined],
-    // Each core version makes a CLI version that depends on it.
     ['feat(core): a new function', [PARSER], undefined, '0.3.0', '1.3.0'],
-    ['feat(core)!: rename a function', [PARSER], undefined, '0.3.0', '1.3.0'],
+    // One version for both: what breaks one breaks both.
+    ['feat(core)!: rename a function', [PARSER], undefined, '0.3.0', '2.0.0'],
     ['feat(catalogue): a tool', [TOOL], '1.3.0', '0.3.0', '1.3.0'],
-    ['fix(catalogue)!: rename the types', [TOOL], '2.0.0', '0.2.4', '1.2.4'],
+    ['fix(catalogue)!: rename the types', [TOOL], '2.0.0', '0.3.0', '2.0.0'],
     ['fix(catalogue): the snapshots', ['catalogue/doc-snapshots.json'], '1.2.4', undefined, undefined],
     ['feat(analyzer)!: new share links', [PARSER, PAGE], '2.0.0', '0.3.0', '1.3.0'],
+    ['fix: a message', [CHECK, PAGE], '1.2.4', '0.2.4', '1.2.4'],
     ['feat(analyzer): a new view', [PAGE], '1.3.0', undefined, undefined],
     ['refactor(cli): move a function', [CHECK], undefined, undefined, undefined],
-  ])('%s', (title, files, site, cli, stableCli) => {
+  ])('%s', (title, files, site, packages, stablePackages) => {
     const c = commit(title);
     expect(nextVersion('v1.2.3', siteCommits([c]))).toBe(site);
-    expect(nextCliVersion('cli-v0.2.3', cliCommits([{ ...c, files }]))).toBe(cli);
-    expect(nextCliVersion('cli-v1.2.3', cliCommits([{ ...c, files }]))).toBe(stableCli);
+    expect(nextPackagesVersion('core-v0.2.3', packagesCommits([{ ...c, files }]))).toBe(packages);
+    expect(nextPackagesVersion('core-v1.2.3', packagesCommits([{ ...c, files }]))).toBe(stablePackages);
+  });
+
+  it("lists the core's changes in the CLI's notes, and says when the core has none", () => {
+    const fromCore = { ...commit('feat(catalogue): add a tool'), files: [TOOL] };
+    const fromCli = { ...commit('fix(cli): a wrong exit code'), files: [CHECK] };
+    const cli = releaseNotes(cliCommits([fromCore, fromCli]), 'cli-v0.2.0', 'cli-v0.3.0');
+    expect(cli).toContain('Add a tool');
+    expect(cli).toContain('A wrong exit code');
+    expect(coreNotes(coreCommits([fromCli]), 'core-v0.2.0', 'core-v0.2.1')).toMatch(/^Nothing changes in the core in this version\. .* see cli-v0\.2\.1\./);
+    expect(coreNotes(coreCommits([fromCore, fromCli]), 'core-v0.2.0', 'core-v0.3.0')).not.toContain('Nothing changes');
   });
 
   it("doesn't count CLI changes for the core", () => {
@@ -256,9 +268,8 @@ describe("the CLI's version", () => {
     expect([...text.matchAll(/^(?!#|\||```).+\n(?!- |\||#|```|\n).+/gm)].map((m) => m[0])).toEqual([]);
   });
 
-  it('starts at 0.1.0, and stays in 0.x until someone decides otherwise', () => {
-    expect(nextCliVersion(undefined, [commit('feat(cli)!: x')])).toBe('0.1.0');
-    expect(nextCliVersion('cli-v0.9.9', [commit('feat(cli)!: x')])).toBe('0.10.0');
+  it('stays in 0.x until someone decides otherwise', () => {
+    expect(nextPackagesVersion('core-v0.9.9', [commit('feat(cli)!: x')])).toBe('0.10.0');
   });
 
   it.each(['packages/cli/src/cli.ts', 'packages/cli/src/i18n/fr.json', 'packages/cli/scripts/build.ts', 'packages/cli/package.json', 'packages/cli/NOTICE.md'])(

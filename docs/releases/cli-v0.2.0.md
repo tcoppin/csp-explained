@@ -1,4 +1,4 @@
-The first version of **`@csp-explained/cli`**: check a Content-Security-Policy and the tools a site uses, in the terminal or in CI, with the engine of [CSP Explained](https://csp-explained.com).
+The first version of **`@csp-explained/cli`**, 0.2.0: it shares its version with `@csp-explained/core`, and runs on the core of the same version. Check a Content-Security-Policy and the tools a site uses, in the terminal or in CI, with the engine of [CSP Explained](https://csp-explained.com).
 
 ```sh
 npx @csp-explained/cli check "default-src 'self'; script-src 'self'" --tool hotjar
@@ -13,17 +13,17 @@ npx @csp-explained/cli check "default-src 'self'; script-src 'self'" --tool hotj
 - **It speaks your language and voice**: English or French, for developers, everyone (`--audience simple`) or security teams.
 - **A `csp-explained.json` file** next to your code can hold the tools and options, so the command in CI stays short.
 
-It needs Node 22 or later. It makes no network requests and collects nothing. The [README](https://github.com/tcoppin/csp-explained/blob/cli-v0.1.0/packages/cli/README.md) has examples for GitHub Actions.
+It needs Node 22 or later. It makes no network requests and collects nothing. The [README](https://github.com/tcoppin/csp-explained/blob/cli-v0.2.0/packages/cli/README.md) has examples for GitHub Actions.
 
 ## Licences
 
-- **The CLI**: [MIT](https://github.com/tcoppin/csp-explained/blob/cli-v0.1.0/packages/cli/LICENSE).
-- **The vendor catalogue** it uses comes with `@csp-explained/core`, under CC BY 4.0. [How to credit it](https://github.com/tcoppin/csp-explained/blob/cli-v0.1.0/packages/cli/NOTICE.md).
+- **The CLI**: [MIT](https://github.com/tcoppin/csp-explained/blob/cli-v0.2.0/packages/cli/LICENSE).
+- **The vendor catalogue** it uses comes with `@csp-explained/core`, under CC BY 4.0. [How to credit it](https://github.com/tcoppin/csp-explained/blob/cli-v0.2.0/packages/cli/NOTICE.md).
 
 ## Good to know
 
 - **Options and the JSON can still change.** Until 1.0.0, a minor version (0.2.0, 0.3.0…) can change them. Patch versions only fix things. The JSON has a `version` field that changes when its fields do.
-- **Each version of the core makes a version of the CLI**, so new tools in the catalogue reach the CLI too. Corrections to the catalogue can change results in any version: pin an exact version if you need the same results every time.
+- **The CLI and the core come out together, with the same version**, so new tools in the catalogue reach the CLI too. Corrections to the catalogue can change results in any version: pin an exact version if you need the same results every time.
 - **This version has no npm provenance**, because the first version of a package has to be published by hand. The next ones will be published by the repository's workflow, with provenance.
 
 ## What's next

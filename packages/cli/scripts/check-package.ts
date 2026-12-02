@@ -100,7 +100,7 @@ await step('contents: only what is meant to be published', () => {
   check(isDeepStrictEqual(manifest.bin, { 'csp-explained': 'dist/cli.js' }) || isDeepStrictEqual(manifest.bin, { 'csp-explained': './dist/cli.js' }), 'the command is missing');
   check(isDeepStrictEqual(Object.keys(manifest.dependencies ?? {}), ['@csp-explained/core']), 'the core should be the only dependency');
   check(!JSON.stringify(manifest).includes('workspace:'), 'package.json has a workspace: dependency');
-  // The repository's 0.0.0 would make ^0.0.0, which no published core satisfies: the publish workflow sets the range.
+  // No published core is 0.0.0, the repository's: the publish workflow sets the core of the CLI's own version.
   if (fromNpm) check(!/^\^?0\.0\.0$/.test(manifest.dependencies?.['@csp-explained/core'] ?? ''), `the core's range is ${manifest.dependencies?.['@csp-explained/core']}`);
   const tops = readdirSync(join(project, 'node_modules')).filter((f) => !f.startsWith('.'));
   check(!tops.some((f) => ['esbuild', 'tsx', 'typescript', 'zod', 'yaml'].includes(f)), `installed with it: ${tops.join(', ')}`);

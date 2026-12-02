@@ -105,14 +105,16 @@ can't be edited).
 
 ## The CLI package
 
-`.github/workflows/publish-cli.yml` publishes `@csp-explained/cli` the same way, with its own tags (`cli-v*`). It runs
-after "Publish core" has finished on the same commit, because each core version also makes a CLI version that depends
-on it ([CONTRIBUTING.md](CONTRIBUTING.md#the-packages-versions)):
+`.github/workflows/publish-cli.yml` publishes `@csp-explained/cli` the same way, with its own tags (`cli-v*`). The core
+and the CLI share one version, and every release publishes both
+([CONTRIBUTING.md](CONTRIBUTING.md#the-packages-versions)). So it runs after "Publish core" has finished on the same
+commit:
 
-- When both have a new version, **approve the core first**. The CLI's run starts once the core's has finished.
-- The packed CLI depends on `^` the last core version this commit contains (its `core-v*` tag), and is checked against
-  that core **from npm**, on Node 24 and the oldest version we support. A CLI that needs a core change npm doesn't have
-  yet fails there, before asking for approval.
+- **Approve the core first**. The CLI's run starts once the core's has finished, and stops if the core's tag of the same
+  version isn't on that commit (a rejected or failed core release): run "Publish core" again, then "Publish CLI".
+- The packed CLI depends on exactly the core of its version, and is checked against that core **from npm**, on Node 24
+  and the oldest version we support. If npm doesn't serve the new core yet (it reviews a version for a few minutes),
+  that check fails before asking for approval: wait, then "Re-run failed jobs".
 - It uses the same `npm` environment, and `scripts/publish-package.ts`, as the core.
 
 ### Its first version, by hand
@@ -121,7 +123,7 @@ As for the core: wait until the run asks for approval, download its `cli-release
 (`gh run download <run id> -n cli-release -D <folder>`), check its checksum against the run's summary, and in that
 folder run `npm login`, `npm publish ./cli.tgz --access public --ignore-scripts`, then `npm logout`. Once
 `npm view @csp-explained/cli@<version> dist.integrity` gives the same checksum, approve the run: it only creates the
-tag and the release. Its notes are `docs/releases/cli-v0.1.0.md`.
+tag and the release. Its notes are `docs/releases/cli-v0.2.0.md`: the CLI starts at 0.2.0, the core's version then.
 
 ### Trusted publishing, from its second version on
 

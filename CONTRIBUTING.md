@@ -79,18 +79,17 @@ Yarn refuses package versions published in the last few days (`npmMinimalAgeGate
 
 ### The packages' versions
 
-`@csp-explained/core` and `@csp-explained/cli` each have their own version and tags (`core-v*`, `cli-v*`; the site's
-are `v*`). The same titles decide them, with the files each commit changes:
+`@csp-explained/core` and `@csp-explained/cli` share one version, with a tag for each (`core-v*`, `cli-v*`; the site's
+are `v*`), and every release publishes both: CLI 0.4.0 depends on core 0.4.0, exactly. A version that changes nothing
+in the core says so in its notes. The same titles decide it, with the files each commit changes:
 
-| Commit | Site version | Core version | CLI version |
-|---|---|---|---|
-| Scope `core`: a change to the core only | none | by type; `!` is breaking | by type; `!` isn't breaking for it |
-| Scope `cli`: a change to the CLI only | none | none | by type; `!` is breaking |
-| Scope `catalogue` | by type | by type if it changes the tools or their translations; `!` is breaking | as for the core; `!` isn't breaking for it |
-| Any other scope, or none | by type | by type if it changes what is in the package; `!` isn't breaking for it | by type if it changes what is in the CLI or the core; `!` isn't breaking for it |
+| Commit | Site version | Packages' version |
+|---|---|---|
+| Scope `core` or `cli`: a change to a package only | none | by type; `!` is breaking |
+| Scope `catalogue` | by type | by type if it changes the tools or their translations; `!` is breaking |
+| Any other scope, or none | by type | by type if it changes what is in the core or the CLI; `!` isn't breaking for them |
 
-Each core version makes a CLI version, which depends on it: otherwise a CLI installed with `^0.1.0` would never get
-the core's 0.2.0, and its new tools. Use `core` or `cli` only for what visitors of the site can't see; otherwise use
+Use `core` or `cli` only for what visitors of the site can't see; otherwise use
 the scope of what they see. A change that breaks both the site and a package is two commits. Tests, their sample files
 and `doc-snapshots.json` don't count. Before 1.0.0, features and breaking changes make a minor version, and fixes a
 patch. The version in each `package.json` stays at `0.0.0`: the publish workflow sets the real one in the packed file.

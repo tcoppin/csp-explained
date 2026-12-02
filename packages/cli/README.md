@@ -108,8 +108,9 @@ jobs:
           sarif_file: csp.sarif
 ```
 
-With a `csp-explained.json` at the root of the repository, as above. Pin the version (`@csp-explained/cli@0.1.0`) to
-get the same results until you choose to update: corrections to the catalogue can change them.
+With a `csp-explained.json` at the root of the repository, as above. Pin the version (`@csp-explained/cli@0.2.0`) to
+get the same results until you choose to update: it runs on the core of the same version, and corrections to the
+catalogue can change them.
 
 ## Licence
 

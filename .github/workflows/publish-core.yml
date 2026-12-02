@@ -3,6 +3,8 @@ name: Publish core
 # Publishes packages/core to npm as @csp-explained/core when its commits call for it (scripts/release.ts next-core),
 # then tags it (core-v*) and creates its GitHub release. See DEPLOY.md › The core package.
 #
+# It shares its version with the CLI: a release of either is a release of both, and "Publish CLI" runs after this one.
+#
 # npm trusts this file's name and the `npm` environment (trusted publishing: no token is stored). Renaming either one
 # stops publishing until npm's settings are changed too.
 

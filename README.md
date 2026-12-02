@@ -80,7 +80,7 @@ tags the deployed commit and publishes the release with notes listing them. Push
 housekeeping deploy without a release; their commits go into the next one. So a `v*` tag always names something that
 was in production.
 
-The core and CLI packages have their own versions, tagged `core-v*` and `cli-v*` and published to npm by their own
+The core and CLI packages share one version, tagged `core-v*` and `cli-v*` and published to npm together by their
 workflows ([DEPLOY.md](DEPLOY.md#the-core-package)).
 
 ## Contributing

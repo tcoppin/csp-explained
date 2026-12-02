@@ -11,7 +11,7 @@ ideas to `ROADMAP.md`, not here.
 - Commit only when asked. One commit per change (they ask for separate commits); every commit must pass the
   tests on its own. Titles follow Conventional Commits (CONTRIBUTING.md › Commit messages): they decide the next
   version. Never tag, create a release or publish to npm by hand: three workflows do it, for the site
-  (`v*`, deploy), the core (`core-v*`, publish-core) and the CLI (`cli-v*`, publish-cli, after the core's); each
+  (`v*`, deploy), the core (`core-v*`, publish-core) and the CLI (`cli-v*`, publish-cli, after the core's, with the same version); each
   package's first version is the exception, see DEPLOY.md. Always commit with `git commit -s`
   (DCO sign-off as the owner's git identity; CI and the commit-msg hook refuse commits without it) and end messages
   with the `Co-Authored-By` line. Don't push or deploy unless asked.

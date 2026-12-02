@@ -24,4 +24,11 @@ describe('the workflows', () => {
       expect(text).toContain('environment: npm');
     }
   });
+
+  it('publish the CLI with the core of its own version, once that core is released from the same commit', () => {
+    const text = workflows.find((w) => w.file === 'publish-cli.yml')!.text;
+    expect(text).toContain('npm pkg set "version=$VERSION" "dependencies.@csp-explained/core=$VERSION"');
+    expect(text).toContain('git tag --points-at HEAD --list "core-v$version"');
+    expect(text).toContain('yarn cli:check --out cli.tgz --core npm');
+  });
 });

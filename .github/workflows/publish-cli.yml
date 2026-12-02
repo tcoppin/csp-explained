@@ -3,8 +3,9 @@ name: Publish CLI
 # Publishes packages/cli to npm as @csp-explained/cli when its commits call for it (scripts/release.ts next-cli), then
 # tags it (cli-v*) and creates its GitHub release. See DEPLOY.md › The CLI package.
 #
-# It runs after "Publish core" has finished on the same commit: each core version makes a CLI version that depends on
-# it, so the core must be on npm first. The packed CLI is checked against the core from npm, as people will get it.
+# The core and the CLI share one version, and every release publishes both: CLI 0.4.0 depends on core 0.4.0, exactly.
+# So it runs after "Publish core" has finished on the same commit, and only once that commit has the core's tag of
+# the same version. The packed CLI is checked against that core from npm, as people will get it.
 #
 # npm trusts this file's name and the `npm` environment (trusted publishing: no token is stored). Renaming either one
 # stops publishing until npm's settings are changed too.
@@ -36,7 +37,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.next.outputs.version }}
-      core: ${{ steps.next.outputs.core }}
       sha: ${{ steps.next.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,11 +56,12 @@ jobs:
           version=$(yarn tsx scripts/release.ts next-cli notes.md)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          # The core this commit contains, as "Publish core" released it.
-          core=$(git tag --merged HEAD --list 'core-v*' --sort=-v:refname | head -n 1)
-          test -n "$core" || { echo "::error::no core-v* tag in this commit"; exit 1; }
-          echo "core=${core#core-v}" >> "$GITHUB_OUTPUT"
-          if [ -n "$version" ]; then echo "Next: CLI $version, with core ^${core#core-v}" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -n "$version" ]; then
+            # "Publish core" must have released the same version from this commit.
+            test "$(git tag --points-at HEAD --list "core-v$version")" = "core-v$version" ||
+              { echo "::error::core-v$version isn't on this commit: approve the core's release first"; exit 1; }
+            echo "Next: CLI $version, with core $version" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - if: steps.next.outputs.version != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -83,12 +84,11 @@ jobs:
           cache: yarn
       - run: yarn install --immutable
       # Only here, for the packed file: package.json stays at 0.0.0, with the workspace's core, in the repository.
-      - name: Set the version and the core's
+      - name: Set the version, and the core's
         working-directory: packages/cli
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          CORE: ${{ needs.version.outputs.core }}
-        run: npm pkg set "version=$VERSION" "dependencies.@csp-explained/core=^$CORE"
+        run: npm pkg set "version=$VERSION" "dependencies.@csp-explained/core=$VERSION"
       - run: yarn cli:check --out cli.tgz --core npm
       - name: Show what will be published
         run: |

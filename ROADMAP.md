@@ -152,8 +152,9 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
       listed work with a policy (text, file or piped in) and fails on a blocked tool or a finding at `--fail-on`;
       text, Markdown, JSON or SARIF; `csp-explained.json`; English and French, in the three voices. `tools` lists the
       catalogue. Published by `publish-cli.yml` after the core's (DEPLOY.md › The CLI package).
-  - [ ] Publish 0.1.0 by hand once the core version with `issueText` is out, then set up trusted publishing with the
-        second version, and make the `cli` checks required on `main`.
+  - [ ] Publish 0.2.0 by hand once the core's 0.2.0 is out (2026-12-02: the core and the CLI share one version, and
+        every release publishes both), then set up trusted publishing with the second version, and make the `cli`
+        checks required on `main`.
   - [ ] More commands: `explain` (the three reports), `compare` (two policies), `violations` (console messages and
         violation reports), `build` (a policy from a list of tools).
   - [ ] Read the policy from a URL. The request comes from the user's machine, not our server, but the README says it
