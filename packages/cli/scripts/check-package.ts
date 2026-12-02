@@ -1,0 +1,113 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+
+/**
+ * Checks the CLI as someone installing it gets it: the packed file, in an empty project outside the repository, run
+ * through the command npm installs.
+ *
+ *   yarn cli:check                          builds and packs the CLI and the core first
+ *   yarn cli:check <cli.tgz>                checks this file
+ *   yarn cli:check --out <file>             builds, packs the CLI to this file, and checks it
+ *   yarn cli:check … --core <core.tgz>      with this core instead of one packed now (CI: the one its core job checked)
+ */
+const CLI = join(import.meta.dirname, '..');
+const CORE = join(CLI, '..', 'core');
+const ROOT = join(CLI, '..', '..');
+const NAME = '@csp-explained/cli';
+
+const problems: string[] = [];
+async function step(name: string, run: () => void | Promise<void>) {
+  const before = problems.length;
+  try {
+    await run();
+  } catch (e) {
+    const { stdout, stderr } = e as { stdout?: unknown; stderr?: unknown };
+    problems.push([e instanceof Error ? e.message : String(e), stdout, stderr].filter(Boolean).join('\n'));
+  }
+  console.log(`${problems.length === before ? '✓' : '✗'} ${name}`);
+  for (const problem of problems.slice(before)) console.error(problem);
+}
+const check = (ok: boolean, problem: string) => void (ok || problems.push(problem));
+
+const args = process.argv.slice(2);
+const option = (name: string) => {
+  const at = args.indexOf(name);
+  if (at === -1) return undefined;
+  const value = args[at + 1];
+  if (!value) throw new Error(`${name} needs a file name`);
+  args.splice(at, 2);
+  return value;
+};
+const work = mkdtempSync(join(tmpdir(), 'csp-explained-cli-'));
+// Yarn runs this script in packages/cli: paths are relative to the repository's root, where the commands are run.
+const fromCaller = (path: string) => resolve(ROOT, path);
+const out = option('--out');
+const coreOption = option('--core');
+let tarball = out ? fromCaller(out) : join(work, 'cli.tgz');
+if (args[0]) {
+  tarball = fromCaller(args[0]);
+} else {
+  execFileSync('yarn', ['build'], { cwd: CLI, stdio: 'inherit' });
+  execFileSync('yarn', ['pack', '--out', tarball], { cwd: CLI, stdio: 'pipe' });
+}
+let core = coreOption ? fromCaller(coreOption) : join(work, 'core.tgz');
+if (!coreOption) {
+  execFileSync('yarn', ['build'], { cwd: CORE, stdio: 'pipe' });
+  execFileSync('yarn', ['pack', '--out', core], { cwd: CORE, stdio: 'pipe' });
+}
+
+const project = join(work, 'project');
+mkdirSync(project);
+writeFileSync(join(project, 'package.json'), '{ "name": "check", "private": true, "type": "module" }\n');
+// Both files at once: npm takes the core from its file rather than from the registry.
+execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline', core, tarball], { cwd: project, stdio: 'pipe' });
+
+const installed = join(project, 'node_modules', NAME);
+const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8')) as { bin: Record<string, string>; dependencies?: Record<string, string> };
+const files = readdirSync(installed, { recursive: true, withFileTypes: true })
+  .filter((f) => f.isFile())
+  .map((f) => join(f.parentPath, f.name).slice(installed.length + 1))
+  .sort();
+
+/** Runs the installed command: its output and exit code, whatever the code. */
+function run(...cliArgs: string[]): { stdout: string; stderr: string; status: number } {
+  try {
+    const stdout = execFileSync(join(project, 'node_modules', '.bin', 'csp-explained'), cliArgs, {
+      cwd: project,
+      encoding: 'utf8',
+      stdio: 'pipe',
+      env: { ...process.env, LANG: 'en_US.UTF-8', LC_ALL: '', NO_COLOR: '1' },
+    });
+    return { stdout, stderr: '', status: 0 };
+  } catch (e) {
+    const { stdout = '', stderr = '', status = -1 } = e as { stdout?: string; stderr?: string; status?: number };
+    return { stdout, stderr, status };
+  }
+}
+
+await step('contents: only what is meant to be published', () => {
+  check(isDeepStrictEqual(files, ['LICENSE', 'NOTICE.md', 'README.md', 'dist/cli.js', 'package.json']), `unexpected files: ${files.join(', ')}`);
+  check(isDeepStrictEqual(manifest.bin, { 'csp-explained': 'dist/cli.js' }) || isDeepStrictEqual(manifest.bin, { 'csp-explained': './dist/cli.js' }), 'the command is missing');
+  check(isDeepStrictEqual(Object.keys(manifest.dependencies ?? {}), ['@csp-explained/core']), 'the core should be the only dependency');
+  check(!JSON.stringify(manifest).includes('workspace:'), 'package.json has a workspace: dependency');
+  const tops = readdirSync(join(project, 'node_modules')).filter((f) => !f.startsWith('.'));
+  check(!tops.some((f) => ['esbuild', 'tsx', 'typescript', 'zod', 'yaml'].includes(f)), `installed with it: ${tops.join(', ')}`);
+});
+
+await step(`Node ${process.version}: the command runs`, () => {
+  const version = run('--version');
+  check(version.status === 0 && /^csp-explained \d+\.\d+\.\d+\n.*CC BY 4\.0/.test(version.stdout), `--version: ${JSON.stringify(version)}`);
+  const help = run('--help');
+  check(help.status === 0 && help.stdout.includes('Usage: csp-explained'), `--help: ${JSON.stringify(help)}`);
+  const french = run('--help', '--lang', 'fr');
+  check(french.status === 0 && french.stdout.includes('Utilisation'), `--help --lang fr: ${JSON.stringify(french)}`);
+  const unknown = run('nothing-like-this');
+  check(unknown.status === 2 && unknown.stderr.includes('nothing-like-this'), `an unknown command: ${JSON.stringify(unknown)}`);
+});
+
+rmSync(work, { recursive: true, force: true });
+if (problems.length > 0) process.exit(1);
+console.log(`✓ the CLI is ready${out ? `: ${tarball}` : ''}`);

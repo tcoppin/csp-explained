@@ -45,19 +45,23 @@ yarn test                # vitest (unit), website/src/, packages/*/src/ and scri
 yarn check               # types: the site (astro check), the core (Node, no Astro), then scripts/
 yarn build && yarn test:e2e   # Playwright against the production build, desktop + mobile
 yarn core:check          # builds and packs the core, then tests the packed file in an empty project (uses npm)
+yarn cli --help          # runs the CLI from its sources
+yarn cli:check           # the same as core:check for the CLI, with the core packed beside it
 yarn catalogue:validate  # vendor schema, plus translation files that don't match the English ones
 yarn i18n:status [fr] [--write]   # YAML text still in English; --write adds empty entries to translate
 yarn og:image            # regenerates website/public/og-image.png (tagline or palette changed)
 yarn infra:synth         # CDK synth (infra/ workspace); never deploy without being asked
 ```
 
-A change is ready when all of these pass: `yarn test`, `yarn check`, `yarn build`, `yarn test:e2e`, and `yarn core:check`
-when it touches `packages/core/`, the content or the catalogue.
+A change is ready when all of these pass: `yarn test`, `yarn check`, `yarn build`, `yarn test:e2e`, `yarn core:check`
+when it touches `packages/core/`, the content or the catalogue, and `yarn cli:check` when it touches `packages/cli/`
+or the core.
 
 ## Layout
 
-Yarn workspaces, with every command run from the root. Imports go one way: `website/` uses `packages/core/`, `infra/`
-uses a few files of `website/src/`, and the core uses neither. `packages/` holds only what is published to npm.
+Yarn workspaces, with every command run from the root. Imports go one way: `website/` and `packages/cli/` use
+`packages/core/`, `infra/` uses a few files of `website/src/`, and the core uses none of them. `packages/` holds only
+what is published to npm.
 
 - `packages/core/`: `@csp-explained/core`, what the site does with policies, without the site. It will be published
   to npm, so it imports nothing outside its folder. In `src/`:
@@ -75,6 +79,11 @@ uses a few files of `website/src/`, and the core uses neither. `packages/` holds
     and TypeScript stays erasable (no `enum`), since plain Node loads it. Only the main entry and
     `reports` load `csp_evaluator`. `scripts/core-boundaries.test.ts` checks all but the erasable part, which
     `yarn check` does.
+- `packages/cli/`: `@csp-explained/cli`, the `csp-explained` command, MIT. It imports Node and the core's published
+  entries only (`scripts/core-boundaries.test.ts`), and is built into one file with esbuild, the core staying a
+  dependency. `main(args, io)` runs it, so tests use `memoryIo()` instead of a terminal. Every option is declared in
+  `src/options.ts`, which help is written from; its text is `cli.*` in `src/i18n/<locale>.json` (the core's messages
+  are merged in, never repeated). Exit codes: 0 passed, 1 a check failed, 2 the command couldn't run as written.
 - `website/`: the Astro site, with its `public/`, its e2e tests and `scripts/og-image.ts`. What the build uses stays
   out of `website/scripts/` and `scripts/`: the deploy workflow ignores changes there.
 - `website/src/components/`: Preact islands (`client:load`) and Astro components, grouped by who uses them. Each test

@@ -1,0 +1,49 @@
+{
+  "name": "@csp-explained/cli",
+  "version": "0.0.0",
+  "description": "Check a Content-Security-Policy and the tools a site uses, in the terminal or in CI.",
+  "license": "MIT",
+  "homepage": "https://csp-explained.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tcoppin/csp-explained.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/tcoppin/csp-explained/issues",
+  "keywords": [
+    "csp",
+    "content-security-policy",
+    "security",
+    "security-headers",
+    "cli",
+    "ci"
+  ],
+  "type": "module",
+  "bin": {
+    "csp-explained": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "check": "tsc --noEmit",
+    "check:package": "tsx scripts/check-package.ts"
+  },
+  "dependencies": {
+    "@csp-explained/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.10",
+    "esbuild": "0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}

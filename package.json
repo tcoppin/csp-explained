@@ -5,7 +5,7 @@
     "dev": "yarn workspace csp-explained-website dev",
     "build": "yarn workspace csp-explained-website build",
     "preview": "yarn workspace csp-explained-website preview",
-    "check": "yarn workspace csp-explained-website check && yarn workspace @csp-explained/core check && tsc",
+    "check": "yarn workspace csp-explained-website check && yarn workspace @csp-explained/core check && yarn workspace @csp-explained/cli check && tsc",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "yarn workspace csp-explained-website test:e2e",
@@ -14,6 +14,9 @@
     "og:image": "yarn workspace csp-explained-website og:image",
     "core:build": "yarn workspace @csp-explained/core build",
     "core:check": "yarn workspace @csp-explained/core check:package",
+    "cli": "tsx packages/cli/src/cli.ts",
+    "cli:build": "yarn workspace @csp-explained/cli build",
+    "cli:check": "yarn workspace @csp-explained/cli check:package",
     "infra:synth": "yarn workspace csp-explained-infra synth",
     "infra:deploy": "yarn workspace csp-explained-infra deploy"
   },

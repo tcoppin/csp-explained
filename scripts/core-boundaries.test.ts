@@ -70,6 +70,25 @@ describe('the core package', () => {
   });
 });
 
+describe('the CLI package', () => {
+  const CLI_SRC = join(ROOT, 'packages/cli/src');
+  const cliFiles = files(CLI_SRC).filter((f) => !f.endsWith('.test.ts'));
+  const used = cliFiles.flatMap((file) => importsOf(file).map((spec) => ({ file: relative(ROOT, file), spec })));
+  const published = Object.keys(
+    (JSON.parse(readFileSync(join(CORE, 'package.json'), 'utf8')) as { publishConfig: { exports: Record<string, unknown> } }).publishConfig.exports,
+  );
+
+  it("uses only Node, its own files and the core's published entries", () => {
+    expect(cliFiles.length).toBeGreaterThan(3);
+    const wrong = used.filter(({ file, spec }) => {
+      if (spec.startsWith('node:')) return false;
+      if (spec.startsWith('.')) return !resolve(dirname(join(ROOT, file)), spec).startsWith(`${CLI_SRC}/`);
+      return !(spec.startsWith('@csp-explained/core') && published.includes(spec.replace('@csp-explained/core', '.')));
+    });
+    expect(wrong).toEqual([]);
+  });
+});
+
 describe('the rest of the repository', () => {
   const outside = ['website', 'scripts', 'infra/bin', 'infra/lib', 'infra/lambda'].flatMap((dir) => files(join(ROOT, dir)));
   const used = outside.flatMap((file) => importsOf(file).map((spec) => ({ file: relative(ROOT, file), spec })));

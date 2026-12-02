@@ -1,0 +1,28 @@
+{
+  "cli": {
+    "usage": {
+      "main": "Utilisation : csp-explained <commande> [options]"
+    },
+    "help": {
+      "intro": "Vérifie une Content-Security-Policy et les outils d'un site, en langage clair. Rien de ce que vous vérifiez ne quitte votre machine.",
+      "commands": "Commandes :",
+      "options": "Options :",
+      "more": "Aide sur une commande : csp-explained <commande> --help. Documentation : https://csp-explained.com/fr"
+    },
+    "commands": {},
+    "options": {
+      "help": "Afficher cette aide",
+      "version": "Afficher la version",
+      "lang": "Langue du texte : en ou fr (par défaut, celle du système si c'est l'une des deux, sinon l'anglais)"
+    },
+    "values": {
+      "lang": "en|fr"
+    },
+    "errors": {
+      "usage": "{detail}\nVoir csp-explained{command} --help.",
+      "lang": "La langue « {lang} » n'existe pas. Langues : {langs}.",
+      "command": "La commande « {command} » n'existe pas. Commandes : {commands}.\nVoir csp-explained --help."
+    },
+    "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)"
+  }
+}

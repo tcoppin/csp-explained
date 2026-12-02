@@ -38,6 +38,8 @@ describe('the deploy workflow', () => {
     'packages/core/NOTICE.md',
     'packages/core/LICENSE',
     'packages/core/src/csp/parser.test.ts',
+    'packages/cli/src/main.ts',
+    'packages/cli/package.json',
     'scripts/release.ts',
     'infra/lib/site-stack.ts',
     'catalogue/LICENSE',
