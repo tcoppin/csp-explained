@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { runCheck } from './check.ts';
+import { readConfig, type Config } from './config.ts';
 import { packagedContent, type ContentSource } from './content.ts';
 import { helpText } from './help.ts';
 import { cliTranslator, localeOf, LOCALES } from './i18n.ts';
@@ -28,10 +29,24 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
   }
   const { values, positionals } = parsed;
 
-  const locale = localeOf(values.lang, io.env);
-  const t = cliTranslator(locale ?? localeOf(undefined, io.env)!);
+  const system = cliTranslator(localeOf(undefined, io.env)!);
+  const v = values as typeof values & { config?: string; file?: string; tool?: string[]; origin?: string; 'fail-on'?: string; audience?: string };
+
+  // The config file is read before anything else, since it may set the language. Options given here win over it.
+  let c: Config = {};
+  if (known === 'check' && !values.help && !values.version) {
+    const read = readConfig(io, system, v.config);
+    if ('error' in read) {
+      io.err(read.error);
+      return EXIT.usage;
+    }
+    c = read.config;
+  }
+
+  const locale = localeOf(values.lang ?? c.lang, io.env);
+  const t = locale ? cliTranslator(locale) : system;
   if (!locale) {
-    io.err(t('cli.errors.lang', { lang: values.lang ?? '', langs: LOCALES.join(', ') }));
+    io.err(t('cli.errors.lang', { lang: values.lang ?? c.lang ?? '', langs: LOCALES.join(', ') }));
     return EXIT.usage;
   }
 
@@ -48,9 +63,21 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
     return EXIT.ok;
   }
   if (known === 'check') {
-    const v = values as typeof values & { file?: string; tool?: string[]; origin?: string; 'fail-on'?: string; audience?: string };
     const policy = positionals.length > 0 ? positionals.join(' ') : undefined;
-    return runCheck({ policy, file: v.file, tool: v.tool ?? [], origin: v.origin, failOn: v['fail-on'], audience: v.audience }, io, t, content);
+    return runCheck(
+      {
+        policy,
+        file: v.file,
+        configFile: c.file,
+        tool: v.tool ?? c.tools ?? [],
+        origin: v.origin ?? c.origin,
+        failOn: v['fail-on'] ?? c.failOn,
+        audience: v.audience ?? c.audience,
+      },
+      io,
+      t,
+      content,
+    );
   }
   // No command: what there is to do.
   io.err(helpText(t));

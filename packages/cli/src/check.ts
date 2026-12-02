@@ -38,6 +38,8 @@ export function evaluate(analysis: Analysis, source: PolicySource, failOn: FailO
 export interface CheckOptions {
   policy?: string;
   file?: string;
+  /** The config file's `file`: used when nothing is given on the command line or piped in. */
+  configFile?: string;
   tool: string[];
   origin?: string;
   failOn?: string;
@@ -52,19 +54,26 @@ const choice = <T extends string>(t: Translate, option: string, value: string | 
     : { error: t('cli.errors.choice', { option, value, choices: choices.join(', ') }) };
 
 /** The policy's text: given on the command line, in a file, or piped in. */
+function readPolicyFile(path: string, io: Io, t: Translate): Outcome<{ text: string; source: PolicySource }> {
+  try {
+    return { ok: { text: io.readFile(resolve(io.cwd, path)), source: { kind: 'file', path } } };
+  } catch (e) {
+    const code = (e as { code?: string }).code;
+    return { error: t(code === 'ENOENT' ? 'cli.errors.noFile' : 'cli.errors.file', { path, detail: e instanceof Error ? e.message : String(e) }) };
+  }
+}
+
+/**
+ * The policy's text: given on the command line, in a file, piped in, or the config file's `file`, in that order.
+ * Empty piped input counts as none: CI runners give commands an empty input that isn't a terminal.
+ */
 async function readPolicy(o: CheckOptions, io: Io, t: Translate): Promise<Outcome<{ text: string; source: PolicySource }>> {
   if (o.policy !== undefined && o.file !== undefined) return { error: t('cli.errors.twoPolicies') };
   if (o.policy !== undefined) return { ok: { text: o.policy, source: { kind: 'text' } } };
-  if (o.file !== undefined) {
-    try {
-      return { ok: { text: io.readFile(resolve(io.cwd, o.file)), source: { kind: 'file', path: o.file } } };
-    } catch (e) {
-      const code = (e as { code?: string }).code;
-      return { error: t(code === 'ENOENT' ? 'cli.errors.noFile' : 'cli.errors.file', { path: o.file, detail: e instanceof Error ? e.message : String(e) }) };
-    }
-  }
+  if (o.file !== undefined) return readPolicyFile(o.file, io, t);
   const piped = await io.stdin();
-  if (piped !== undefined) return { ok: { text: piped, source: { kind: 'stdin' } } };
+  if (piped !== undefined && piped.trim() !== '') return { ok: { text: piped, source: { kind: 'stdin' } } };
+  if (o.configFile !== undefined) return readPolicyFile(o.configFile, io, t);
   return { error: t('cli.errors.noPolicy') };
 }
 

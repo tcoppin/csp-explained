@@ -21,7 +21,8 @@
       "tool": "A tool your site uses, by its id (csp-explained tools lists them), with the features you use and your account's addresses. Repeat it for each tool",
       "origin": "Your site's address, which 'self' stands for (by default, a placeholder)",
       "fail-on": "Fail on findings at this level or above: high (the default), medium, low, or never to fail on nothing, blocked tools included",
-      "audience": "Who the text is for: developer (the default), simple (everyone) or security"
+      "audience": "Who the text is for: developer (the default), simple (everyone) or security",
+      "config": "Read the options from this file (by default, csp-explained.json in the current folder, when there is one). Options given here win over it"
     },
     "values": {
       "lang": "en|fr",
@@ -29,7 +30,8 @@
       "tool": "id[:feature,…][,field=value]",
       "origin": "url",
       "fail-on": "high|medium|low|never",
-      "audience": "developer|simple|security"
+      "audience": "developer|simple|security",
+      "config": "path"
     },
     "errors": {
       "usage": "{detail}\nSee csp-explained{command} --help.",
@@ -51,7 +53,14 @@
       },
       "emptyInput": "There is no directive in this text: is it the whole policy?",
       "violation": "This is an error message, not your policy. It only shows the rule that blocked something ({directive}). Check the whole policy: the Content-Security-Policy header, or the <meta> tag.",
-      "violationUnnamed": "This is an error message, not your policy. It only shows the rule that blocked something. Check the whole policy: the Content-Security-Policy header, or the <meta> tag."
+      "violationUnnamed": "This is an error message, not your policy. It only shows the rule that blocked something. Check the whole policy: the Content-Security-Policy header, or the <meta> tag.",
+      "config": {
+        "json": "{path} isn't valid JSON: {detail}",
+        "object": "{path} should hold an object, like { \"tools\": [\"hotjar\"] }.",
+        "key": "{path} has a \"{key}\" option, which doesn't exist. Options: {keys}.",
+        "string": "In {path}, \"{key}\" should be text.",
+        "tools": "In {path}, \"tools\" should be a list of tools written as for --tool, like [\"hotjar:tracking\", \"stripe\"]."
+      }
     },
     "credit": "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
     "check": {

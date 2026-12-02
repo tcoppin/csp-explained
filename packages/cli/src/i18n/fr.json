@@ -21,7 +21,8 @@
       "tool": "Un outil de votre site, par son identifiant (csp-explained tools les liste), avec les fonctions utilisées et les adresses de votre compte. À répéter pour chaque outil",
       "origin": "L'adresse de votre site, celle que désigne 'self' (par défaut, une adresse fictive)",
       "fail-on": "Échouer sur les constats de ce niveau ou plus : high (par défaut), medium, low, ou never pour n'échouer sur rien, outils bloqués compris",
-      "audience": "Pour qui est le texte : developer (par défaut), simple (tout le monde) ou security"
+      "audience": "Pour qui est le texte : developer (par défaut), simple (tout le monde) ou security",
+      "config": "Lire les options dans ce fichier (par défaut, csp-explained.json dans le dossier courant, s'il existe). Les options données ici l'emportent"
     },
     "values": {
       "lang": "en|fr",
@@ -29,7 +30,8 @@
       "tool": "id[:fonction,…][,champ=valeur]",
       "origin": "url",
       "fail-on": "high|medium|low|never",
-      "audience": "developer|simple|security"
+      "audience": "developer|simple|security",
+      "config": "chemin"
     },
     "errors": {
       "usage": "{detail}\nVoir csp-explained{command} --help.",
@@ -51,7 +53,14 @@
       },
       "emptyInput": "Ce texte ne contient aucune directive : est-ce bien toute la politique ?",
       "violation": "C'est un message d'erreur, pas votre politique. Il ne montre que la règle qui a bloqué quelque chose ({directive}). Vérifiez la politique complète : l'en-tête Content-Security-Policy ou la balise <meta>.",
-      "violationUnnamed": "C'est un message d'erreur, pas votre politique. Il ne montre que la règle qui a bloqué quelque chose. Vérifiez la politique complète : l'en-tête Content-Security-Policy ou la balise <meta>."
+      "violationUnnamed": "C'est un message d'erreur, pas votre politique. Il ne montre que la règle qui a bloqué quelque chose. Vérifiez la politique complète : l'en-tête Content-Security-Policy ou la balise <meta>.",
+      "config": {
+        "json": "{path} n'est pas du JSON valide : {detail}",
+        "object": "{path} doit contenir un objet, comme { \"tools\": [\"hotjar\"] }.",
+        "key": "{path} contient une option « {key} », qui n'existe pas. Options : {keys}.",
+        "string": "Dans {path}, « {key} » doit être du texte.",
+        "tools": "Dans {path}, « tools » doit être une liste d'outils écrits comme pour --tool, comme [\"hotjar:tracking\", \"stripe\"]."
+      }
     },
     "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)",
     "check": {

@@ -130,3 +130,42 @@ describe('--tool', () => {
     expect(pickTools(vendors, ['google-ads:floodlight', 'google-ads:conversions'])).toEqual({ picked: { 'google-ads': ['floodlight', 'conversions'] } });
   });
 });
+
+describe('csp-explained.json', () => {
+  const config = (json: object) => ({ '/project/csp-explained.json': JSON.stringify(json) });
+
+  it('gives the options, and the options given on the command line win', async () => {
+    const files = { ...config({ file: 'csp/policy.txt', tools: ['hotjar'], lang: 'fr', failOn: 'never' }), '/project/csp/policy.txt': STRICT };
+    const fromFile = await check([], { files });
+    expect(fromFile.stdout).toContain('Hotjar : bloqué par cette politique');
+    expect(fromFile.code).toBe(0);
+    const overridden = await check([OPEN, '--tool', 'stripe', '--fail-on', 'high', '--lang', 'en'], { files });
+    expect(overridden.stdout).toContain('Stripe.js: blocked by this policy');
+    expect(overridden.stdout).not.toContain('Hotjar');
+    expect(overridden.code).toBe(1);
+  });
+
+  it('reads its file relative to itself, and takes piped input before it, unless the input is empty', async () => {
+    const files = { '/project/config/checks.json': JSON.stringify({ file: '../policy.txt' }), '/project/policy.txt': OPEN };
+    expect((await check(['--config', 'config/checks.json'], { files })).stdout).toContain("script-src 'unsafe-inline'");
+    expect((await check(['--config', 'config/checks.json'], { files, stdin: STRICT })).code).toBe(0);
+    expect((await check(['--config', 'config/checks.json'], { files, stdin: '\n' })).code).toBe(1);
+  });
+
+  it.each([
+    ['a --config file that is missing', ['--config', 'nope.json'], {}, 'There is no file nope.json.'],
+    ['broken JSON', [], { '/project/csp-explained.json': '{ tools: [] }' }, "csp-explained.json isn't valid JSON"],
+    ['a list instead of an object', [], { '/project/csp-explained.json': '[]' }, 'csp-explained.json should hold an object'],
+    ['an option that doesn\'t exist', [], config({ fail_on: 'low' }), 'csp-explained.json has a "fail_on" option, which doesn\'t exist. Options: file, origin, failOn, audience, lang, tools.'],
+    ['a number for a text', [], config({ origin: 42 }), 'In csp-explained.json, "origin" should be text.'],
+    ['tools as an object', [], config({ tools: { hotjar: ['tracking'] } }), '"tools" should be a list of tools written as for --tool'],
+  ])('stops with code 2 on %s', async (_, args, files, message) => {
+    const { code, stderr } = await check([OPEN, ...args], { files });
+    expect(stderr).toContain(message);
+    expect(code).toBe(2);
+  });
+
+  it('accepts a $schema key, for editors', async () => {
+    expect((await check([STRICT], { files: config({ $schema: './schema.json', tools: [] }) })).code).toBe(0);
+  });
+});
