@@ -23,7 +23,7 @@
       "fail-on": "Échouer sur les constats de ce niveau ou plus : high (par défaut), medium, low, ou never pour n'échouer sur rien, outils bloqués compris",
       "audience": "Pour qui est le texte : developer (par défaut), simple (tout le monde) ou security",
       "config": "Lire les options dans ce fichier (par défaut, csp-explained.json dans le dossier courant, s'il existe). Les options données ici l'emportent",
-      "format": "Comment écrire le résultat : text (par défaut), json pour les scripts, ou markdown pour un résumé de CI ou un commentaire de pull request"
+      "format": "Comment écrire le résultat : text (par défaut), json pour les scripts, markdown pour un résumé de CI ou un commentaire de pull request, ou sarif pour le code scanning de GitHub (avec --file)"
     },
     "values": {
       "lang": "en|fr",
@@ -33,7 +33,7 @@
       "fail-on": "high|medium|low|never",
       "audience": "developer|simple|security",
       "config": "chemin",
-      "format": "text|json|markdown"
+      "format": "text|json|markdown|sarif"
     },
     "errors": {
       "usage": "{detail}\nVoir csp-explained{command} --help.",
@@ -62,7 +62,8 @@
         "key": "{path} contient une option « {key} », qui n'existe pas. Options : {keys}.",
         "string": "Dans {path}, « {key} » doit être du texte.",
         "tools": "Dans {path}, « tools » doit être une liste d'outils écrits comme pour --tool, comme [\"hotjar:tracking\", \"stripe\"]."
-      }
+      },
+      "sarifFile": "SARIF montre la politique dans son fichier : donnez-la avec --file, ou comme file dans csp-explained.json."
     },
     "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)",
     "check": {
@@ -95,6 +96,13 @@
         "other": "{count} constats de niveau {level} ou plus"
       },
       "never": "Rien n'échoue avec --fail-on never."
+    },
+    "sarif": {
+      "tool": {
+        "blocked": "Un outil de votre site est bloqué par la politique",
+        "needs-nonce": "Un outil de votre site a besoin du nonce de la page",
+        "reported": "Un outil de votre site serait signalé par la politique en mode rapport"
+      }
     }
   }
 }

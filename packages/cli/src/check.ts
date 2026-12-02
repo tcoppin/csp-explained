@@ -1,4 +1,4 @@
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { analyze, DEFAULT_ORIGIN, selectionsOf, type Analysis, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
 import type { Audience } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
@@ -7,13 +7,14 @@ import { EXIT, type Io } from './io.ts';
 import { pickTools } from './selection.ts';
 import { jsonReport } from './json.ts';
 import { markdownReport } from './markdown.ts';
+import { sarifReport } from './sarif.ts';
 import { textReport } from './text.ts';
 import { checkView } from './view.ts';
 
 export const FAIL_LEVELS = ['high', 'medium', 'low', 'never'] as const;
 export type FailOn = (typeof FAIL_LEVELS)[number];
 export const AUDIENCES = ['developer', 'simple', 'security'] as const satisfies readonly Audience[];
-export const FORMATS = ['text', 'json', 'markdown'] as const;
+export const FORMATS = ['text', 'json', 'markdown', 'sarif'] as const;
 
 /** Where the policy came from: SARIF needs a file to point at. */
 export type PolicySource = { kind: 'text' } | { kind: 'stdin' } | { kind: 'file'; path: string };
@@ -127,6 +128,13 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
   }
   if (!('ok' in failOn && 'ok' in audience && 'ok' in format && 'ok' in origin)) return EXIT.usage;
 
+  // Code scanning shows each result in a file: SARIF needs one.
+  const { source } = policy.ok;
+  if (format.ok === 'sarif' && source.kind !== 'file') {
+    io.err(t('cli.errors.sarifFile'));
+    return EXIT.usage;
+  }
+
   const analysis = analyze(policy.ok.text, selectionsOf(vendors, tools.picked), origin.ok);
   if (analysis.parsed.policies.length === 0) {
     io.err(noPolicyText(t, analysis));
@@ -136,6 +144,7 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
   const view = checkView(result, t, audience.ok);
   if (format.ok === 'json') io.out(jsonReport(result, view, t, audience.ok));
   else if (format.ok === 'markdown') io.out(markdownReport(view, t, version));
+  else if (format.ok === 'sarif' && source.kind === 'file') io.out(sarifReport(result, view, t, audience.ok, version, policy.ok.text, relative(io.cwd, resolve(io.cwd, source.path))));
   else io.out(textReport(view, t, io.colour));
   return result.passed ? EXIT.ok : EXIT.failed;
 }
