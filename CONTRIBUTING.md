@@ -33,12 +33,14 @@ yarn check             # type check
 yarn build && yarn test:e2e   # end-to-end tests against the production build
 yarn og:image          # regenerate the link-preview image after changing the tagline or the palette
 yarn catalogue:validate        # vendor catalogue schema and translation files
+yarn cli check --help          # the CLI, from its sources
 yarn i18n:status [fr] [--write]   # YAML text still in English; --write adds empty entries to translate
 ```
 
 A change is ready when `yarn test`, `yarn check`, `yarn build` and `yarn test:e2e` all pass, and `yarn core:check` too when
 it touches `packages/core/`, the content or the catalogue: it packs the core and tests the packed file in an empty
-project.
+project. `yarn cli:check` does the same for the CLI, with the core packed beside it, when a change touches
+`packages/cli/` or the core.
 
 ## Commit messages
 
@@ -98,6 +100,7 @@ patch. The version in each `package.json` stays at `0.0.0`: the publish workflow
 | Path | What |
 |---|---|
 | `packages/core/` | The core, as a package (`@csp-explained/core`) the site imports through its entries (`exports` in its `package.json`). |
+| `packages/cli/` | The CLI (`@csp-explained/cli`, the `csp-explained` command), built on the core's entries. `yarn cli …` runs it from its sources. |
 | `packages/core/src/csp/` | Pure TypeScript core: parser, fallback resolution, URL matcher (CSP Level 3), vendor compatibility, patch builder, security findings (Google's `csp_evaluator`). |
 | `packages/core/src/reports/` | Report generators for each audience. |
 | `packages/core/content/` | Plain-language explanations of directives and sources (YAML, validated at build); translations in `packages/core/content/<locale>/`. |

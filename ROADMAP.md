@@ -148,8 +148,16 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
         disallow tokens on the package.
   - [ ] Decide when to release 1.0.0: after the CLI and the MCP server have used the API (the test helpers and
         the policy readers below would test it further).
-- [ ] **A CLI** (2026-11-12): check a policy and a list of tools in CI with the same engine, built on the package.
-      Comes before any hosted API.
+- [x] **A CLI** (2026-12-02): `@csp-explained/cli`, MIT, the `csp-explained` command. `check` says whether the tools
+      listed work with a policy (text, file or piped in) and fails on a blocked tool or a finding at `--fail-on`;
+      text, Markdown, JSON or SARIF; `csp-explained.json`; English and French, in the three voices. `tools` lists the
+      catalogue. Published by `publish-cli.yml` after the core's (DEPLOY.md › The CLI package).
+  - [ ] Publish 0.1.0 by hand once the core version with `issueText` is out, then set up trusted publishing with the
+        second version, and make the `cli` checks required on `main`.
+  - [ ] More commands: `explain` (the three reports), `compare` (two policies), `violations` (console messages and
+        violation reports), `build` (a policy from a list of tools).
+  - [ ] Read the policy from a URL. The request comes from the user's machine, not our server, but the README says it
+        makes no network requests: change that sentence when it ships.
   - [ ] **The CLI's documentation on the site** (2026-12-02): `/cli` and `/fr/cli` on `GuideLayout`, not a
         subdomain (same design, CSP, translations and deploy; what the terminal shows can link to the directive
         pages). Each option says which version added it ("since 0.2.0"): the site and the CLI are released apart.

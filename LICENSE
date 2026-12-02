@@ -11,7 +11,7 @@ Copyright 2026 Tanguy Coppin
 This license covers all files in this repository except:
 
 - `packages/`: each package is under its own license, in its folder (MIT for
-  `packages/core/`, see `packages/core/LICENSE`);
+  `packages/core/` and `packages/cli/`, see the `LICENSE` file in each);
 - the vendor catalogue (`catalogue/`), under CC BY 4.0 (see
   `catalogue/LICENSE`).
 

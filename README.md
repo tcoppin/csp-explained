@@ -80,8 +80,8 @@ tags the deployed commit and publishes the release with notes listing them. Push
 housekeeping deploy without a release; their commits go into the next one. So a `v*` tag always names something that
 was in production.
 
-The core package has its own versions, tagged `core-v*` and published to npm by another workflow
-([DEPLOY.md](DEPLOY.md#the-core-package)).
+The core and CLI packages have their own versions, tagged `core-v*` and `cli-v*` and published to npm by their own
+workflows ([DEPLOY.md](DEPLOY.md#the-core-package)).
 
 ## Contributing
 
@@ -97,6 +97,16 @@ The engine behind the site is on npm as [`@csp-explained/core`](https://www.npmj
 check, explain, build and compare policies in your own tools, with the vendor catalogue. See
 [its README](packages/core/README.md).
 
+## The CLI
+
+[`@csp-explained/cli`](https://www.npmjs.com/package/@csp-explained/cli) checks a policy and the tools a site uses in
+the terminal or in CI, and fails the job when a tool is blocked or a risk is too high. It writes text, Markdown, JSON
+or SARIF for GitHub code scanning. See [its README](packages/cli/README.md).
+
+```sh
+npx @csp-explained/cli check --file headers.txt --tool google-tag-manager --tool hotjar
+```
+
 ## Roadmap
 
 What's next and the ideas backlog live in [ROADMAP.md](ROADMAP.md).
@@ -108,6 +118,7 @@ Each part of the repository has its own licence:
 | Part | Licence | In short |
 |---|---|---|
 | The core: [`packages/core/`](packages/core/) | [MIT](packages/core/LICENSE) | Use it in anything, including paid and competing products. Keep the copyright and licence notice. |
+| The CLI: [`packages/cli/`](packages/cli/) | [MIT](packages/cli/LICENSE) | The same. |
 | The vendor catalogue: `catalogue/` | [CC BY 4.0](catalogue/LICENSE) | The same, with credit. |
 | The site and everything else | [FSL-1.1-MIT](LICENSE) | Use, host, change and share it, except in a commercial product or service that competes with it. |
 

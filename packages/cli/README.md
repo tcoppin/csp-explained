@@ -7,11 +7,111 @@ explanations, in English and French.
 It makes no network requests and collects nothing: the policies you check stay on your machine.
 
 ```sh
-npx @csp-explained/cli --help
+npx @csp-explained/cli check "default-src 'self'; script-src 'self'" --tool hotjar
 ```
 
-It needs Node 22 or later.
+It needs Node 22 or later. To keep it in a project: `npm install --save-dev @csp-explained/cli`, then
+`npx csp-explained check …`.
+
+## Check a policy
+
+```sh
+# The policy as text, from a file (the policy, HTTP headers or HTML with a <meta> tag), or piped in
+csp-explained check "default-src 'self'; script-src 'self'"
+csp-explained check --file headers.txt
+curl -sI https://your-site.example | csp-explained check
+
+# With the tools your site uses: will they work, and what to add if they won't
+csp-explained check --file headers.txt --tool google-tag-manager --tool hotjar:tracking --origin https://your-site.example
+```
+
+It says, for each tool, whether it works, and which rule blocks what it loads. Then come mistakes in how the policy is
+written, the security findings (from Google's CSP Evaluator, explained in plain words), and the policy with what your
+tools need added.
+
+### Your tools
+
+`--tool <id>[:<feature>,…][,<field>=<value>]`, once for each tool. `csp-explained tools` lists the tools, and
+`csp-explained tools <id>` shows one tool's features and the addresses of your account it can use:
+
+```sh
+csp-explained tools analytics          # search by name, initials (ga4) or category
+csp-explained tools google-ads         # its features and addresses
+csp-explained check --file headers.txt --tool google-ads:conversions,country-domain=google.fr,google.de
+```
+
+A tool alone gets the features the site preselects. Without your account's addresses, a tool's lines allow more than
+it needs (a wildcard), or leave out what can't be guessed.
+
+### When it fails
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Passed |
+| 1 | A tool is blocked, or a finding is at `--fail-on` or above |
+| 2 | The command couldn't run as written: the message says why |
+
+`--fail-on` is `high` by default: `medium` and `low` are stricter, and `never` fails on nothing, blocked tools
+included. A tool that only needs the page's nonce, or that a report-only policy would only report, doesn't fail.
+
+### Formats, voices and languages
+
+- `--format text` (the default), `json` for scripts, `markdown` for a CI summary or a pull request comment, `sarif` for
+  GitHub code scanning (with `--file`: each result points at its line).
+- `--audience developer` (the default), `simple` for everyone, or `security`.
+- `--lang en` or `fr`. By default, your system's language when it is one of them, otherwise English.
+
+The JSON has a `version` field: it changes when fields are renamed or removed, or change meaning.
+
+### A config file
+
+`csp-explained.json` in the folder where the command runs (or the file given with `--config`) holds the options, so
+the command in CI stays short. Options given on the command line win over it, and so does a policy given as text,
+with `--file` or piped in.
+
+```json
+{
+  "file": "deploy/headers.txt",
+  "tools": ["google-tag-manager", "hotjar:tracking", "google-ads:conversions,country-domain=google.fr"],
+  "origin": "https://your-site.example",
+  "failOn": "high",
+  "audience": "developer",
+  "format": "text",
+  "lang": "en"
+}
+```
+
+`file` is read from the config file's folder.
+
+## In GitHub Actions
+
+```yaml
+name: CSP
+on: [pull_request]
+permissions:
+  contents: read
+  security-events: write # for the SARIF upload
+jobs:
+  csp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The summary on the run's page, then the result that fails the job.
+      - run: npx @csp-explained/cli check --format markdown --fail-on never >> "$GITHUB_STEP_SUMMARY"
+      - run: npx @csp-explained/cli check --format sarif > csp.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: csp.sarif
+```
+
+With a `csp-explained.json` at the root of the repository, as above. Pin the version (`@csp-explained/cli@0.1.0`) to
+get the same results until you choose to update: corrections to the catalogue can change them.
 
 ## Licence
 
-MIT. The vendor catalogue it uses comes with `@csp-explained/core`, under CC BY 4.0: see `NOTICE.md`.
+MIT. The vendor catalogue it uses comes with `@csp-explained/core`, under CC BY 4.0: see `NOTICE.md`, which says how
+to credit it.
