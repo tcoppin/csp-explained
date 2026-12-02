@@ -5,11 +5,15 @@ import type { Translate } from '@csp-explained/core/i18n';
 import type { ContentSource } from './content.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools } from './selection.ts';
+import { jsonReport } from './json.ts';
+import { markdownReport } from './markdown.ts';
 import { textReport } from './text.ts';
+import { checkView } from './view.ts';
 
 export const FAIL_LEVELS = ['high', 'medium', 'low', 'never'] as const;
 export type FailOn = (typeof FAIL_LEVELS)[number];
 export const AUDIENCES = ['developer', 'simple', 'security'] as const satisfies readonly Audience[];
+export const FORMATS = ['text', 'json', 'markdown'] as const;
 
 /** Where the policy came from: SARIF needs a file to point at. */
 export type PolicySource = { kind: 'text' } | { kind: 'stdin' } | { kind: 'file'; path: string };
@@ -44,6 +48,7 @@ export interface CheckOptions {
   origin?: string;
   failOn?: string;
   audience?: string;
+  format?: string;
 }
 
 type Outcome<T> = { ok: T } | { error: string };
@@ -97,13 +102,14 @@ function noPolicyText(t: Translate, analysis: Analysis): string {
 }
 
 /** `csp-explained check`: prints what it found, and gives the exit code. */
-export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: ContentSource): Promise<number> {
+export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: ContentSource, version: string): Promise<number> {
   const failOn = choice(t, '--fail-on', o.failOn, FAIL_LEVELS, 'high');
   const audience = choice(t, '--audience', o.audience, AUDIENCES, 'developer');
+  const format = choice(t, '--format', o.format, FORMATS, 'text');
   const origin = readOrigin(t, o.origin);
   const { vendors } = await content(t.locale);
   const tools = pickTools(vendors, o.tool);
-  for (const outcome of [failOn, audience, origin]) {
+  for (const outcome of [failOn, audience, format, origin]) {
     if ('error' in outcome) {
       io.err(outcome.error);
       return EXIT.usage;
@@ -119,7 +125,7 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
     io.err(policy.error);
     return EXIT.usage;
   }
-  if (!('ok' in failOn && 'ok' in audience && 'ok' in origin)) return EXIT.usage;
+  if (!('ok' in failOn && 'ok' in audience && 'ok' in format && 'ok' in origin)) return EXIT.usage;
 
   const analysis = analyze(policy.ok.text, selectionsOf(vendors, tools.picked), origin.ok);
   if (analysis.parsed.policies.length === 0) {
@@ -127,6 +133,9 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
     return EXIT.usage;
   }
   const result = evaluate(analysis, policy.ok.source, failOn.ok);
-  io.out(textReport(result, t, audience.ok, io.colour));
+  const view = checkView(result, t, audience.ok);
+  if (format.ok === 'json') io.out(jsonReport(result, view, t, audience.ok));
+  else if (format.ok === 'markdown') io.out(markdownReport(view, t, version));
+  else io.out(textReport(view, t, io.colour));
   return result.passed ? EXIT.ok : EXIT.failed;
 }

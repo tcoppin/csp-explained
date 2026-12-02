@@ -18,6 +18,7 @@ export const COMMANDS = {
     origin: { type: 'string' },
     'fail-on': { type: 'string' },
     audience: { type: 'string' },
+    format: { type: 'string' },
     config: { type: 'string', short: 'c' },
   },
 } as const satisfies Record<string, ParseArgsOptionsConfig>;

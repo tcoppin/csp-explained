@@ -103,8 +103,8 @@ describe('csp-explained check', () => {
     const { vendors } = await yamlContent(locale);
     const tools = vendors.flatMap((v) => ['--tool', `${v.id}:${v.features.map((f) => f.id).join(',')}`]);
     for (const policy of [OPEN, STRICT, `Content-Security-Policy-Report-Only: ${STRICT}`, `${OPEN}\nContent-Security-Policy-Report-Only: ${STRICT}; report-uri /r`]) {
-      for (const audience of AUDIENCES) {
-        const { stdout, stderr } = await check([policy, ...tools, '--audience', audience, '--lang', locale, '--origin', 'https://shop.example']);
+      for (const [audience, format] of AUDIENCES.flatMap((a) => [[a, 'text'], [a, 'markdown']])) {
+        const { stdout, stderr } = await check([policy, ...tools, '--audience', audience!, '--format', format!, '--lang', locale, '--origin', 'https://shop.example']);
         expect(stderr).toBe('');
         expect(stdout).not.toMatch(/(^|[\s(])(cli|report|issues|findings|risks|resources|analyzer)\.[a-z][\w-]*\.?[\w-]*(\s|$)|\{\w+\}|undefined/m);
       }
@@ -156,7 +156,7 @@ describe('csp-explained.json', () => {
     ['a --config file that is missing', ['--config', 'nope.json'], {}, 'There is no file nope.json.'],
     ['broken JSON', [], { '/project/csp-explained.json': '{ tools: [] }' }, "csp-explained.json isn't valid JSON"],
     ['a list instead of an object', [], { '/project/csp-explained.json': '[]' }, 'csp-explained.json should hold an object'],
-    ['an option that doesn\'t exist', [], config({ fail_on: 'low' }), 'csp-explained.json has a "fail_on" option, which doesn\'t exist. Options: file, origin, failOn, audience, lang, tools.'],
+    ['an option that doesn\'t exist', [], config({ fail_on: 'low' }), 'csp-explained.json has a "fail_on" option, which doesn\'t exist. Options: file, origin, failOn, audience, format, lang, tools.'],
     ['a number for a text', [], config({ origin: 42 }), 'In csp-explained.json, "origin" should be text.'],
     ['tools as an object', [], config({ tools: { hotjar: ['tracking'] } }), '"tools" should be a list of tools written as for --tool'],
   ])('stops with code 2 on %s', async (_, args, files, message) => {

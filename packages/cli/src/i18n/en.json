@@ -22,7 +22,8 @@
       "origin": "Your site's address, which 'self' stands for (by default, a placeholder)",
       "fail-on": "Fail on findings at this level or above: high (the default), medium, low, or never to fail on nothing, blocked tools included",
       "audience": "Who the text is for: developer (the default), simple (everyone) or security",
-      "config": "Read the options from this file (by default, csp-explained.json in the current folder, when there is one). Options given here win over it"
+      "config": "Read the options from this file (by default, csp-explained.json in the current folder, when there is one). Options given here win over it",
+      "format": "How to write the result: text (the default), json for scripts, or markdown for a CI summary or a pull request comment"
     },
     "values": {
       "lang": "en|fr",
@@ -31,7 +32,8 @@
       "origin": "url",
       "fail-on": "high|medium|low|never",
       "audience": "developer|simple|security",
-      "config": "path"
+      "config": "path",
+      "format": "text|json|markdown"
     },
     "errors": {
       "usage": "{detail}\nSee csp-explained{command} --help.",
@@ -66,7 +68,9 @@
     "check": {
       "tools": "Your tools",
       "change": "To make your tools work",
-      "label": "{label}: {text}"
+      "label": "{label}: {text}",
+      "title": "Content-Security-Policy check",
+      "footer": "Checked with csp-explained {version} (https://csp-explained.com)."
     },
     "verdict": {
       "allowed": "works with this policy",

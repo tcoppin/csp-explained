@@ -123,6 +123,8 @@ await step("check: with the core's packaged catalogue, in each language, from te
   check(file.status === 0 && file.stdout.includes('Passed'), `from a file: ${JSON.stringify(file)}`);
   const piped = runWith(`content-security-policy: ${policy}; script-src 'unsafe-inline'`, 'check');
   check(piped.status === 0 && piped.stdout.includes('Passed'), `piped in: ${JSON.stringify(piped)}`);
+  const json = run('check', policy, '--tool', 'hotjar', '--format', 'json');
+  check(json.status === 1 && (JSON.parse(json.stdout) as { tools: { verdict: string }[] }).tools[0]?.verdict === 'blocked', `as JSON: ${JSON.stringify(json)}`);
   const unknown = run('check', policy, '--tool', 'hotjr');
   check(unknown.status === 2 && unknown.stderr.includes('hotjar (Hotjar)'), `an unknown tool: ${JSON.stringify(unknown)}`);
 });

@@ -22,7 +22,8 @@
       "origin": "L'adresse de votre site, celle que désigne 'self' (par défaut, une adresse fictive)",
       "fail-on": "Échouer sur les constats de ce niveau ou plus : high (par défaut), medium, low, ou never pour n'échouer sur rien, outils bloqués compris",
       "audience": "Pour qui est le texte : developer (par défaut), simple (tout le monde) ou security",
-      "config": "Lire les options dans ce fichier (par défaut, csp-explained.json dans le dossier courant, s'il existe). Les options données ici l'emportent"
+      "config": "Lire les options dans ce fichier (par défaut, csp-explained.json dans le dossier courant, s'il existe). Les options données ici l'emportent",
+      "format": "Comment écrire le résultat : text (par défaut), json pour les scripts, ou markdown pour un résumé de CI ou un commentaire de pull request"
     },
     "values": {
       "lang": "en|fr",
@@ -31,7 +32,8 @@
       "origin": "url",
       "fail-on": "high|medium|low|never",
       "audience": "developer|simple|security",
-      "config": "chemin"
+      "config": "chemin",
+      "format": "text|json|markdown"
     },
     "errors": {
       "usage": "{detail}\nVoir csp-explained{command} --help.",
@@ -66,7 +68,9 @@
     "check": {
       "tools": "Vos outils",
       "change": "Pour que vos outils fonctionnent",
-      "label": "{label} : {text}"
+      "label": "{label} : {text}",
+      "title": "Vérification de la Content-Security-Policy",
+      "footer": "Vérifié avec csp-explained {version} (https://csp-explained.com/fr)."
     },
     "verdict": {
       "allowed": "fonctionne avec cette politique",

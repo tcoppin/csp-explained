@@ -11,10 +11,11 @@ export interface Config {
   origin?: string;
   failOn?: string;
   audience?: string;
+  format?: string;
   lang?: string;
 }
 
-const STRINGS = ['file', 'origin', 'failOn', 'audience', 'lang'] as const;
+const STRINGS = ['file', 'origin', 'failOn', 'audience', 'format', 'lang'] as const;
 const KEYS = ['$schema', ...STRINGS, 'tools'];
 
 /**
