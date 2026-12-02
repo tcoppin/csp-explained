@@ -105,7 +105,7 @@
     "csp_evaluator": "^1.1.8"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.10",
     "esbuild": "0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
