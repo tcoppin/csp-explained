@@ -12,9 +12,10 @@ import { REPO_URL } from '../website/src/config';
  *   yarn tsx scripts/release.ts next [notes.md]        prints the site's next version and writes its notes, or prints
  *                                                      nothing
  *   yarn tsx scripts/release.ts next-core [notes.md]   the same for the core package
+ *   yarn tsx scripts/release.ts next-cli [notes.md]    the same for the CLI package
  *
  * The deploy workflow runs `next` once the site is live, then tags (`v*`) and publishes the release. The publish-core
- * workflow runs `next-core`, publishes to npm, then does the same (`core-v*`).
+ * workflow runs `next-core`, publishes to npm, then does the same (`core-v*`); `next-cli` is the CLI's (`cli-v*`).
  */
 
 export const TYPES = ['feat', 'fix', 'perf', 'docs', 'chore', 'ci', 'test', 'refactor', 'style', 'build', 'revert'] as const;
@@ -46,8 +47,11 @@ export function parseCommit(subject: string, body = ''): Commit | undefined {
 /** Messages git writes itself (merges, reverts, autosquash) are let through. */
 export const isGitGenerated = (subject: string) => /^(Merge |Revert "|fixup! |squash! |amend! )/.test(subject);
 
-/** What the site's version counts: everything but changes to the package alone. */
-export const siteCommits = (commits: Commit[]) => commits.filter((c) => c.scope !== 'core');
+/** The scopes of changes to a package alone, which the site's version doesn't count. */
+const PACKAGE_SCOPES = new Set(['core', 'cli']);
+
+/** What the site's version counts: everything but changes to a package alone. */
+export const siteCommits = (commits: Commit[]) => commits.filter((c) => !PACKAGE_SCOPES.has(c.scope ?? ''));
 
 type Bump = 'major' | 'minor' | 'patch';
 
@@ -95,15 +99,45 @@ export function coreCommits(commits: (Commit & { files: string[] })[]): Commit[]
 }
 
 /**
- * The core's version after these commits (see `coreCommits`), from its last one if any. During 0.x, a breaking change
- * is a minor version, so 1.0.0 never comes by itself: releasing it is a decision.
+ * A package's version after these commits, from its last tag (`<name>-v1.2.3`) if any, else its first version. During
+ * 0.x, a breaking change is a minor version, so 1.0.0 never comes by itself: releasing it is a decision.
  */
-export function nextCoreVersion(current: string | undefined, commits: Commit[]): string | undefined {
-  if (!current) return FIRST_CORE_VERSION;
-  const version = current.replace(/^core-/, '');
+function nextPackageVersion(current: string | undefined, commits: Commit[], first: string): string | undefined {
+  if (!current) return first;
+  const version = current.replace(/^[a-z]+-/, '');
   const initial = /^v?0\./.test(version);
   return nextVersion(version, initial ? commits.map((c) => (c.breaking ? { ...c, breaking: false, type: 'feat' } : c)) : commits);
 }
+
+/** The core's version after these commits (see `coreCommits`). */
+export const nextCoreVersion = (current: string | undefined, commits: Commit[]) => nextPackageVersion(current, commits, FIRST_CORE_VERSION);
+
+export const FIRST_CLI_VERSION = '0.1.0';
+export const FIRST_CLI_NOTES = join(import.meta.dirname, '..', 'docs', 'releases', `cli-v${FIRST_CLI_VERSION}.md`);
+
+/** What ends up in the CLI package, or shapes it. */
+const CLI_FILES = /^packages\/cli\/(src\/.+|scripts\/build\.ts|package\.json|tsconfig[\w.]*\.json|README\.md|NOTICE\.md|LICENSE)$/;
+const CLI_TEST_FILES = /\.test\.ts$/;
+
+export const isCliFile = (path: string) => CLI_FILES.test(path) && !CLI_TEST_FILES.test(path);
+
+/**
+ * The commits the CLI's version counts. `cli` ones always do, and others that change what is in it. So do those the
+ * core's version counts: each core version makes a CLI version that depends on it, or a CLI installed with `^0.1.0`
+ * would never get the core's 0.2.0 (its new tools, for one). A breaking change elsewhere doesn't break the CLI: if
+ * it has to change, that is a `cli` commit of its own.
+ */
+export function cliCommits(commits: (Commit & { files: string[] })[]): Commit[] {
+  return commits.flatMap((commit) => {
+    const { files, ...c } = commit;
+    if (c.scope === 'cli') return [c];
+    const counted = files.some(isCliFile) || coreCommits([commit]).length > 0;
+    return counted ? [{ ...c, breaking: false }] : [];
+  });
+}
+
+/** The CLI's version after these commits (see `cliCommits`). */
+export const nextCliVersion = (current: string | undefined, commits: Commit[]) => nextPackageVersion(current, commits, FIRST_CLI_VERSION);
 
 const line = (c: Commit) => {
   const text = c.summary.charAt(0).toUpperCase() + c.summary.slice(1);
@@ -172,6 +206,31 @@ const parsedCommits = (range: string) =>
     return parsed ? [{ ...parsed, hash: c.hash }] : [];
   });
 
+/**
+ * Prints a package's next version and writes its notes, or prints nothing. Its tags are `<name>-v*`: the last one this
+ * commit contains, since a re-run of an older commit must not release again what came after it.
+ */
+function nextRelease(
+  name: string,
+  commitsFor: (commits: (Commit & { files: string[] })[]) => Commit[],
+  nextFor: (current: string | undefined, commits: Commit[]) => string | undefined,
+  firstNotes: string,
+  notesFile = 'notes.md',
+) {
+  const previous = git('tag', '--merged', 'HEAD', '--list', `${name}-v*`, '--sort=-v:refname').split('\n')[0] || undefined;
+  const commits = previous ? commitsFor(parsedCommits(`${previous}..HEAD`).map((c) => ({ ...c, files: filesOf(c.hash) }))) : [];
+  const version = nextFor(previous, commits);
+  if (!version) {
+    console.error(`No ${name} release: nothing in the package calls for one since ${previous}.`);
+  } else if (git('tag', '--list', `${name}-v${version}`)) {
+    // This commit is older than that release (an old run started again).
+    console.error(`No ${name} release: ${name}-v${version} already exists, on another commit.`);
+  } else {
+    writeFileSync(notesFile, previous ? releaseNotes(commits, previous, `${name}-v${version}`) : readFileSync(firstNotes, 'utf8'));
+    console.log(version);
+  }
+}
+
 const HELP = 'Commit titles follow `type(scope): summary`, e.g. `feat(catalogue): add Axeptio` (CONTRIBUTING.md › Commit messages).';
 const SIGN_OFF_HELP = 'Sign off each commit with `git commit -s` (CONTRIBUTING.md › Commit messages); `git commit --amend -s --no-edit` fixes the last one.';
 
@@ -211,20 +270,11 @@ if (process.argv[1] && import.meta.filename === process.argv[1]) {
       console.error(`No release: no feat, fix or breaking commit since ${previous}.`);
     }
   } else if (command === 'next-core') {
-    const previous = git('tag', '--merged', 'HEAD', '--list', 'core-v*', '--sort=-v:refname').split('\n')[0] || undefined;
-    const commits = previous ? coreCommits(parsedCommits(`${previous}..HEAD`).map((c) => ({ ...c, files: filesOf(c.hash) }))) : [];
-    const version = nextCoreVersion(previous, commits);
-    if (!version) {
-      console.error(`No core release: nothing in the package calls for one since ${previous}.`);
-    } else if (git('tag', '--list', `core-v${version}`)) {
-      // This commit is older than that release (an old run started again).
-      console.error(`No core release: core-v${version} already exists, on another commit.`);
-    } else {
-      writeFileSync(arg ?? 'notes.md', previous ? releaseNotes(commits, previous, `core-v${version}`) : readFileSync(FIRST_CORE_NOTES, 'utf8'));
-      console.log(version);
-    }
+    nextRelease('core', coreCommits, nextCoreVersion, FIRST_CORE_NOTES, arg);
+  } else if (command === 'next-cli') {
+    nextRelease('cli', cliCommits, nextCliVersion, FIRST_CLI_NOTES, arg);
   } else {
-    console.error('Usage: release.ts check <range> | check-message <file> | next [notes.md] | next-core [notes.md]');
+    console.error('Usage: release.ts check <range> | check-message <file> | next [notes.md] | next-core [notes.md] | next-cli [notes.md]');
     process.exit(2);
   }
 }

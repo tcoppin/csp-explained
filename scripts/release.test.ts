@@ -2,12 +2,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  cliCommits,
   coreCommits,
   FIRST_CORE_NOTES,
   FIRST_CORE_VERSION,
+  isCliFile,
   isCoreFile,
   isGitGenerated,
   missingSignOff,
+  nextCliVersion,
   nextCoreVersion,
   nextVersion,
   parseCommit,
@@ -201,4 +204,53 @@ describe("the site's and the core's versions", () => {
     'yarn.lock',
     PAGE,
   ])("%s isn't", (path) => expect(isCoreFile(path)).toBe(false));
+});
+
+describe("the CLI's version", () => {
+  const PARSER = 'packages/core/src/csp/parser.ts';
+  const TOOL = 'catalogue/vendors/hotjar.yaml';
+  const CHECK = 'packages/cli/src/check.ts';
+  const PAGE = 'website/src/pages/404.astro';
+
+  it.each([
+    // title, files, site (from 1.2.3), CLI (from 0.2.3), CLI (from 1.2.3)
+    ['feat(cli): a new option', [CHECK], undefined, '0.3.0', '1.3.0'],
+    ['fix(cli): a wrong exit code', [CHECK], undefined, '0.2.4', '1.2.4'],
+    ['feat(cli)!: rename an option', [CHECK], undefined, '0.3.0', '2.0.0'],
+    ['docs(cli): the README', ['packages/cli/README.md'], undefined, undefined, undefined],
+    ['test(cli): more cases', ['packages/cli/src/check.test.ts'], undefined, undefined, undefined],
+    // Each core version makes a CLI version that depends on it.
+    ['feat(core): a new function', [PARSER], undefined, '0.3.0', '1.3.0'],
+    ['feat(core)!: rename a function', [PARSER], undefined, '0.3.0', '1.3.0'],
+    ['feat(catalogue): a tool', [TOOL], '1.3.0', '0.3.0', '1.3.0'],
+    ['fix(catalogue)!: rename the types', [TOOL], '2.0.0', '0.2.4', '1.2.4'],
+    ['fix(catalogue): the snapshots', ['catalogue/doc-snapshots.json'], '1.2.4', undefined, undefined],
+    ['feat(analyzer)!: new share links', [PARSER, PAGE], '2.0.0', '0.3.0', '1.3.0'],
+    ['feat(analyzer): a new view', [PAGE], '1.3.0', undefined, undefined],
+    ['refactor(cli): move a function', [CHECK], undefined, undefined, undefined],
+  ])('%s', (title, files, site, cli, stableCli) => {
+    const c = commit(title);
+    expect(nextVersion('v1.2.3', siteCommits([c]))).toBe(site);
+    expect(nextCliVersion('cli-v0.2.3', cliCommits([{ ...c, files }]))).toBe(cli);
+    expect(nextCliVersion('cli-v1.2.3', cliCommits([{ ...c, files }]))).toBe(stableCli);
+  });
+
+  it("doesn't count CLI changes for the core", () => {
+    expect(coreCommits([{ ...commit('feat(cli): a new option'), files: [CHECK] }])).toEqual([]);
+  });
+
+  it('starts at 0.1.0, and stays in 0.x until someone decides otherwise', () => {
+    expect(nextCliVersion(undefined, [commit('feat(cli)!: x')])).toBe('0.1.0');
+    expect(nextCliVersion('cli-v0.9.9', [commit('feat(cli)!: x')])).toBe('0.10.0');
+  });
+
+  it.each(['packages/cli/src/cli.ts', 'packages/cli/src/i18n/fr.json', 'packages/cli/scripts/build.ts', 'packages/cli/package.json', 'packages/cli/NOTICE.md'])(
+    '%s is in the package, or shapes it',
+    (path) => expect(isCliFile(path)).toBe(true),
+  );
+
+  it.each(['packages/cli/src/check.test.ts', 'packages/cli/scripts/check-package.ts', 'packages/core/src/index.ts', 'scripts/release.ts'])(
+    "%s isn't",
+    (path) => expect(isCliFile(path)).toBe(false),
+  );
 });

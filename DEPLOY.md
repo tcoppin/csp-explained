@@ -50,7 +50,7 @@ your own account and domain; after that, every push to `main` that passes CI is 
 ## The core package
 
 `.github/workflows/publish-core.yml` runs after CI passes on `main`. When the commits since the last `core-v*` tag call
-for a version ([CONTRIBUTING.md](CONTRIBUTING.md#the-core-packages-version)), it packs it, checks the packed file on Node 24 and
+for a version ([CONTRIBUTING.md](CONTRIBUTING.md#the-packages-versions)), it packs it, checks the packed file on Node 24 and
 the oldest version we support, and waits for approval. It then publishes that same file to npm, tags the commit and
 creates the GitHub release.
 

@@ -75,21 +75,23 @@ commit; for several, `git rebase --signoff main`.
 
 Yarn refuses package versions published in the last few days (`npmMinimalAgeGate`, a supply-chain safeguard). If an install fails with "quarantined", wait or pick the previous version rather than disabling it.
 
-### The core package's version
+### The packages' versions
 
-`@csp-explained/core` has its own version and tags (`core-v*`; the site's are `v*`). The same titles decide it, with the
-files each commit changes:
+`@csp-explained/core` and `@csp-explained/cli` each have their own version and tags (`core-v*`, `cli-v*`; the site's
+are `v*`). The same titles decide them, with the files each commit changes:
 
-| Commit | Site version | Core version |
-|---|---|---|
-| Scope `core`: a change to the package only | none | by type; `!` is breaking |
-| Scope `catalogue` | by type | by type if it changes the tools or their translations; `!` is breaking |
-| Any other scope, or none | by type | by type if it changes what is in the package; `!` isn't breaking for it |
+| Commit | Site version | Core version | CLI version |
+|---|---|---|---|
+| Scope `core`: a change to the core only | none | by type; `!` is breaking | by type; `!` isn't breaking for it |
+| Scope `cli`: a change to the CLI only | none | none | by type; `!` is breaking |
+| Scope `catalogue` | by type | by type if it changes the tools or their translations; `!` is breaking | as for the core; `!` isn't breaking for it |
+| Any other scope, or none | by type | by type if it changes what is in the package; `!` isn't breaking for it | by type if it changes what is in the CLI or the core; `!` isn't breaking for it |
 
-Use `core` only for what visitors of the site can't see; otherwise use the scope of what they see. A change that breaks
-both the site and the package is two commits. Tests, their sample files and `doc-snapshots.json` don't count. Before
-1.0.0, features and breaking changes make a minor version, and fixes a patch. The version in `package.json` stays at
-`0.0.0`: the publish workflow sets the real one in the packed file.
+Each core version makes a CLI version, which depends on it: otherwise a CLI installed with `^0.1.0` would never get
+the core's 0.2.0, and its new tools. Use `core` or `cli` only for what visitors of the site can't see; otherwise use
+the scope of what they see. A change that breaks both the site and a package is two commits. Tests, their sample files
+and `doc-snapshots.json` don't count. Before 1.0.0, features and breaking changes make a minor version, and fixes a
+patch. The version in each `package.json` stays at `0.0.0`: the publish workflow sets the real one in the packed file.
 
 ## Structure
 
