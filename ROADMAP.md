@@ -146,11 +146,34 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
       Its versions are published by `publish-core.yml` (DEPLOY.md › The core package).
   - [ ] Set up npm's trusted publishing when the second version waits for approval (it expires after 2 days), then
         disallow tokens on the package.
-  - [ ] Decide when to release 1.0.0: after the CLI and the MCP server have used the API.
+  - [ ] Decide when to release 1.0.0: after the CLI and the MCP server have used the API (the test helpers and
+        the policy readers below would test it further).
 - [ ] **A CLI** (2026-11-12): check a policy and a list of tools in CI with the same engine, built on the package.
       Comes before any hosted API.
-- [ ] **An MCP server for AI assistants**, shipped with that package and run on the user's machine.
+  - [ ] **The CLI's documentation on the site** (2026-12-02): `/cli` and `/fr/cli` on `GuideLayout`, not a
+        subdomain (same design, CSP, translations and deploy; what the terminal shows can link to the directive
+        pages). Each option says which version added it ("since 0.2.0"): the site and the CLI are released apart.
+        The options reference comes from the CLI's own option definitions, with a test that fails when one is
+        missing from the page. A link in the header or footer ("Tools for developers"), with `/mcp` later. The npm
+        README stays short and links to it.
+- [ ] **An MCP server for AI assistants**, in its own package (`@csp-explained/mcp`, MIT) and run on the user's
+      machine.
 - [ ] **Browser extension**: analyse the current tab's policy and violations in one click, on the device.
+- [ ] **Test helpers** (2026-12-02): a Playwright fixture that collects the CSP violations of an e2e test and fails
+      with `explainViolations`' plain-language explanation (the tool blocked, the line to add), and Vitest/Jest
+      matchers (`toAllowTool('stripe')`, `toHaveNoFinding(…)`). Start from what our own e2e suite does
+      (`website/tests/e2e/helpers.ts`) and use the package there.
+- [ ] **Read the policy where it's written** (2026-12-02): pull the CSP out of nginx and Apache configs, Netlify
+      `_headers`, `vercel.json`, Next and Nuxt configs, CloudFront response headers policies and HTML `<meta>` tags.
+      The CLI, the pull request reviewer and the build plugins all need it: build it before the CLI writes its own.
+  - [ ] **A pull request reviewer** (GitHub Action): when a pull request changes the policy, comment with `compare`'s
+        plain-language diff (origins added, keywords removed, tools that stop working), for reviewers who don't read
+        CSP.
+- [ ] **The catalogue as open data** (2026-12-02): static JSON per tool on the site and a versioned dataset, under
+      CC BY 4.0, so other scanners and security tools can use it with credit. No server needed.
+  - [ ] **Build plugins** (Vite, Astro, Next): write the policy from a list of tools (`build`, the catalogue, `hash`
+        for inline scripts), or check an existing policy against that list and fail the build.
+  - Anything that ships the catalogue carries its CC BY 4.0 credit: decide how each one shows it.
 - [ ] **A violation collector site owners host themselves** (2026-11-05): an open-source endpoint as templates
       (Cloudflare Worker, AWS Lambda, Express/Node middleware). It shrinks each report as it arrives (the blocked
       address's origin, the page path without its query string; no sample, no IP address, no full user agent),
