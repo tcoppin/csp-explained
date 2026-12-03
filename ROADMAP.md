@@ -23,14 +23,26 @@ needs our own server comes last, because it changes the site's promise that the 
 - [x] French security summary: "1 moyens" (found 2026-12-01, fixed 2026-12-02 in c8fa80d, core 0.1.1). Each level
       is counted by a plural message of its own.
 - [ ] **Review the tests across the core, the CLI and the site** (2026-12-02): each one tests what belongs to it, once.
-      The core: what a policy means (parser, analysis, findings, reports, catalogue), in its unit tests, and
-      `core:check` for the packed package. The CLI: its options, `csp-explained.json`, formats, exit codes and input,
-      without checking again what the core found (its text comes from the core: check that it is shown, not what it
-      says). The site: what a visitor does and sees (typing, tabs, share links, layout, accessibility, our own CSP),
-      not what the analysis finds. Start by listing the overlap: the e2e tests that check a finding or a verdict the
-      core's tests already check are the ones to move down, since they are the slowest (291 tests, about 1.2 min).
-      Keep one test per boundary through the real core, not a stand-in, so a broken connection still fails. A shared
-      set of policies with their expected results, kept in the core, could serve all three.
+      First pass done on 2026-12-02 (to do next, in this order):
+      - Measured (Playwright JSON reporter): 74 s of wall time for 332 s of test time on 6 workers. `site` takes 58%
+        of it (194 s): the WCAG check (53 s, every view in both themes in one test), the sideways-scrolling sweeps
+        (32 s, 2 × 22 s) and high contrast (19 s). They belong to the site and set the floor, each on one worker.
+        The tests that overlap with the core take 0.3 to 0.7 s each: removing the overlap saves little time.
+      - The overlap costs upkeep: e2e tests quote 19 of the core's messages and catalogue text word for word (80 of
+        the 114 commits that changed the core's messages or content since October also edited e2e tests), and try
+        second inputs that check core decisions (unpkg.com/vue@3/ not flagged, Cloudflare's polyfill copy,
+        `frame-ancestors` in `<meta>`, Firefox's Trusted Types message without its error).
+      - Some core decisions are only tested by e2e tests: a console message about `google.co.uk` naming Google Ads
+        has no unit test in the core.
+      - The CLI's tests are fine: they quote 2 core messages (`findings.ignored.unsafe-inline`, `report.reportOnly`)
+        and go through the real core.
+
+      Steps: (1) split the long `site` tests (per theme and group of views; the width sweeps too) so the workers
+      share them, and measure; (2) list the core decisions the e2e tests check, and add a core unit test where none
+      exists (the Google country domain first); (3) then remove those re-checks from the e2e tests: one input each,
+      checking what the site does with it (where, which mark, what a screen reader hears); (4) take the core's text
+      from its messages in the e2e and CLI tests instead of quoting it; (5) maybe, run the analyzer's logic-only
+      tests on one device, test by test. A shared set of policies with expected results isn't needed.
 - [ ] Nonce guide: more stacks if asked (ASP.NET Core, Laravel, SvelteKit, Nuxt, nginx in front of an app).
 - [ ] Other languages come from contributors (decided 2026-11-12): CONTRIBUTING.md explains how to add one (the
       message files, YAML translations, `yarn i18n:status`, the locale list).
@@ -162,7 +174,9 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
   - [x] 0.2.0 published by hand with the core's 0.2.0 (2026-12-02: the core and the CLI share one version, and every
         release publishes both). Its trusted publisher was set up the same day, before a version waited for it: if
         it expires (2 days without publishing), set it up again when the next version waits for approval.
-  - [ ] Make the `cli (24)` and `cli (22.0.0)` checks required on `main`, and disallow tokens on the package.
+  - [x] Make the `cli (24)` and `cli (22.0.0)` checks required on `main` (2026-12-02, with `core`, `core-oldest-node`
+        and `accepted`, which weren't either).
+  - [ ] Disallow tokens on the package (npm › Settings › Publishing access).
   - [ ] **The CLI's run fails when npm doesn't serve the new core yet** (2026-12-02, with 0.2.0): its pack job checks
         the CLI against the core from npm minutes after the core's run published it, while npm still reviews it, and
         has to be re-run by hand. Either wait in the job until `npm view @csp-explained/core@<version>` answers (every
