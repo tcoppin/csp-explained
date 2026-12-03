@@ -2,7 +2,7 @@ import { outdatedIssueUrl } from '../../config';
 import type { Translate } from '../../i18n';
 import type { VendorCheck } from '@csp-explained/core';
 import type { Vendor } from '@csp-explained/core/catalogue';
-import { allChecks, type RequirementResult, type RequirementVerdict, type Audience } from '@csp-explained/core/csp';
+import { decidingCheck, decidingDirective, reportingDirective, shownVerdict, type RequirementResult, type Audience } from '@csp-explained/core/csp';
 import { track } from '../../scripts/track';
 import { NewTabLink } from '../ui/NewTabLink';
 import { ToolPicker } from '../policy/ToolPicker';
@@ -20,27 +20,14 @@ interface Props {
 }
 
 function requirementText(t: Translate, r: RequirementResult): string {
-  const checks = r.verdict === 'reported' ? r.reportOnly : r.checks;
-  const check = checks.find((c) => c.match.verdict === r.verdict) ?? checks[0] ?? allChecks(r)[0];
-  const directive = check?.match.directive?.name ?? check?.match.requested ?? '';
+  const directive = decidingDirective(r) ?? '';
   if (r.verdict === 'allowed') {
-    const allowed = check?.match.matchedBy
-      ? t('vendors.requirement.allowed', { directive, source: check.match.matchedBy.raw })
-      : t('vendors.requirement.allowedUnrestricted');
-    return r.reported ? `${allowed}. ${alsoReported(t, r)}` : allowed;
+    const source = decidingCheck(r)?.match.matchedBy?.raw;
+    const allowed = source ? t('vendors.requirement.allowed', { directive, source }) : t('vendors.requirement.allowedUnrestricted');
+    return r.reported ? `${allowed}. ${t('vendors.requirement.alsoReported', { directive: reportingDirective(r) ?? '' })}` : allowed;
   }
   return t(`vendors.requirement.${r.verdict}`, { directive });
 }
-
-/** Allowed by the enforced policies, but a report-only one would still report it. */
-function alsoReported(t: Translate, r: RequirementResult): string {
-  const check = r.reportOnly.find((c) => c.match.verdict !== 'allowed');
-  return t('vendors.requirement.alsoReported', { directive: check?.match.directive?.name ?? check?.match.requested ?? '' });
-}
-
-/** How a requirement or a tool shows: allowed but reported looks like a report-only result. */
-const shown = (verdict: RequirementVerdict, reported: boolean): RequirementVerdict =>
-  verdict === 'allowed' && reported ? 'reported' : verdict;
 
 export function VendorChecker({ vendors, selected, checks, audience, onChange }: Props) {
   const t = useT();
@@ -68,10 +55,10 @@ export function VendorChecker({ vendors, selected, checks, audience, onChange }:
       {checks.length === 0 && <p class="muted">{t('vendors.none')}</p>}
 
       {checks.map(({ vendor, results, verdict, reported }) => (
-        <section key={vendor.id} class={`vendor-result verdict-border-${shown(verdict, reported)}`} aria-labelledby={`v-${vendor.id}`}>
+        <section key={vendor.id} class={`vendor-result verdict-border-${shownVerdict({ verdict, reported })}`} aria-labelledby={`v-${vendor.id}`}>
           <header>
             <h3 id={`v-${vendor.id}`}>{vendor.name}</h3>
-            <p class={`verdict verdict-${shown(verdict, reported)}`}>
+            <p class={`verdict verdict-${shownVerdict({ verdict, reported })}`}>
               {t(verdict === 'allowed' && reported ? 'vendors.verdict.allowedReported' : `vendors.verdict.${verdict}`)}
             </p>
           </header>
@@ -92,12 +79,12 @@ export function VendorChecker({ vendors, selected, checks, audience, onChange }:
 
           {(() => {
             // What needs doing first; what already works stays one click away.
-            const toFix = results.filter((r) => shown(r.verdict, r.reported) !== 'allowed');
-            const working = results.filter((r) => shown(r.verdict, r.reported) === 'allowed');
+            const toFix = results.filter((r) => shownVerdict(r) !== 'allowed');
+            const working = results.filter((r) => shownVerdict(r) === 'allowed');
             const list = (rs: RequirementResult[]) => (
               <ul class="requirements">
                 {rs.map((r, i) => (
-                  <li key={i} class={`req req-${shown(r.verdict, r.reported)}`}>
+                  <li key={i} class={`req req-${shownVerdict(r)}`}>
                     <span class="req-what">
                       {t(`resources.${r.requirement.type}`)} <code>{r.requirement.source}</code>
                     </span>

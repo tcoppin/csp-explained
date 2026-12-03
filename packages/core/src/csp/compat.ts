@@ -98,6 +98,40 @@ export function checkRequirement(parsed: ParseResult, req: Requirement, selfOrig
 /** Every policy's check, enforced ones first. */
 export const allChecks = (r: RequirementResult): PolicyCheck[] => [...r.checks, ...r.reportOnly];
 
+/** The report-only policy's check that would report the load, if one would. */
+export const reportingCheck = (r: RequirementResult): PolicyCheck | undefined => r.reportOnly.find((c) => c.match.verdict !== 'allowed');
+
+/**
+ * The check that decided a requirement's verdict: the policy that blocks the load (or needs the nonce), the
+ * report-only one that would report it, else the first that allows it.
+ */
+export function decidingCheck(r: RequirementResult): PolicyCheck | undefined {
+  if (r.verdict === 'reported') return reportingCheck(r);
+  return r.checks.find((c) => c.match.verdict === r.verdict) ?? allChecks(r)[0];
+}
+
+/** The directive a check names: the one that decided, or the one the resource asked for when none applies. */
+const directiveOf = (c: PolicyCheck | undefined) => c?.match.directive?.name ?? c?.match.requested;
+
+/**
+ * The directive that decided a requirement's verdict (`decidingCheck`). Undefined when the load is allowed because
+ * nothing restricts that kind of resource.
+ */
+export function decidingDirective(r: RequirementResult): string | undefined {
+  const check = decidingCheck(r);
+  return r.verdict === 'allowed' ? check?.match.directive?.name : directiveOf(check);
+}
+
+/** The directive of the report-only policy that would report the load, if one would. */
+export const reportingDirective = (r: RequirementResult): string | undefined => directiveOf(reportingCheck(r));
+
+/**
+ * The verdict as people should see it, for a requirement or a whole tool: a load the enforced policies allow but a
+ * report-only policy would report shows as reported, since the reports will come.
+ */
+export const shownVerdict = (r: { verdict: RequirementVerdict; reported: boolean }): RequirementVerdict =>
+  r.verdict === 'allowed' && r.reported ? 'reported' : r.verdict;
+
 export function checkRequirements(parsed: ParseResult, reqs: Requirement[], selfOrigin: string): RequirementResult[] {
   return reqs.map((r) => checkRequirement(parsed, r, selfOrigin));
 }

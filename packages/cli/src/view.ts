@@ -1,5 +1,5 @@
 import { patchedPolicies, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
-import { distinctIssues, issueLevel, type Audience, type ParseIssue, type RequirementResult } from '@csp-explained/core/csp';
+import { decidingDirective, distinctIssues, issueLevel, type Audience, type ParseIssue } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import { findingPlace, findingText, headerName, issueText, policyDiff, riskText, risksToCheck, summaryLine, toolNote } from '@csp-explained/core/reports';
 import type { CheckResult } from './check.ts';
@@ -41,16 +41,6 @@ export interface CheckView {
   findings: FindingView[];
   change?: { diff: string; policies: { header: string; text: string }[]; introduced: FindingView[] };
   result: { text: string; tone: Tone | 'never' };
-}
-
-/**
- * The rule that decided a requirement's verdict: the one that blocks (or would report) it, else the one that allows
- * it. Undefined when nothing restricts that kind of resource.
- */
-export function decidingDirective(r: RequirementResult): string | undefined {
-  const checks = r.verdict === 'reported' ? r.reportOnly : r.checks;
-  const check = checks.find((c) => c.match.verdict !== 'allowed') ?? checks[0];
-  return check?.match.directive?.name ?? (r.verdict === 'allowed' ? undefined : check?.match.requested);
 }
 
 /**

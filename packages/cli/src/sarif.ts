@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import type { SecurityFinding, VendorCheck } from '@csp-explained/core';
-import { directiveInfo, issueLevel, type Audience, type ParseIssue, type Policy, type Span } from '@csp-explained/core/csp';
+import { decidingCheck, decidingDirective, directiveInfo, issueLevel, type Audience, type ParseIssue, type Policy, type Span } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import type { CheckResult } from './check.ts';
-import { decidingDirective, findingViewer, type CheckView } from './view.ts';
+import { findingViewer, type CheckView } from './view.ts';
 
 /** The site's pages in the report's language: `https://csp-explained.com/fr/directives/script-src`. */
 const SITE = 'https://csp-explained.com';
@@ -115,7 +115,7 @@ export function sarifReport(result: CheckResult, view: CheckView, t: Translate, 
     const id = `tool/${v.verdict}`;
     const level: Level = result.blocked.includes(v) ? 'error' : 'warning';
     const first = v.results.find((r) => r.verdict === v.verdict);
-    const policyIndex = (v.verdict === 'reported' ? first?.reportOnly : first?.checks)?.find((c) => c.match.verdict !== 'allowed')?.policyIndex ?? 0;
+    const policyIndex = (first && decidingCheck(first)?.policyIndex) ?? 0;
     const message = [`${v.vendor.name}: ${text}.`, ...lines].join('\n');
     return {
       ruleId: id,

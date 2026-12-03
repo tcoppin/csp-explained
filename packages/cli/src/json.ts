@@ -1,10 +1,10 @@
 import type { SecurityFinding } from '@csp-explained/core';
 import { patchedPolicies } from '@csp-explained/core';
-import { issueLevel, type Audience } from '@csp-explained/core/csp';
+import { decidingDirective, issueLevel, type Audience } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import { headerName, issueText } from '@csp-explained/core/reports';
 import type { CheckResult } from './check.ts';
-import { decidingDirective, findingViewer, type CheckView } from './view.ts';
+import { findingViewer, type CheckView } from './view.ts';
 
 /**
  * The format's version. The JSON is an interface: renaming or removing a field, or changing what one means, is a

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkRequirements, probeFor, type Requirement } from './compat.ts';
+import { checkRequirement, checkRequirements, decidingCheck, decidingDirective, probeFor, reportingDirective, shownVerdict, type Requirement } from './compat.ts';
 import { parse } from './parser.ts';
 import { buildPatches } from './patch.ts';
 
@@ -148,5 +148,38 @@ describe('checkRequirements + buildPatches', () => {
     const results = checkRequirements(parsed, [vendor[0]!], SELF);
     expect(results[0]!.verdict).toBe('blocked');
     expect(buildPatches(parsed, results, SELF).map((p) => p.policyIndex)).toEqual([1]);
+  });
+});
+
+describe('decidingDirective and shownVerdict', () => {
+  const script: Requirement = { type: 'script', source: 'https://cdn.example.com', reason: 'test' };
+  const check = (policy: string) => checkRequirement(parse(policy), script, 'https://shop.example.com');
+
+  it('names the policy that blocks, not one that only needs the nonce', () => {
+    const r = check("script-src 'nonce-abcdefgh12345678' 'strict-dynamic' https://cdn.example.com, script-src 'self'");
+    expect(r.checks.map((c) => c.match.verdict)).toEqual(['needs-nonce', 'blocked']);
+    expect(r.verdict).toBe('blocked');
+    expect(decidingCheck(r)?.policyIndex).toBe(1);
+    expect(decidingDirective(r)).toBe('script-src');
+  });
+
+  it('names the fallback that decided, and nothing when nothing restricts the resource', () => {
+    expect(decidingDirective(check("default-src 'self'"))).toBe('default-src');
+    const unrestricted = check("img-src 'self'");
+    expect(unrestricted.verdict).toBe('allowed');
+    expect(decidingDirective(unrestricted)).toBeUndefined();
+  });
+
+  it('shows a load a report-only policy would report as reported, and names both rules', () => {
+    const r = check("Content-Security-Policy: script-src https://cdn.example.com\nContent-Security-Policy-Report-Only: default-src 'self'");
+    expect([r.verdict, r.reported, shownVerdict(r)]).toEqual(['allowed', true, 'reported']);
+    expect(decidingCheck(r)?.match.matchedBy?.raw).toBe('https://cdn.example.com');
+    expect(reportingDirective(r)).toBe('default-src');
+  });
+
+  it('decides by the report-only policy when there is no other', () => {
+    const r = check("Content-Security-Policy-Report-Only: script-src 'self'");
+    expect([r.verdict, shownVerdict(r), decidingDirective(r)]).toEqual(['reported', 'reported', 'script-src']);
+    expect(shownVerdict(check('script-src https://cdn.example.com'))).toBe('allowed');
   });
 });
