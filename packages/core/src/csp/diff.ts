@@ -1,4 +1,4 @@
-import { EFFECTIVE_DIRECTIVE, type ResourceType } from './directives.ts';
+import { directiveInfo, EFFECTIVE_DIRECTIVE, type ResourceType } from './directives.ts';
 import { resolve } from './fallback.ts';
 import { checkResource, ignoredSources, sourceApplies, type Verdict } from './matcher.ts';
 import type { Directive, Policy, SourceExpression } from './model.ts';
@@ -252,4 +252,53 @@ export function diffPolicies(before: Policy[], after: Policy[], selfOrigin: stri
     const nonce = nb.size > 0 && na.size > 0 ? ([...na].some((n) => nb.has(n)) ? 'same' : 'changed') : undefined;
     return { ...pair, status, modeChanged, deliveryChanged, directives, effective: effectiveChanges(b, a, selfOrigin), ...(nonce && { nonce }) };
   });
+}
+
+/** Something said about a policy as a whole, before its changes: a new or dropped policy, enforcement, delivery, nonce. */
+export type PolicyNotice =
+  | 'added'
+  | 'addedReportOnly'
+  | 'removed'
+  | 'reportOnlyNow'
+  | 'enforcedNow'
+  | 'toMeta'
+  | 'toHeader'
+  | 'bothReportOnly'
+  | 'nonceSame'
+  | 'nonceChanged';
+
+/** What a change does, ready to be said: notices first, then each kind of content, then the other rules. */
+export interface ChangeSummary {
+  notices: PolicyNotice[];
+  /**
+   * The kinds of content whose treatment changed, in the order of `URL_TYPES` then inline code. Kinds that change in
+   * exactly the same way share one entry (workers usually follow scripts): `change` is the first one's.
+   */
+  loads: { change: EffectiveChange; types: ResourceType[] }[];
+  /** Rules that don't decide where content loads from (navigation, reporting, Trusted Types, upgrades…), changed. */
+  others: DirectiveDiff[];
+}
+
+export function changeSummary(pair: PolicyDiff): ChangeSummary {
+  const notices: PolicyNotice[] = [];
+  if (pair.status === 'added') notices.push(pair.after?.reportOnly ? 'addedReportOnly' : 'added');
+  if (pair.status === 'removed') notices.push('removed');
+  if (pair.modeChanged) notices.push(pair.after?.reportOnly ? 'reportOnlyNow' : 'enforcedNow');
+  if (pair.deliveryChanged) notices.push(pair.after?.origin === 'meta' ? 'toMeta' : 'toHeader');
+  if (pair.before?.reportOnly && pair.after?.reportOnly) notices.push('bothReportOnly');
+  if (pair.nonce) notices.push(pair.nonce === 'same' ? 'nonceSame' : 'nonceChanged');
+
+  const sources = pair.effective.filter((c) => c.kind === 'sources').sort((a, b) => URL_TYPES.indexOf(a.type) - URL_TYPES.indexOf(b.type));
+  const verdicts = pair.effective.filter((c) => c.kind === 'verdict');
+  const loads = new Map<string, ChangeSummary['loads'][number]>();
+  for (const change of [...sources, ...verdicts]) {
+    const { type, ...rest } = change;
+    const key = JSON.stringify(rest);
+    const load = loads.get(key);
+    if (load) load.types.push(type);
+    else loads.set(key, { change, types: [type] });
+  }
+
+  const others = pair.directives.filter((d) => d.status !== 'unchanged' && directiveInfo(d.name)?.category !== 'fetch');
+  return { notices, loads: [...loads.values()], others };
 }

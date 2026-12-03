@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diffDirectives, diffPolicies, effectiveChanges, pairPolicies } from './diff.ts';
+import { changeSummary, diffDirectives, diffPolicies, effectiveChanges, pairPolicies } from './diff.ts';
 import { parse, parseSinglePolicy } from './parser.ts';
 
 const SELF = 'https://shop.example.com';
@@ -143,5 +143,40 @@ describe('diffPolicies', () => {
 
   it('marks a policy added when the before side had none', () => {
     expect(diffPolicies([], parse("default-src 'self'").policies, SELF).map((d) => d.status)).toEqual(['added']);
+  });
+});
+
+describe('changeSummary', () => {
+  const ORIGIN = 'https://shop.example.com';
+  const summary = (before: string, after: string, i = 0) => changeSummary(diffPolicies(parse(before).policies, parse(after).policies, ORIGIN)[i]!);
+
+  it('says what changed about the policy as a whole', () => {
+    const enforced = "Content-Security-Policy: default-src 'self'";
+    const reportOnly = "Content-Security-Policy-Report-Only: default-src 'self'";
+    expect(summary(enforced, reportOnly).notices).toEqual(['reportOnlyNow']);
+    expect(summary(reportOnly, enforced).notices).toEqual(['enforcedNow']);
+    expect(summary(reportOnly, reportOnly).notices).toEqual(['bothReportOnly']);
+    expect(summary(enforced, `<meta http-equiv="Content-Security-Policy" content="default-src 'self'">`).notices).toEqual(['toMeta']);
+    expect(summary(enforced, enforced).notices).toEqual([]);
+  });
+
+  it('says whether the nonce changed between two page loads, as it should', () => {
+    const page = (nonce: string) => `script-src 'nonce-${nonce}' 'strict-dynamic'`;
+    expect(summary(page('abcdefgh12345678'), page('zyxwvuts87654321')).notices).toEqual(['nonceChanged']);
+    expect(summary(page('abcdefgh12345678'), page('abcdefgh12345678')).notices).toEqual(['nonceSame']);
+  });
+
+  it('puts kinds of content that change the same way in one entry, in the usual order', () => {
+    const { loads } = summary("default-src 'self'", "default-src 'self'; img-src 'self' https://cdn.example.com; script-src 'self' https://cdn.example.com");
+    expect(loads.map((l) => l.types)).toEqual([['script', 'worker'], ['img']]);
+  });
+
+  it('lists the rules that are not about loading content apart, and only those that changed', () => {
+    const { others, loads } = summary("default-src 'self'; frame-ancestors 'none'", "default-src 'self'; frame-ancestors 'self'; upgrade-insecure-requests");
+    expect(others.map((d) => [d.name, d.status])).toEqual([
+      ['frame-ancestors', 'changed'],
+      ['upgrade-insecure-requests', 'added'],
+    ]);
+    expect(loads).toEqual([]);
   });
 });

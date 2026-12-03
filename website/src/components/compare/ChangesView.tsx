@@ -1,5 +1,5 @@
 import { explainSource, type ContentBundle } from '@csp-explained/core/explanations';
-import { classify, directiveInfo, URL_TYPES, type DirectiveDiff, type EffectiveChange, type PolicyDiff, type Audience } from '@csp-explained/core/csp';
+import { changeSummary, classify, type DirectiveDiff, type EffectiveChange, type PolicyDiff, type PolicyNotice, type Audience } from '@csp-explained/core/csp';
 import { highlightClass } from '../policy/PolicyView';
 import { useT } from '../ui/i18n';
 
@@ -89,22 +89,6 @@ function ChangeRow({ change, label, audience, content }: { change: EffectiveChan
   );
 }
 
-/** Kinds of content that change in exactly the same way share a row (workers usually follow scripts). */
-function grouped(changes: EffectiveChange[]) {
-  const groups = new Map<string, { change: EffectiveChange; types: EffectiveChange['type'][] }>();
-  for (const change of changes) {
-    const { type, ...rest } = change;
-    const key = JSON.stringify(rest);
-    const group = groups.get(key);
-    if (group) group.types.push(type);
-    else groups.set(key, { change, types: [type] });
-  }
-  return [...groups.values()];
-}
-
-/** Rules that don't decide where content loads from: navigation, reporting, Trusted Types, upgrades... */
-const isOther = (d: DirectiveDiff) => d.status !== 'unchanged' && directiveInfo(d.name)?.category !== 'fetch';
-
 function OtherRow({ d, content }: { d: DirectiveDiff; content: ContentBundle }) {
   const t = useT();
   const added = d.values.filter((v) => v.status === 'added').map((v) => v.raw);
@@ -134,17 +118,8 @@ function OtherRow({ d, content }: { d: DirectiveDiff; content: ContentBundle }) 
   );
 }
 
-/** Notices about the policy as a whole: a new or dropped policy, enforcement, delivery. */
-export function pairNotices(pair: PolicyDiff): string[] {
-  const notes: string[] = [];
-  if (pair.status === 'added') notes.push(pair.after?.reportOnly ? 'compare.notice.addedReportOnly' : 'compare.notice.added');
-  if (pair.status === 'removed') notes.push('compare.notice.removed');
-  if (pair.modeChanged) notes.push(pair.after?.reportOnly ? 'compare.notice.reportOnlyNow' : 'compare.notice.enforcedNow');
-  if (pair.deliveryChanged) notes.push(pair.after?.origin === 'meta' ? 'compare.notice.toMeta' : 'compare.notice.toHeader');
-  if (pair.before?.reportOnly && pair.after?.reportOnly) notes.push('compare.notice.bothReportOnly');
-  if (pair.nonce) notes.push(pair.nonce === 'same' ? 'compare.notice.nonceSame' : 'compare.notice.nonceChanged');
-  return notes;
-}
+/** Notices that say what is expected rather than a change to look at. */
+const QUIET = new Set<PolicyNotice>(['bothReportOnly', 'nonceChanged']);
 
 interface Props {
   pair: PolicyDiff;
@@ -155,24 +130,21 @@ interface Props {
 /** What a change does, in plain words: per kind of content, then the other rules. */
 export function ChangesView({ pair, audience, content }: Props) {
   const t = useT();
-  const loads = pair.effective.filter((c) => c.kind === 'sources').sort((a, b) => URL_TYPES.indexOf(a.type) - URL_TYPES.indexOf(b.type));
-  const behaviours = pair.effective.filter((c) => c.kind === 'verdict');
-  const others = pair.directives.filter(isOther);
-  const notices = pairNotices(pair);
+  const { notices, loads, others } = changeSummary(pair);
 
   return (
     <div class="changes">
-      {notices.map((key) => (
-        <p key={key} class={`notice${key.endsWith('bothReportOnly') || key.endsWith('nonceChanged') ? ' notice-quiet' : ''}`}>
-          {t(key)}
+      {notices.map((notice) => (
+        <p key={notice} class={`notice${QUIET.has(notice) ? ' notice-quiet' : ''}`}>
+          {t(`compare.notice.${notice}`)}
         </p>
       ))}
       {pair.effective.length === 0 && others.length === 0 && <p>{t('compare.changes.nothing')}</p>}
-      {(loads.length > 0 || behaviours.length > 0) && (
+      {loads.length > 0 && (
         <table class="allow-map change-map">
           <caption class="visually-hidden">{t('compare.changes.loadsTitle')}</caption>
           <tbody>
-            {grouped([...loads, ...behaviours]).map(({ change, types }) => (
+            {loads.map(({ change, types }) => (
               <ChangeRow
                 key={change.type}
                 change={change}
