@@ -24,6 +24,7 @@
     "ignored-in-meta": "« {directive} » est ignorée quand la politique est définie par une balise <meta>. Elle ne fonctionne que dans un en-tête HTTP.",
     "missing-quotes": "« {value} » dans {directive} doit s'écrire entre apostrophes ('{value}'). Sans elles, le navigateur le prend pour un nom de site.",
     "invalid-source": "« {value} » dans {directive} n'est pas une valeur valide : les navigateurs l'ignorent.",
+    "invalid-idn": "« {value} » dans {directive} contient un nom de domaine écrit sous sa forme encodée (« xn--… ») qui n'est pas valide. Les navigateurs qui suivent la norme des URL l'ignorent, d'autres peuvent encore l'utiliser : vérifiez comment l'adresse est écrite.",
     "ignored-query": "Les navigateurs ignorent la fin de « {value} » ({directive}), à partir du premier « ? » ou « # ». Le reste de l'adresse fonctionne : vous pouvez supprimer cette fin.",
     "none-with-other-sources": "{directive} contient 'none' avec d'autres valeurs ; 'none' est alors ignoré.",
     "report-only-in-meta": "Une politique en mode rapport seul ne peut pas être définie par une balise <meta> ; les navigateurs ignorent celle-ci.",
@@ -161,6 +162,7 @@
     "src-http": {"resource": "{value} dans {directive} est chargé sans chiffrement (http://) : n'importe qui sur le réseau pourrait le modifier. Utilisez l'adresse en https://.", "report": "Les rapports de violation sont envoyés à {value} sans chiffrement (http://) : ils pourraient être lus ou modifiés en route. Utilisez l'adresse en https://."}
   },
   "findings": {
+    "check-failed": "Une des vérifications de CSP Evaluator, l'outil de Google, n'a pas pu s'exécuter sur cette politique : certaines faiblesses peuvent manquer à cette revue.",
     "script-unsafe-inline": "'unsafe-inline' dans {directive} laisse s'exécuter tout script ou gestionnaire d'événement injecté dans la page, ce qui retire l'essentiel de la protection contre le XSS. Les nonces ou les hashes autorisent votre propre code dans la page sans lui.",
     "script-unsafe-hashes": "'unsafe-hashes' dans {directive} autorise les gestionnaires d'événements dont le hash est listé. Plus sûr que 'unsafe-inline', mais ces gestionnaires restent ; les déplacer dans des fichiers de script supprime le besoin.",
     "script-unsafe-eval": "'unsafe-eval' dans {directive} permet à la page de transformer du texte en code (eval(), new Function()) : des données injectées peuvent finir par s'exécuter. Gardez-le seulement si un outil indispensable l'exige.",

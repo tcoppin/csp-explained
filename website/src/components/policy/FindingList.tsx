@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import type { SecurityFinding } from '@csp-explained/core';
-import { findingText } from '@csp-explained/core/reports';
+import { findingPlace, findingText } from '@csp-explained/core/reports';
 import { useT } from '../ui/i18n';
 
 interface Props {
@@ -27,7 +27,7 @@ export function FindingList({ findings, tag, action, text }: Props) {
               {t(`report.security.level.${f.level}`)}
               {f.maybe && ` (${t('report.security.maybe')})`}
             </span>
-            <code>{[f.directive, f.value].filter(Boolean).join(' ')}</code>
+            {findingPlace(f) && <code>{findingPlace(f)}</code>}
             {label && <span class="tag">{label}</span>}
             <span class="desc">
               {text ? text(f) : findingText(t, f)}

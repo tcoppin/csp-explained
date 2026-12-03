@@ -24,6 +24,7 @@
     "ignored-in-meta": "\"{directive}\" is ignored when the policy is set with a <meta> tag. It only works as an HTTP header.",
     "missing-quotes": "\"{value}\" in {directive} should be written with quotes ('{value}'). Without them the browser treats it as a website name.",
     "invalid-source": "\"{value}\" in {directive} isn't a valid value, so browsers ignore it.",
+    "invalid-idn": "\"{value}\" in {directive} has a domain name written in its encoded form (\"xn--…\") that isn't valid. Browsers that follow the URL standard ignore it, others may still use it: check how the address is written.",
     "ignored-query": "Browsers ignore everything from the first \"?\" or \"#\" in \"{value}\" ({directive}). The rest of the address still works, so you can delete that part.",
     "none-with-other-sources": "{directive} contains 'none' together with other values; 'none' is then ignored.",
     "report-only-in-meta": "Report-only policies can't be set with a <meta> tag; browsers ignore this one.",
@@ -161,6 +162,7 @@
     "src-http": {"resource": "{value} in {directive} is loaded without encryption (http://), so anyone on the network could change it. Use the https:// address.", "report": "Violation reports are sent to {value} without encryption (http://), so they could be read or changed on the way. Use the https:// address."}
   },
   "findings": {
+    "check-failed": "One of the checks of Google's CSP Evaluator couldn't run on this policy, so some weaknesses may be missing from this review.",
     "script-unsafe-inline": "'unsafe-inline' in {directive} lets any injected inline script or event handler run, which removes most of the protection against XSS. Nonces or hashes allow your own inline code without it.",
     "script-unsafe-hashes": "'unsafe-hashes' in {directive} allows the inline event handlers whose hashes are listed. Safer than 'unsafe-inline', but those handlers remain; moving them into script files removes the need.",
     "script-unsafe-eval": "'unsafe-eval' in {directive} lets the page turn text into code (eval(), new Function()), so injected data can end up running. Keep it only if a tool you need requires it.",

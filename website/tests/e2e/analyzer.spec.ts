@@ -353,6 +353,20 @@ test("Optimizely's account ID goes after its fixed letter, with a wildcard for t
   await expect(card).not.toContainText('https://*.cdn.optimizely.com');
 });
 
+test("an encoded domain name that isn't valid is a thing to check, heard with its address and in its explanation", async ({ page }) => {
+  await openAnalyzer(page);
+  const value = 'https://xn--a.example';
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(`script-src 'self' ${value}; object-src 'none'; base-uri 'none'`);
+  const message = said('issues.invalid-idn', { value, directive: 'script-src' });
+  const heard = (await readAloud(page, '.issue-list')).join(' ');
+  expect(heard).toMatch(/Check.*script-src https:\/\/xn--a\.example/);
+  expect(heard).toContain(message);
+  // The directive is marked, and picking the value says what is wrong with it.
+  await expect(page.locator('.policy .flag').first()).toBeVisible();
+  await page.locator('.policy').getByRole('button', { name: value }).click();
+  await expect(page.locator('#explanation')).toContainText(message);
+});
+
 test("an address with a query still allows its tool, and the part browsers ignore is said", async ({ page, isMobile }) => {
   await openAnalyzer(page);
   const value = 'https://static.cloudflareinsights.com/beacon.min.js?token=abc';

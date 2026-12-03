@@ -21,6 +21,7 @@ export interface SecurityFinding {
   level: Level;
   /** True when the evaluator is unsure (e.g. "possible bypass"). */
   maybe: boolean;
+  /** Empty for a finding about the whole policy (`check-failed`). */
   directive: string;
   value?: string;
   /** The evaluator's own description, in English; shown only when we have no message for the finding (`findingKey`). */
@@ -66,7 +67,8 @@ const idOf = (type: Type) => (Type[type] ?? String(type)).toLowerCase().replace(
  * Rebuilds the policy without the values our parser found invalid (we report those ourselves), nor the hosts this
  * runtime's `new URL()` can't read: some of the evaluator's checks pass every value to it, and one that throws loses
  * the check's findings for every other value. Runtimes don't read hosts alike (Node rejects `xn--a.example`, Chromium
- * and WebKit accept it), so without this a policy could have findings in a browser and none in Node.
+ * and WebKit accept it), so without this a policy could have findings in a browser and none in Node. The parser says
+ * what is wrong with such a host (`invalid-idn`).
  */
 function sanitized(policy: Policy): string {
   return policy.directives
@@ -86,19 +88,23 @@ function readable(value: string): boolean {
   return invalidIdnLabel(/^[^/:?#]*/.exec(host)?.[0] ?? '') === undefined;
 }
 
-/** Like CspEvaluator.evaluate(), but one failing check doesn't discard the others. */
-function runChecks(csp: Csp): Finding[] {
+/**
+ * Like CspEvaluator.evaluate(), but one failing check doesn't discard the others: the number that failed is returned
+ * with the findings, so the review can say that some may be missing.
+ */
+function runChecks(csp: Csp): { findings: Finding[]; failed: number } {
   const evaluator = new CspEvaluator(csp);
   const findings: Finding[] = [];
+  let failed = 0;
   const effective = csp.getEffectiveCsp(evaluator.version, findings);
   for (const check of DEFAULT_CHECKS) {
     try {
       findings.push(...check(effective));
     } catch {
-      // A check crashed on unusual input; keep the other findings.
+      failed++;
     }
   }
-  return findings;
+  return { findings, failed };
 }
 
 /**
@@ -179,7 +185,20 @@ export function evaluateSecurity(parsed: Pick<ParseResult, 'policies'>): Securit
     findings.push(...changedHands);
     // The evaluator would only call such a domain "no known bypass"; ours says what happened instead.
     const known = (f: Finding) => changedHands.some((c) => c.directive === f.directive && c.value === f.value);
-    for (const f of runChecks(csp).filter((f) => !outdated(f) && !known(f))) {
+    const checked = runChecks(csp);
+    // A check that crashed on something we didn't foresee: say so, rather than let its findings go missing quietly.
+    if (checked.failed > 0) {
+      findings.push({
+        id: 'check-failed',
+        level: 'info',
+        maybe: false,
+        directive: '',
+        description: `${checked.failed} of CSP Evaluator's checks couldn't run on this policy: some findings may be missing.`,
+        policyIndex,
+        reportOnly: policy.reportOnly,
+      });
+    }
+    for (const f of checked.findings.filter((f) => !outdated(f) && !known(f))) {
       const key = `${f.type}|${f.directive}|${f.value ?? ''}`;
       if (seen.has(key)) continue;
       seen.add(key);

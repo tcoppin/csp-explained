@@ -4,7 +4,7 @@ import { localePath, type Locale, type Translate } from '../../i18n';
 import { patchedPolicies, type Analysis, type SecurityFinding } from '@csp-explained/core';
 import type { DirectiveDoc } from '@csp-explained/core/explanations';
 import type { Audience } from '@csp-explained/core/csp';
-import { deploySnippet, headerName, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, type Target, findingText, summaryLine, toolNote } from '@csp-explained/core/reports';
+import { deploySnippet, headerName, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, type Target, findingPlace, findingText, summaryLine, toolNote } from '@csp-explained/core/reports';
 import type { ExportOptions } from '../../lib/reports/export';
 import { documentFile, printDocument } from '../ui/document';
 // Applied to the page for printing, and written into the .html file as text (the paper itself: ui/document.css).
@@ -44,7 +44,8 @@ function Code({ caption, text }: { caption: string; text: string }) {
   );
 }
 
-function Findings({ t, findings, analysis }: { t: Translate; findings: SecurityFinding[]; analysis: Analysis }) {
+/** The findings of a saved or printed report (exported for its test). */
+export function Findings({ t, findings, analysis }: { t: Translate; findings: SecurityFinding[]; analysis: Analysis }) {
   const multiple = analysis.parsed.policies.length > 1;
   return (
     <ul class="doc-findings">
@@ -56,7 +57,7 @@ function Findings({ t, findings, analysis }: { t: Translate; findings: SecurityF
               {t(`report.security.level.${f.level}`)}
               {f.maybe && ` (${t('report.security.maybe')})`}
             </strong>{' '}
-            <code>{[f.directive, f.value].filter(Boolean).join(' ')}</code>
+            {findingPlace(f) && <code>{findingPlace(f)}</code>}
             {multiple && <span class="doc-tag"> {t('analyzer.policy', { index: f.policyIndex + 1 })}</span>}
             <br />
             {findingText(t, f)}

@@ -1,7 +1,7 @@
 import { patchedPolicies, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
 import { distinctIssues, issueLevel, type Audience, type ParseIssue, type RequirementResult } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { findingText, headerName, issueText, policyDiff, riskText, risksToCheck, summaryLine, toolNote } from '@csp-explained/core/reports';
+import { findingPlace, findingText, headerName, issueText, policyDiff, riskText, risksToCheck, summaryLine, toolNote } from '@csp-explained/core/reports';
 import type { CheckResult } from './check.ts';
 
 /** How a line reads: fine, to look at, or failing. Shown by a mark and words, and by colour on a terminal. */
@@ -53,10 +53,13 @@ export function decidingDirective(r: RequirementResult): string | undefined {
   return check?.match.directive?.name ?? (r.verdict === 'allowed' ? undefined : check?.match.requested);
 }
 
-/** The findings this voice lists: plain risks for everyone, all but notes for developers, everything for security. */
+/**
+ * The findings this voice lists: plain risks for everyone, all but notes for developers (except the one saying the
+ * review may be incomplete), everything for security.
+ */
 function shownFindings(findings: SecurityFinding[], audience: Audience): SecurityFinding[] {
   if (audience === 'simple') return risksToCheck(findings);
-  return audience === 'security' ? findings : findings.filter((f) => f.level !== 'info');
+  return audience === 'security' ? findings : findings.filter((f) => f.level !== 'info' || f.id === 'check-failed');
 }
 
 /** How each finding is said, in this voice. */
@@ -69,7 +72,7 @@ export function findingViewer(result: CheckResult, t: Translate, audience: Audie
     return {
       finding: f,
       level: t(`report.security.level.${f.level}`) + (f.maybe ? ` (${t('report.security.maybe')})` : ''),
-      where: [f.directive, f.value].filter(Boolean).join(' '),
+      where: findingPlace(f),
       ...(several && { policy: t('analyzer.policy', { index: f.policyIndex + 1 }) + (f.reportOnly ? `, ${t('analyzer.reportOnlyShort')}` : '') }),
       text: (audience === 'simple' ? riskText(t, f, 'simple') : findingText(t, f)) + (note ? ` ${note}` : ''),
       tone: failing.has(f) ? 'bad' : f.level === 'info' ? 'good' : 'warn',

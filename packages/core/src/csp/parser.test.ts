@@ -27,6 +27,18 @@ describe('parse', () => {
     expect(codes(`style-src 'sha384-${'A'.repeat(64)}' 'sha512-${'A'.repeat(86)}=='`)).toEqual([]);
   });
 
+  it("flags a domain name whose encoded form (xn--) isn't valid, and keeps the valid ones quiet", () => {
+    for (const value of ['https://xn--a.example', 'xn--zz.example', 'https://cdn.xn--.example', '*.xn--a.example:443/x']) {
+      expect(codes(`script-src ${value}`), value).toEqual(['invalid-idn']);
+    }
+    for (const value of ['https://xn--bcher-kva.example', 'xn--mnchen-3ya.de', 'https://xn--ls8h.example', 'https://example.com']) {
+      expect(codes(`script-src ${value}`), value).toEqual([]);
+    }
+    const [issue] = parse("img-src 'self' https://xn--a.example").issues;
+    expect(issue).toMatchObject({ directive: 'img-src', value: 'https://xn--a.example' });
+    expect(issueLevel(issue!)).toBe('check');
+  });
+
   it('flags directives a Report-Only policy ignores', () => {
     const p = parse('Content-Security-Policy-Report-Only: default-src https:; sandbox allow-scripts; upgrade-insecure-requests');
     expect(p.issues.filter((i) => i.code === 'ignored-in-report-only').map((i) => i.directive)).toEqual(['sandbox', 'upgrade-insecure-requests']);

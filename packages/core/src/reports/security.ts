@@ -19,6 +19,14 @@ export function summaryLine(t: Translate, findings: SecurityFinding[]): string {
   return t(info > 0 ? 'report.security.summaryNotes' : 'report.security.summary', { ...levels, info });
 }
 
+/**
+ * Where a finding is, as the reports name it (`script-src 'unsafe-inline'`): empty for one about the whole policy
+ * (`check-failed`), which then has no place to show.
+ */
+export function findingPlace(f: Pick<SecurityFinding, 'directive' | 'value'>): string {
+  return f.directive ? [f.directive, f.value].filter(Boolean).join(' ') : '';
+}
+
 /** Our explanation of a finding, or the evaluator's English one for a kind we don't know yet. */
 export function findingText(t: Translate, f: SecurityFinding): string {
   const key = `findings.${findingKey(f)}`;
@@ -68,12 +76,12 @@ export function risksToCheck(findings: SecurityFinding[]): SecurityFinding[] {
 
 function line(f: SecurityFinding, t: Translate, multiplePolicies: boolean, a: Analysis): string {
   const level = t(`report.security.level.${f.level}`) + (f.maybe ? ` (${t('report.security.maybe')})` : '');
-  const where = [f.directive, f.value].filter(Boolean).join(' ');
+  const where = findingPlace(f);
   const policy = multiplePolicies
     ? ` [${t('analyzer.policy', { index: f.policyIndex + 1 })}${f.reportOnly ? `, ${t('analyzer.reportOnlyShort')}` : ''}]`
     : '';
   const note = toolNote(t, f, a);
-  return `- **${level}** \`${where}\`${policy}: ${findingText(t, f)}${note ? ` ${note}` : ''}`;
+  return `- **${level}**${where ? ` \`${where}\`` : ''}${policy}: ${findingText(t, f)}${note ? ` ${note}` : ''}`;
 }
 
 /** Markdown review: findings in the current policy and those the proposed change would add. */

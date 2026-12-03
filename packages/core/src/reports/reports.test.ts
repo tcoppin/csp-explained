@@ -275,8 +275,9 @@ describe('findingKey', () => {
   });
 
   it('has no message for a finding that never happens', () => {
-    // Our parser drops these values before the evaluator sees them; the messages stay in case it changes.
-    const unreachable = ['invalid-keyword.invalid', 'nonce-charset'];
+    // Our parser drops these values before the evaluator sees them; the messages stay in case it changes. A check
+    // that crashes has no known policy left to cause it (csp/security-failed-check.test.ts makes one crash).
+    const unreachable = ['invalid-keyword.invalid', 'nonce-charset', 'check-failed'];
     const messages = t.keys('findings').flatMap((k) => (t.has(k) ? [k] : t.keys(k))).map((k) => k.slice('findings.'.length));
     expect(messages.filter((k) => !produced.has(k) && !unreachable.includes(k))).toEqual([]);
   });

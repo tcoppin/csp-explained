@@ -12,7 +12,11 @@ export function textReport(view: CheckView, t: Translate, colour: boolean): stri
   const label = (label: string, text: string) => t('cli.check.label', { label, text });
   const out: string[] = [];
   const heading = (text: string) => out.push('', paint('bold', text));
-  const finding = (f: FindingView) => `  ${marked(f.tone, label(f.level, f.where + (f.policy ? ` [${f.policy}]` : '')))}\n    ${f.text}`;
+  const finding = (f: FindingView) => {
+    // A finding about the whole policy (`check-failed`) has no place to name.
+    const at = [f.where, f.policy && `[${f.policy}]`].filter(Boolean).join(' ');
+    return `  ${marked(f.tone, at ? label(f.level, at) : f.level)}\n    ${f.text}`;
+  };
 
   if (view.reportOnly) out.push(paint('warn', view.reportOnly.replace(/`/g, '')));
 

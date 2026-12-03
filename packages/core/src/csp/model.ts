@@ -65,6 +65,7 @@ export type IssueCode =
   | 'missing-quotes'
   | 'invalid-source'
   | 'ignored-query'
+  | 'invalid-idn'
   | 'none-with-other-sources'
   | 'report-only-in-meta'
   | 'empty-directive'

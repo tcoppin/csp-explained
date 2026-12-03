@@ -13,7 +13,7 @@ const code = (text: string) => (text.includes('`') ? `\`\` ${text} \`\`` : `\`${
  */
 export function markdownReport(view: CheckView, t: Translate, version: string): string {
   const label = (label: string, text: string) => t('cli.check.label', { label, text });
-  const finding = (f: FindingView) => `- ${MARK[f.tone]} ${label(`**${f.level}** ${code(f.where)}${f.policy ? ` [${plain(f.policy)}]` : ''}`, plain(f.text))}`;
+  const finding = (f: FindingView) => `- ${MARK[f.tone]} ${label(`**${f.level}**${f.where ? ` ${code(f.where)}` : ''}${f.policy ? ` [${plain(f.policy)}]` : ''}`, plain(f.text))}`;
   const { result } = view;
   const out: string[] = [`## ${t('cli.check.title')}`, '', result.tone === 'never' ? `**${result.text}**` : `**${MARK[result.tone]} ${plain(result.text)}**`];
 

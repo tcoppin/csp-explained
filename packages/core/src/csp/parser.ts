@@ -1,3 +1,4 @@
+import { invalidIdnLabel } from './idn.ts';
 import { directiveInfo, KEYWORDS, NONCE_PLACEHOLDER } from './directives.ts';
 import type {
   Directive,
@@ -224,6 +225,8 @@ function collectValueIssues(d: Directive, policyIndex: number, issues: ParseIssu
     } else if (v.kind === 'host' && KEYWORDS.has(`'${v.value}'`)) {
       // `self` without quotes is parsed by browsers as a host named "self".
       issues.push({ code: 'missing-quotes', policyIndex, directive: d.name, value: v.raw, span: v.span });
+    } else if (v.kind === 'host' && v.host && invalidIdnLabel(v.host.host)) {
+      issues.push({ code: 'invalid-idn', policyIndex, directive: d.name, value: v.raw, span: v.span });
     } else if (withoutQuery(v) !== v.value) {
       issues.push({ code: 'ignored-query', policyIndex, directive: d.name, value: v.raw, span: v.span });
     }
