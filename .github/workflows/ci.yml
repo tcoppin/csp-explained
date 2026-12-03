@@ -88,6 +88,10 @@ jobs:
           cache: yarn
       - run: yarn install --immutable
       - run: yarn core:check --out core.tgz
+        # The container runs as root, but its $HOME belongs to pwuser, and Firefox won't start as root in another
+        # user's home (Playwright's own advice).
+        env:
+          HOME: /root
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: core-package
