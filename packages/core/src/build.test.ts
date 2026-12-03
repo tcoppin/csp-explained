@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { askedFor, baselinePolicy, buildPolicy, customContribution, isValidSource, siteContribution, withHashes, type Contribution } from './build.ts';
-import { requirementsOf } from './catalogue/requirements.ts';
+import { askedFor, baselinePolicy, buildPolicy, customContribution, groupPlaced, isValidSource, placedOutcome, siteContribution, vendorContribution, withHashes, type Contribution } from './build.ts';
 import { parseVendor } from './loader/schema.ts';
 import { parse } from './csp/parser.ts';
 
@@ -10,10 +9,7 @@ const SELF = 'https://shop.example.com';
 
 const vendor = (id: string): Contribution => {
   const v = parseVendor(readFileSync(join(import.meta.dirname, '../../../catalogue/vendors', `${id}.yaml`), 'utf8'));
-  return {
-    by: { kind: 'vendor', id: v.id, label: v.name },
-    requirements: v.features.filter((f) => f.default).flatMap(requirementsOf),
-  };
+  return vendorContribution({ vendor: v, features: v.features.filter((f) => f.default) });
 };
 
 const directive = (text: string, name: string) => parse(text).policies[0]!.directives.find((d) => d.name === name);
@@ -199,5 +195,29 @@ describe('withHashes', () => {
   it("doesn't allow style attributes that a report-only policy reports", () => {
     const fixed = withHashes("Content-Security-Policy-Report-Only: style-src 'self'", [{ kind: 'style', source: HASH }], SELF);
     expect(fixed.styleAttributes).toBe(false);
+  });
+});
+
+describe('placedOutcome and groupPlaced', () => {
+  const outcomes = (base: string, contributions: Contribution[]) => buildPolicy(base, contributions, SELF).requirements.map((p) => [p.result.requirement.source, placedOutcome(p)]);
+
+  it('says where a value went, or what already allows it', () => {
+    expect(outcomes("default-src 'self'", [siteContribution(['data-images'])])).toEqual([['data:', { kind: 'added', directive: 'img-src' }]]);
+    expect(outcomes("default-src 'self'; img-src 'self' data:", [siteContribution(['data-images'])])).toEqual([['data:', { kind: 'allowed', source: 'data:' }]]);
+    expect(outcomes("script-src 'self'", [siteContribution(['data-images'])])).toEqual([['data:', { kind: 'unrestricted' }]]);
+  });
+
+  it('says inline code needs the nonce, or a hash of its own when the policy lists hashes but no nonce', () => {
+    expect(outcomes("script-src 'nonce-abcdefgh12345678' 'strict-dynamic'", [siteContribution(['inline-scripts'])])).toEqual([["'unsafe-inline'", { kind: 'needs-nonce' }]]);
+    expect(outcomes("script-src 'self' 'sha256-abc='", [siteContribution(['inline-scripts'])])).toEqual([["'unsafe-inline'", { kind: 'needs-hash' }]]);
+  });
+
+  it('puts the addresses of one kind of resource with the same outcome on one line', () => {
+    const built = buildPolicy(baselinePolicy('allowlist'), [vendor('hotjar')], SELF);
+    const connect = groupPlaced(built.requirements).filter((g) => g.type === 'connect');
+    expect(connect).toHaveLength(1);
+    expect(connect[0]!.outcome).toEqual({ kind: 'added', directive: 'connect-src' });
+    expect(connect[0]!.sources).toEqual([...new Set(connect[0]!.placed.map((p) => p.result.requirement.source))]);
+    expect(connect[0]!.sources.length).toBeGreaterThan(1);
   });
 });

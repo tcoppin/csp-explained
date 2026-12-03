@@ -1,7 +1,7 @@
-import { fieldValues, resolveVendor, requirementsOf } from '@csp-explained/core/catalogue';
+import { fieldValues, resolveVendor } from '@csp-explained/core/catalogue';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Translate } from '../../i18n';
-import { DEFAULT_ORIGIN, baselinePolicy, buildPolicy, customContribution, siteContribution, type Contribution, type CustomTool, type HashableNeed, type SiteHashes, type SiteNeed } from '@csp-explained/core';
+import { DEFAULT_ORIGIN, baselinePolicy, buildPolicy, customContribution, siteContribution, vendorContribution, type Contribution, type CustomTool, type HashableNeed, type SiteHashes, type SiteNeed } from '@csp-explained/core';
 import type { ContentBundle } from '@csp-explained/core/explanations';
 import type { Audience } from '@csp-explained/core/csp';
 import { track } from '../../scripts/track';
@@ -55,10 +55,7 @@ export function useBuilder(content: ContentBundle, t: Translate) {
   const built = useMemo(() => {
     const contributions: Contribution[] = [
       { ...siteContribution(needs, hashes), by: { kind: 'site', id: 'site', label: t('build.site.you') } },
-      ...picked.map((v) => ({
-        by: { kind: 'vendor' as const, id: v.id, label: v.name },
-        requirements: v.features.filter((f) => vendors[v.id]?.includes(f.id)).flatMap(requirementsOf),
-      })),
+      ...picked.map((vendor) => vendorContribution({ vendor, features: vendor.features.filter((f) => vendors[vendor.id]?.includes(f.id)) })),
       ...tools.map(customContribution),
     ];
     return buildPolicy(baseText, contributions, origin);

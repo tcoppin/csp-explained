@@ -6,11 +6,14 @@ export {
   baselinePolicy,
   buildPolicy,
   customContribution,
+  groupPlaced,
   isHashable,
   isValidSource,
   NONCE_PLACEHOLDER,
+  placedOutcome,
   SITE_NEEDS,
   siteContribution,
+  vendorContribution,
   withHashes,
 } from './build.ts';
 export type {
@@ -21,6 +24,8 @@ export type {
   CustomTool,
   HashableNeed,
   HashedPolicy,
+  PlacedGroup,
+  PlacedOutcome,
   PlacedRequirement,
   SiteHashes,
   SiteNeed,

@@ -1,7 +1,7 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { localePath, type Translate } from '../../i18n';
-import { analyze, askedFor, isHashable, NONCE_PLACEHOLDER, SITE_NEEDS, type BuiltPolicy, type CustomTool, type HashableNeed, type PlacedRequirement, type SiteNeed } from '@csp-explained/core';
+import { analyze, askedFor, groupPlaced, isHashable, NONCE_PLACEHOLDER, SITE_NEEDS, type BuiltPolicy, type CustomTool, type HashableNeed, type PlacedOutcome, type PlacedRequirement, type SiteNeed } from '@csp-explained/core';
 import type { ContentBundle } from '@csp-explained/core/explanations';
 import { requiresTrustedTypes, type Audience, type Policy, type HashKind } from '@csp-explained/core/csp';
 import { deploySnippet, headersBesideMeta, TARGETS, type Target } from '@csp-explained/core/reports';
@@ -33,55 +33,19 @@ function reasonText(t: Translate, p: PlacedRequirement): string {
   return p.result.requirement.reason;
 }
 
-/** What happened to a requirement: added, already allowed, or waiting on a nonce. */
-function outcomeText(t: Translate, p: PlacedRequirement): string {
-  if (p.addedTo) return t('build.outcome.added', { directive: p.addedTo });
-  const v = p.result.verdict;
-  const match = p.result.checks[0]?.match;
-  if (v === 'allowed') return match?.matchedBy ? t('build.outcome.allowed', { source: match.matchedBy.raw }) : t('build.outcome.unrestricted');
-  if (v === 'needs-nonce') {
-    // Hashes alone (no nonce) make 'unsafe-inline' ignored too: this code then needs a hash of its own.
-    const noNonce = match?.directive && !match.directive.values.some((x) => x.kind === 'nonce');
-    return t(noNonce ? 'build.outcome.needs-hash' : 'build.outcome.needs-nonce');
-  }
-  return t('build.outcome.blocked');
-}
-
-interface Group {
-  type: PlacedRequirement['result']['requirement']['type'];
-  outcome: string;
-  status: string;
-  sources: string[];
-  reasons: string[];
-}
-
-/** One line per kind of resource and outcome, rather than one per address. */
-function groupRequirements(t: Translate, placed: PlacedRequirement[]): Group[] {
-  const groups = new Map<string, Group>();
-  for (const p of placed) {
-    const outcome = outcomeText(t, p);
-    const key = `${p.result.requirement.type}|${outcome}`;
-    const group = groups.get(key) ?? {
-      type: p.result.requirement.type,
-      outcome,
-      status: p.addedTo ? 'added' : p.result.verdict,
-      sources: [],
-      reasons: [],
-    };
-    if (!group.sources.includes(p.result.requirement.source)) group.sources.push(p.result.requirement.source);
-    const reason = reasonText(t, p);
-    if (!group.reasons.includes(reason)) group.reasons.push(reason);
-    groups.set(key, group);
-  }
-  return [...groups.values()];
+/** What happened to a requirement, in words. */
+function outcomeText(t: Translate, outcome: PlacedOutcome): string {
+  if (outcome.kind === 'added') return t('build.outcome.added', { directive: outcome.directive });
+  if (outcome.kind === 'allowed') return t('build.outcome.allowed', { source: outcome.source });
+  return t(`build.outcome.${outcome.kind}`);
 }
 
 export function RequirementList({ placed, audience }: { placed: PlacedRequirement[]; audience: Audience }) {
   const t = useT();
   return (
     <ul class="requirements">
-      {groupRequirements(t, placed).map((g, i) => (
-        <li key={i} class={`req req-${g.status}`}>
+      {groupPlaced(placed).map((g, i) => (
+        <li key={i} class={`req req-${g.outcome.kind === 'added' ? 'added' : g.placed[0]!.result.verdict}`}>
           <span class="req-what">
             {t(`resources.${g.type}`)}{' '}
             <span class="req-sources">
@@ -90,7 +54,7 @@ export function RequirementList({ placed, audience }: { placed: PlacedRequiremen
               ))}
             </span>
           </span>
-          <span class="req-why">{audience === 'simple' ? g.reasons.join(' ') : g.outcome}</span>
+          <span class="req-why">{audience === 'simple' ? [...new Set(g.placed.map((p) => reasonText(t, p)))].join(' ') : outcomeText(t, g.outcome)}</span>
         </li>
       ))}
     </ul>

@@ -1,4 +1,5 @@
-import { DEFAULT_ORIGIN, sameFinding } from './analysis.ts';
+import { DEFAULT_ORIGIN, sameFinding, type VendorSelection } from './analysis.ts';
+import { requirementsOf } from './catalogue/requirements.ts';
 import { checkRequirement, checkRequirements, type Requirement, type RequirementResult } from './csp/compat.ts';
 import { KEYWORDS, NONCE_PLACEHOLDER, type ResourceType } from './csp/directives.ts';
 import type { Policy } from './csp/model.ts';
@@ -89,6 +90,11 @@ export interface CustomTool {
   needs: { type: ResourceType; sources: string[] }[];
 }
 
+/** What a catalogue tool asks for, with the features picked (as `selectionsOf` gives them). */
+export function vendorContribution({ vendor, features }: VendorSelection): Contribution {
+  return { by: { kind: 'vendor', id: vendor.id, label: vendor.name }, requirements: features.flatMap(requirementsOf) };
+}
+
 export function customContribution(tool: CustomTool): Contribution {
   return {
     by: { kind: 'custom', id: tool.id, label: tool.name },
@@ -113,6 +119,52 @@ export interface PlacedRequirement {
   result: RequirementResult;
   /** The directive the value was added to; absent when the starting policy already allowed it, or can't. */
   addedTo?: string;
+}
+
+/**
+ * What became of a requirement: added to a directive, already allowed (by a value, or because nothing restricts that
+ * kind of resource), or still not working: inline code that needs the page's nonce, or a hash of its own when the
+ * directive has hashes but no nonce, or blocked.
+ */
+export type PlacedOutcome =
+  | { kind: 'added'; directive: string }
+  | { kind: 'allowed'; source: string }
+  | { kind: 'unrestricted' | 'needs-nonce' | 'needs-hash' | 'blocked' };
+
+export function placedOutcome(p: PlacedRequirement): PlacedOutcome {
+  if (p.addedTo) return { kind: 'added', directive: p.addedTo };
+  const match = p.result.checks[0]?.match;
+  switch (p.result.verdict) {
+    case 'allowed':
+      return match?.matchedBy ? { kind: 'allowed', source: match.matchedBy.raw } : { kind: 'unrestricted' };
+    case 'needs-nonce':
+      // Hashes alone (no nonce) make 'unsafe-inline' ignored too: this code then needs a hash of its own.
+      return { kind: match?.directive && !match.directive.values.some((x) => x.kind === 'nonce') ? 'needs-hash' : 'needs-nonce' };
+    default:
+      return { kind: 'blocked' };
+  }
+}
+
+/** Requirements of one kind of resource with the same outcome: one line, rather than one per address. */
+export interface PlacedGroup {
+  type: ResourceType;
+  outcome: PlacedOutcome;
+  /** Each address once, in the order asked. */
+  sources: string[];
+  placed: PlacedRequirement[];
+}
+
+export function groupPlaced(placed: PlacedRequirement[]): PlacedGroup[] {
+  const groups = new Map<string, PlacedGroup>();
+  for (const p of placed) {
+    const outcome = placedOutcome(p);
+    const key = JSON.stringify([p.result.requirement.type, outcome]);
+    const group = groups.get(key) ?? { type: p.result.requirement.type, outcome, sources: [], placed: [] };
+    if (!group.sources.includes(p.result.requirement.source)) group.sources.push(p.result.requirement.source);
+    group.placed.push(p);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
 }
 
 export interface BuiltPolicy {

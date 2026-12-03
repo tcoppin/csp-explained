@@ -6,8 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { analyze, buildPolicy, compare, explainReports, explainViolations, parse, patchedPolicies, selectionsOf, type VendorSelection } from '@csp-explained/core';
-import { requirementsOf } from '@csp-explained/core/catalogue';
+import { analyze, buildPolicy, compare, explainReports, explainViolations, parse, patchedPolicies, selectionsOf, vendorContribution, type VendorSelection } from '@csp-explained/core';
 import { explainSource } from '@csp-explained/core/explanations';
 import { LOCALES, translator } from '@csp-explained/core/i18n';
 import { loadContent, readContentFiles } from '@csp-explained/core/loader';
@@ -83,7 +82,7 @@ describe('a policy built for the tools a site uses', () => {
     const tools = pick({ hotjar: defaults('hotjar'), 'google-ads': ['conversions', 'country-domain=fr, co.uk'] });
     const built = buildPolicy(
       STRICT,
-      tools.map((s) => ({ by: { kind: 'vendor', id: s.vendor.id, label: s.vendor.name }, requirements: s.features.flatMap(requirementsOf) })),
+      tools.map(vendorContribution),
       SITE,
     );
     expect(built.text).toContain('https://www.google.co.uk');
