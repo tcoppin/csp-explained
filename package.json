@@ -39,5 +39,8 @@
     "packages/*",
     "website",
     "infra"
-  ]
+  ],
+  "resolutions": {
+    "tar": "^8.0.2"
+  }
 }
