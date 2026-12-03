@@ -8,6 +8,7 @@
     "check": "yarn workspace csp-explained-website check && yarn workspace @csp-explained/core check && yarn workspace @csp-explained/cli check && tsc",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "test:e2e": "yarn workspace csp-explained-website test:e2e",
     "catalogue:validate": "tsx scripts/validate-catalogue.ts",
     "i18n:status": "tsx scripts/i18n-status.ts",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.10",
+    "@vitest/coverage-v8": "5.1.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vite": "^8.3.8",

@@ -11,3 +11,6 @@ playwright-report/
 !.yarn/releases
 !.yarn/patches
 !.yarn/plugins
+
+# yarn test:coverage
+coverage/
