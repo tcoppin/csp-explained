@@ -14,6 +14,7 @@ import { loadContent, readContentFiles, ROOT } from '../src/loader/index.ts';
  *   yarn core:check                 builds and packs it first
  *   yarn core:check <file.tgz>      checks this file, e.g. the one about to be published
  *   yarn core:check --out <file>    builds, packs to this file, and checks it
+ *   yarn core:check … --no-browsers  without running it in browsers (another job already did, on this commit)
  */
 const CORE = join(import.meta.dirname, '..');
 const NAME = '@csp-explained/core';
@@ -38,7 +39,8 @@ async function step(name: string, run: () => void | Promise<void>) {
 }
 const check = (ok: boolean, problem: string) => void (ok || problems.push(problem));
 
-const args = process.argv.slice(2);
+const browsers = !process.argv.includes('--no-browsers');
+const args = process.argv.slice(2).filter((a) => a !== '--no-browsers');
 const work = mkdtempSync(join(tmpdir(), 'csp-explained-core-'));
 // Yarn runs this script in packages/core: paths are relative to the repository's root, where the commands are run.
 const fromCaller = (path: string) => resolve(ROOT, path);
@@ -191,6 +193,71 @@ await step('browser: every entry bundles, and parsing alone stays small', async 
     const extra = used.filter((f) => /dist\/(data|reports|i18n)\/|violation/.test(f) || (entry !== NAME && f.includes('csp_evaluator')));
     check(extra.length === 0, `importing only parse from ${entry} also bundles ${extra.join(', ')}`);
     console.log(`  parse from ${entry}: ${used.filter((f) => f.includes('csp_evaluator')).length} evaluator files`);
+  }
+});
+
+/**
+ * One journey, run by Node and by each browser engine: browsers are stricter than Node in places (`new URL` throws
+ * on values Node accepts, and the evaluator passes values to it), so what works in Node can fail in a page.
+ */
+const JOURNEY = `import { analyze, explainViolations, parse, selectionsOf } from '${NAME}';
+import { translator } from '${NAME}/i18n';
+import { securityReport } from '${NAME}/reports';
+import { vendors } from '${NAME}/data/catalogue/en';
+const policies = [
+  "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.polyfill.io; object-src 'none'",
+  "script-src 'nonce-abcdefgh12345678' 'strict-dynamic' https: 'unsafe-inline'; base-uri 'none'",
+  // Values URL parsers disagree on: Chromium and WebKit accept xn--a.example, Node doesn't (2026-12).
+  "script-src 'self' https://www.google.com https://xn--a.example https://ex%ample.com; object-src 'none'; base-uri 'none'",
+  "default-src 'self' https://xn--a.example https://ex%20ample.com https://ünïcode.example http://[::1]:8080 https://example.com:99999 https://ex%ample.com *.:x https://*.example.com:* wss: data: blob:; script-src * 'unsafe-eval'",
+];
+const t = translator('fr');
+const picked = selectionsOf(vendors, { hotjar: vendors.find((v) => v.id === 'hotjar').features.filter((f) => f.default).map((f) => f.id) });
+export const result = {
+  analyses: policies.map((policy) => {
+    const analysis = analyze(policy, picked, 'https://shop.example.com');
+    return {
+      issues: parse(policy).issues.map((i) => i.code),
+      findings: analysis.findings.map((f) => [f.id, f.level, f.directive, f.value]),
+      verdicts: analysis.vendors.map((v) => v.verdict),
+      patched: analysis.patches.map((p) => p.after),
+      report: securityReport(analysis, t),
+    };
+  }),
+  console: explainViolations(\`Refused to load the image 'https://www.google.co.uk/ads/ga-audiences?v=1' because it violates the following Content Security Policy directive: "img-src 'self'".\`, vendors).lines.map((l) => l.line),
+};
+`;
+
+await step('browsers: the same results in Chromium, Firefox and WebKit as in Node', async () => {
+  if (!browsers) return void console.log('  skipped (--no-browsers)');
+  writeFileSync(join(project, 'journey.js'), JOURNEY);
+  const inNode = JSON.stringify((await import(join(project, 'journey.js'))).result);
+  check(inNode.includes('"report":"') && inNode.includes('"findings":[["'), `the journey found nothing in Node: ${inNode}`);
+  const bundled = await build({
+    stdin: { contents: `import { result } from './journey.js'; window.result = JSON.stringify(result);`, resolveDir: project },
+    absWorkingDir: project,
+    bundle: true,
+    format: 'iife',
+    platform: 'browser',
+    write: false,
+    logLevel: 'silent',
+  });
+  // Playwright is the site's: the core's own dependencies stay what it publishes.
+  const playwright = createRequire(join(ROOT, 'website/package.json'))('@playwright/test') as typeof import('@playwright/test');
+  for (const engine of [playwright.chromium, playwright.firefox, playwright.webkit]) {
+    const browser = await engine.launch();
+    try {
+      const page = await browser.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.setContent('<!DOCTYPE html><title>core</title>');
+      await page.addScriptTag({ content: bundled.outputFiles[0]!.text });
+      const inBrowser = await page.evaluate(() => (window as unknown as { result?: string }).result);
+      check(errors.length === 0, `${engine.name()}: ${errors.join('\n')}`);
+      check(inBrowser === inNode, `${engine.name()} differs from Node:\n${inBrowser}\n${inNode}`);
+    } finally {
+      await browser.close();
+    }
   }
 });
 
