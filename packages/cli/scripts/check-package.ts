@@ -88,6 +88,12 @@ interface RunOptions {
   cwd?: string;
 }
 
+/**
+ * What the command itself wrote to stderr, without Node's own warnings: early Node 22 releases (22.0.0 on CI) warn
+ * that JSON modules, which the core imports, are experimental, whatever the command does.
+ */
+const ours = (stderr: string) => stderr.replace(/^\(node:\d+\) ExperimentalWarning: .*\n(?:\(Use `node --trace-warnings .*\n)?/gm, '');
+
 /** Runs the installed command: its output and exit code, whatever the code. */
 function run(...cliArgs: string[]): Run {
   return runWith({}, ...cliArgs);
@@ -100,7 +106,7 @@ function runWith({ input = '', env = { LANG: 'en_US.UTF-8', NO_COLOR: '1' }, cwd
     return { stdout, stderr: '', status: 0 };
   } catch (e) {
     const { stdout = '', stderr = '', status = -1 } = e as { stdout?: string; stderr?: string; status?: number };
-    return { stdout, stderr, status };
+    return { stdout, stderr: ours(stderr), status };
   }
 }
 
