@@ -43,9 +43,10 @@ ideas to `ROADMAP.md`, not here.
 yarn install
 yarn dev                 # no CSP in dev: our own policy only exists in the build
 yarn test                # vitest (unit), website/src/, packages/*/src/ and scripts/ (**/*.test.ts)
+yarn test:coverage       # the same, with what they run of the core and the CLI (coverage/index.html)
 yarn check               # types: the site (astro check), the core (Node, no Astro), then scripts/
 yarn build && yarn test:e2e   # Playwright against the production build, desktop + mobile
-yarn core:check          # builds and packs the core, then tests the packed file in an empty project (uses npm)
+yarn core:check          # packs the core, tests the packed file in an empty project (npm), in Node and 3 browsers
 yarn cli --help          # runs the CLI from its sources
 yarn cli:check           # the same as core:check for the CLI, with the core packed beside it
 yarn catalogue:validate  # vendor schema, plus translation files that don't match the English ones
@@ -185,8 +186,9 @@ what is published to npm.
   `await`; Firefox keeps it but silently does nothing. The console snippet is fully synchronous (sync XHR, no
   `await`). Test console code through CDP `Runtime.evaluate` with `includeCommandLineAPI: true`, not with a fake
   global.
-- **Google's `csp_evaluator` can throw** on unusual values (browser `new URL` is stricter than Node's). We pass
-  it only values our parser recognised, and run each check in its own `try`.
+- **Google's `csp_evaluator` can throw** on unusual values (it passes them to `new URL`, which browsers and Node
+  don't read alike). We pass it only values our parser recognised, and run each check in its own `try`.
+  `yarn core:check` compares the packed core's results in Node and in Chromium, Firefox and WebKit.
 - **The island hydrates after first paint.** Tests must wait for `astro-island:not([ssr])` before typing.
 - In screenshot scripts that inject styles, use `bypassCSP: true`. Our CSP blocks them otherwise.
 - **A focus moved in a Preact `useEffect` comes too late.** It runs after the next paint, when a quick visitor (or a

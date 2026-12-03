@@ -43,6 +43,32 @@ needs our own server comes last, because it changes the site's promise that the 
       checking what the site does with it (where, which mark, what a screen reader hears); (4) take the core's text
       from its messages in the e2e and CLI tests instead of quoting it; (5) maybe, run the analyzer's logic-only
       tests on one device, test by test. A shared set of policies with expected results isn't needed.
+
+      Done on 2026-12-03, with an end-to-end test for each package (CONTRIBUTING.md › Testing):
+      - (1) `everyView` in groups, one test per group and theme, and the long address and tool page sweeps per tool
+        and language: 73.7 s → 60.5 s of wall time, the longest test 32 s → 12 s. The suite is now bound by its
+        total test time (346 s on 6 workers): further gains only come from removing tests.
+      - (2) The Google country domain had no core test, and the core's tests couldn't have caught it: they read the
+        YAML, where `{country-domain}` is not filled in, while users get the published catalogue, where every listed
+        value is. Added, with `packages/core/src/scenarios.test.ts`: the core's journeys through its published
+        entries, with the catalogue as published.
+      - (3) Removed: unpkg's package address, Cloudflare's polyfill copy, the cloudflareinsights.com and Google
+        country domain console messages, Firefox's message with its error. Kept the site's own branch (the Trusted
+        Types heading when the kind of value is unknown).
+      - (4) `said(key, vars)` in the e2e helpers, `translator('en')` in the CLI's tests, for the core's headings,
+        findings and report titles.
+      - `yarn core:check` runs the packed core in Chromium, Firefox and WebKit and compares with Node (CI's core job
+        moved to the Playwright image). `yarn cli:check` adds the terminal (language from `LANG`, no colours when
+        piped, errors on stderr) and a CI job (config file, empty stdin, SARIF paths).
+      - Coverage (`yarn test:coverage`): 98% of the lines of the core and the CLI, 91% of the branches. It showed
+        `withVendorText` (the IT message in another language) tested only by the site: now a core scenario.
+      - The browser run found a real bug: in Node, an `xn--` host that isn't valid punycode (`xn--a.example`) made
+        the evaluator's allowlist check throw, losing its findings for the whole policy (a high one on
+        `https://www.google.com` missing in the CLI, shown on the site). Such hosts are now left out of the
+        evaluator in every runtime (`readable` in `csp/security.ts`), and said: "Things to check" warns about them
+        (`invalid-idn`, `csp/idn.ts`). A check that still crashes is no longer silent: the review says some findings
+        may be missing (`check-failed`, an info finding, shown to developers and security teams).
+      - Left: (5), to decide on the timings above.
 - [ ] Nonce guide: more stacks if asked (ASP.NET Core, Laravel, SvelteKit, Nuxt, nginx in front of an app).
 - [ ] Other languages come from contributors (decided 2026-11-12): CONTRIBUTING.md explains how to add one (the
       message files, YAML translations, `yarn i18n:status`, the locale list).

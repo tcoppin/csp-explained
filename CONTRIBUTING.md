@@ -29,6 +29,7 @@ Uses Yarn 4 (committed in `.yarn/releases`, so any global `yarn` picks the right
 yarn install
 yarn dev               # http://localhost:4321 (our own CSP is only applied by `build`)
 yarn test              # unit tests (vitest)
+yarn test:coverage     # the same, with the lines of the core and the CLI they run (coverage/index.html)
 yarn check             # type check
 yarn build && yarn test:e2e   # end-to-end tests against the production build
 yarn og:image          # regenerate the link-preview image after changing the tagline or the palette
@@ -41,6 +42,37 @@ A change is ready when `yarn test`, `yarn check`, `yarn build` and `yarn test:e2
 it touches `packages/core/`, the content or the catalogue: it packs the core and tests the packed file in an empty
 project. `yarn cli:check` does the same for the CLI, with the core packed beside it, when a change touches
 `packages/cli/` or the core.
+
+## Testing
+
+Each decision is tested once, by the part that makes it; the parts above it only check that it arrives. End-to-end
+means "as the user gets it, from where they start": the user differs for each part.
+
+| Part | Its user starts from | Checked in the end | Command |
+|---|---|---|---|
+| Core | `import` of a published entry | its results, types and bundles | `yarn test` (`*.test.ts` next to the code), then `yarn core:check` |
+| CLI | the `csp-explained` command | output, errors, exit code | `yarn test` (`main()` with `memoryIo()`), then `yarn cli:check` |
+| Site | a page in a browser | what is seen, heard and focused | `yarn build && yarn test:e2e` |
+
+- **The core decides**: what a policy allows, findings, the tool behind an address, what a report says. Each rule
+  is tested next to its code. `packages/core/src/scenarios.test.ts` chains them as someone using the package does,
+  through its published entries only and with the catalogue as it is published (`loadContent`: country domains
+  and other listed values filled in, unlike the YAML alone). `yarn core:check` installs the packed file in an empty
+  project and runs it with Node, then in Chromium, Firefox and WebKit, which must give the same results
+  (`--no-browsers` skips them where a job already ran them on the same commit).
+- **The CLI** tests its options and formats through `main(args, memoryIo())`. `yarn cli:check` runs the installed
+  command as a separate process for what only a real one shows: exit codes, stdout and stderr, the language from
+  `LANG`, no colours when piped, a config file in a CI job, SARIF paths.
+- **The site** tests what it does with a result: where it shows, which mark, what a screen reader hears, where the
+  focus goes. One input per behaviour; variants of a core decision belong in the core. Text the core writes is
+  taken from its messages (`said(key, vars)` in `website/tests/e2e/helpers.ts`, `translator('en')` in the CLI's
+  tests), not quoted, so rewording it in the core doesn't touch the other tests.
+
+`yarn test:coverage` shows what the unit tests leave out of the core and the CLI. What it can't see is covered
+elsewhere: the CLI's `cli.ts` and `processIo` run only in a real process (`yarn cli:check`), and a `catch` around
+`new URL` often runs in one runtime and not another (`yarn core:check` compares them).
+
+A test that should catch a bug must fail without its fix: break the code on purpose once, and see it fail.
 
 ## Commit messages
 
@@ -122,7 +154,8 @@ a person with a real screen reader.
 ### What the e2e suite checks
 
 - **axe**, WCAG 2.2 A and AA, on every page in both languages and both themes, and on each view of the three tools
-  (`everyView` in `website/tests/e2e/site.spec.ts`).
+  (`everyView` in `website/tests/e2e/site.spec.ts`, in groups that run as separate tests, so the workers share
+  them).
 - **High-contrast mode**: every chosen tab, option, current page and picked part is pictured, then pictured again
   with only that state turned off; identical pictures mean the state can't be seen (`invisibleStates`).
 - **No sideways scrolling**, from 320 to 1400 px wide: each page and view in `everyView`, and the analyzer, the
@@ -147,8 +180,8 @@ Each in the spec of the area it touches, in the same commit as the change:
 3. **The focus is never lost.** When an action removes or replaces the control that had the focus, the focus goes
    to the start of what replaced it (a heading with `tabIndex={-1}`, or the field to type in). A test checks
    where it lands with `toBeFocused()`.
-4. **A new page or view** goes in `everyView`, so axe, the high-contrast test and the width test run on it. One
-   that shows addresses also goes in the long address test.
+4. **A new page or view** goes in a group of `everyView` (or a new group), so axe, the high-contrast test and the
+   width test run on it. One that shows addresses also goes in `longAddressViews`.
 5. **A new tool or a redesign of one** gets the manual check below before it ships. What to listen for in it goes
    in [docs/screen-reader-check.md](docs/screen-reader-check.md), under its page.
 
