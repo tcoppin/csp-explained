@@ -60,6 +60,19 @@ describe('csp-explained check', () => {
     expect(reported.code).toBe(0);
   });
 
+  it('says a tool the enforced policy allows but a report-only policy would report, and names the reporting rule', async () => {
+    const both = `Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval' data: blob: wss:\nContent-Security-Policy-Report-Only: ${STRICT}`;
+    const text = await check([both, '--tool', 'hotjar', '--fail-on', 'never'], { env: {} });
+    expect(text.code).toBe(0);
+    expect(text.stdout).toContain('! Hotjar: works, but the report-only policy would still report it');
+    expect(text.stdout).toContain(`${core('resources.connect')} https://*.hotjar.com: reported by default-src, not blocked`);
+
+    const json = JSON.parse((await check([both, '--tool', 'hotjar', '--format', 'json'])).stdout);
+    expect(json.version).toBe(2);
+    expect(json.tools[0]).toMatchObject({ verdict: 'reported', failing: false });
+    expect(json.tools[0].requirements.find((r: { source: string }) => r.source === 'https://*.hotjar.com')).toMatchObject({ verdict: 'reported', directive: 'default-src' });
+  });
+
   it('reads the policy as text, from a file (headers or HTML too) or piped in', async () => {
     const files = { '/project/headers.txt': `HTTP/2 200\ncontent-security-policy: ${OPEN}\n`, '/project/page.html': `<meta http-equiv="Content-Security-Policy" content="${OPEN}">` };
     for (const args of [['--file', 'headers.txt'], ['-f', '/project/page.html'], []]) {

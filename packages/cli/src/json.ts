@@ -1,16 +1,16 @@
 import type { SecurityFinding } from '@csp-explained/core';
 import { patchedPolicies } from '@csp-explained/core';
-import { decidingDirective, issueLevel, type Audience } from '@csp-explained/core/csp';
+import { issueLevel, shownVerdict, type Audience } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import { headerName, issueText } from '@csp-explained/core/reports';
 import type { CheckResult } from './check.ts';
-import { findingViewer, type CheckView } from './view.ts';
+import { findingViewer, toolDirective, type CheckView } from './view.ts';
 
 /**
  * The format's version. The JSON is an interface: renaming or removing a field, or changing what one means, is a
  * breaking change of the CLI and a new version here. Adding a field isn't.
  */
-export const JSON_VERSION = 1;
+export const JSON_VERSION = 2;
 
 /**
  * Everything `check` found, for scripts: the data (ids, levels, verdicts, as the core names them) and, beside it, the
@@ -43,14 +43,15 @@ export function jsonReport(result: CheckResult, view: CheckView, t: Translate, a
       id: tool.check.vendor.id,
       name: tool.check.vendor.name,
       features: tool.check.features.map((f) => f.id),
-      verdict: tool.check.verdict,
+      // As people should see it: allowed but reported by a report-only policy is 'reported' (since version 2).
+      verdict: shownVerdict(tool.check),
       failing: result.blocked.includes(tool.check),
       text: tool.verdict,
       requirements: tool.check.results.map((r) => ({
         type: r.requirement.type,
         source: r.requirement.source,
-        verdict: r.verdict,
-        directive: decidingDirective(r) ?? null,
+        verdict: shownVerdict(r),
+        directive: toolDirective(r) ?? null,
       })),
       nonce: tool.nonce ?? null,
     })),

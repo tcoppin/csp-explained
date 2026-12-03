@@ -80,6 +80,7 @@
     },
     "verdict": {
       "allowed": "works with this policy",
+      "allowedReported": "works, but the report-only policy would still report it",
       "blocked": "blocked by this policy",
       "needs-nonce": "works only if your pages pass their nonce on to it",
       "reported": "would be reported, not blocked"

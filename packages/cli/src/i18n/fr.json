@@ -80,6 +80,7 @@
     },
     "verdict": {
       "allowed": "fonctionne avec cette politique",
+      "allowedReported": "fonctionne, mais la politique en mode rapport le signalerait encore",
       "blocked": "bloqué par cette politique",
       "needs-nonce": "ne fonctionne que si vos pages lui transmettent leur nonce",
       "reported": "serait signalé, pas bloqué"

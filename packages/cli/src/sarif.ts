@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import type { SecurityFinding, VendorCheck } from '@csp-explained/core';
-import { decidingCheck, decidingDirective, directiveInfo, issueLevel, type Audience, type ParseIssue, type Policy, type Span } from '@csp-explained/core/csp';
+import { decidingCheck, directiveInfo, reportingCheck, shownVerdict, issueLevel, type Audience, type ParseIssue, type Policy, type Span } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import type { CheckResult } from './check.ts';
-import { findingViewer, type CheckView } from './view.ts';
+import { findingViewer, toolDirective, type CheckView } from './view.ts';
 
 /** The site's pages in the report's language: `https://csp-explained.com/fr/directives/script-src`. */
 const SITE = 'https://csp-explained.com';
@@ -112,17 +112,18 @@ export function sarifReport(result: CheckResult, view: CheckView, t: Translate, 
   };
 
   const toolResult = (v: VendorCheck, text: string, lines: string[]) => {
-    const id = `tool/${v.verdict}`;
+    const shown = shownVerdict(v);
+    const id = `tool/${shown}`;
     const level: Level = result.blocked.includes(v) ? 'error' : 'warning';
-    const first = v.results.find((r) => r.verdict === v.verdict);
-    const policyIndex = (first && decidingCheck(first)?.policyIndex) ?? 0;
+    const first = v.results.find((r) => shownVerdict(r) === shown);
+    const policyIndex = (first && (shown === 'reported' ? reportingCheck(first) : decidingCheck(first))?.policyIndex) ?? 0;
     const message = [`${v.vendor.name}: ${text}.`, ...lines].join('\n');
     return {
       ruleId: id,
-      ruleIndex: rule(id, t(`cli.sarif.tool.${v.verdict}`), t(`cli.sarif.tool.${v.verdict}`), page(t, `/vendors/${v.vendor.id}`)),
+      ruleIndex: rule(id, t(`cli.sarif.tool.${shown}`), t(`cli.sarif.tool.${shown}`), page(t, `/vendors/${v.vendor.id}`)),
       level,
       message: { text: message },
-      locations: locate(policyIndex, first && spanOf(a.parsed.policies[policyIndex]!, decidingDirective(first))),
+      locations: locate(policyIndex, first && spanOf(a.parsed.policies[policyIndex]!, toolDirective(first))),
       partialFingerprints: { 'cspExplained/v1': fingerprint(id, v.vendor.id) },
     };
   };
@@ -140,7 +141,7 @@ export function sarifReport(result: CheckResult, view: CheckView, t: Translate, 
   };
 
   const results = [
-    ...view.tools.filter((tool) => tool.check.verdict !== 'allowed').map((tool) => toolResult(tool.check, tool.verdict, tool.lines.map((l) => l.text))),
+    ...view.tools.filter((tool) => shownVerdict(tool.check) !== 'allowed').map((tool) => toolResult(tool.check, tool.verdict, tool.lines.map((l) => l.text))),
     ...view.issues.map((i) => issueResult(i.issue, i.text)),
     // Every finding, whatever the voice (code scanning filters by level itself), but mistakes in how the policy is
     // written, which the parser's issues already point at.

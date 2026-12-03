@@ -1,5 +1,5 @@
 import { patchedPolicies, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
-import { decidingDirective, distinctIssues, issueLevel, type Audience, type ParseIssue } from '@csp-explained/core/csp';
+import { decidingDirective, distinctIssues, issueLevel, reportingDirective, shownVerdict, type Audience, type ParseIssue, type RequirementResult } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import { findingPlace, findingText, headerName, issueText, policyDiff, riskText, risksToCheck, summaryLine, toolNote } from '@csp-explained/core/reports';
 import type { CheckResult } from './check.ts';
@@ -43,6 +43,9 @@ export interface CheckView {
   result: { text: string; tone: Tone | 'never' };
 }
 
+/** The rule a requirement's line names: the one that would report it when it shows as reported, else the one that decided. */
+export const toolDirective = (r: RequirementResult): string | undefined => (shownVerdict(r) === 'reported' ? reportingDirective(r) : decidingDirective(r));
+
 /**
  * The findings this voice lists: plain risks for everyone, all but notes for developers (except the one saying the
  * review may be incomplete), everything for security.
@@ -76,20 +79,18 @@ export function checkView(result: CheckResult, t: Translate, audience: Audience)
 
   const tools = a.vendors.map((v): ToolView => ({
     check: v,
-    verdict: t(`cli.verdict.${v.verdict}`),
-    tone: VERDICT_TONE[v.verdict],
-    lines:
-      v.verdict === 'allowed'
-        ? []
-        : v.results
-            .filter((r) => r.verdict !== 'allowed')
-            .map((r) => {
-              const verdict = r.verdict as Exclude<typeof r.verdict, 'allowed'>;
-              const directive = decidingDirective(r) ?? '';
-              const resource = t(`resources.${r.requirement.type}`);
-              const { source } = r.requirement;
-              return { resource, source, directive, verdict, text: t(`cli.requirement.${verdict}`, { what: `${resource} ${source}`, directive }), tone: VERDICT_TONE[verdict] };
-            }),
+    // Allowed, but a report-only policy would report it: the reports will come, so it reads as reported.
+    verdict: t(v.verdict === 'allowed' && v.reported ? 'cli.verdict.allowedReported' : `cli.verdict.${v.verdict}`),
+    tone: VERDICT_TONE[shownVerdict(v)],
+    lines: v.results
+      .filter((r) => shownVerdict(r) !== 'allowed')
+      .map((r) => {
+        const verdict = shownVerdict(r) as Exclude<VendorCheck['verdict'], 'allowed'>;
+        const directive = toolDirective(r) ?? '';
+        const resource = t(`resources.${r.requirement.type}`);
+        const { source } = r.requirement;
+        return { resource, source, directive, verdict, text: t(`cli.requirement.${verdict}`, { what: `${resource} ${source}`, directive }), tone: VERDICT_TONE[verdict] };
+        }),
     ...(v.verdict === 'needs-nonce' && { nonce: v.vendor.nonce?.how ?? t('report.needsNonceNoHow') }),
   }));
 

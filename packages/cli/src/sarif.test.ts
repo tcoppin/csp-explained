@@ -104,6 +104,16 @@ describe('--format sarif', () => {
     expect(stdout).toContain('"helpUri": "https://csp-explained.com/fr/vendors/hotjar"');
   });
 
+  it('warns about a tool the enforced policy allows but the report-only one would report, at the reporting rule', async () => {
+    const file = "Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval' data: blob: wss:\nContent-Security-Policy-Report-Only: default-src 'self'\n";
+    const { sarif: s } = await sarif(['--tool', 'hotjar', '--fail-on', 'never'], file);
+    const tool = s.runs[0]!.results.find((r) => r.ruleId.startsWith('tool/'))!;
+    expect(tool).toMatchObject({ ruleId: 'tool/reported', level: 'warning' });
+    const region = tool.locations![0]!.physicalLocation.region;
+    expect(region.startLine).toBe(2);
+    expect(at(file, region)).toBe("default-src 'self'");
+  });
+
   it('needs the policy in a file', async () => {
     const { code, stdout, stderr } = await check(["script-src 'self'", '--format', 'sarif']);
     expect([code, stdout]).toEqual([2, '']);
