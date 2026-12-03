@@ -4,6 +4,7 @@ import { Finding, Severity, Type } from 'csp_evaluator/dist/finding.js';
 import { CspParser } from 'csp_evaluator/dist/parser.js';
 import { changedHandsOf } from './changed-hands.ts';
 import { directiveInfo, KEYWORDS } from './directives.ts';
+import { invalidIdnLabel } from './idn.ts';
 import type { ParseResult, Policy } from './model.ts';
 import { parseHostSource } from './parser.ts';
 
@@ -62,14 +63,27 @@ export function allowsOpenCdn(value: string | undefined): boolean {
 const idOf = (type: Type) => (Type[type] ?? String(type)).toLowerCase().replace(/_/g, '-');
 
 /**
- * Rebuilds the policy without the values our parser found invalid: we report those ourselves,
- * and some of the evaluator's checks pass every value to `new URL()`, which throws on them in browsers.
+ * Rebuilds the policy without the values our parser found invalid (we report those ourselves), nor the hosts this
+ * runtime's `new URL()` can't read: some of the evaluator's checks pass every value to it, and one that throws loses
+ * the check's findings for every other value. Runtimes don't read hosts alike (Node rejects `xn--a.example`, Chromium
+ * and WebKit accept it), so without this a policy could have findings in a browser and none in Node.
  */
 function sanitized(policy: Policy): string {
   return policy.directives
     .filter((d) => !d.duplicate)
-    .map((d) => [d.name, ...d.values.filter((v) => v.kind !== 'invalid').map((v) => v.raw)].join(' '))
+    .map((d) => [d.name, ...d.values.filter((v) => v.kind !== 'invalid' && (v.kind !== 'host' || readable(v.raw))).map((v) => v.raw)].join(' '))
     .join('; ');
+}
+
+/** Whether the evaluator can read the host of a value (as its `getHostname` does), the same in every runtime. */
+function readable(value: string): boolean {
+  const host = value.replace(/^\w[+\w.-]*:\/\//, '').replace(/^\/\//, '').replace(':*', '').replace('*', 'wildcard_placeholder');
+  try {
+    new URL(`https://${host}`);
+  } catch {
+    return false;
+  }
+  return invalidIdnLabel(/^[^/:?#]*/.exec(host)?.[0] ?? '') === undefined;
 }
 
 /** Like CspEvaluator.evaluate(), but one failing check doesn't discard the others. */

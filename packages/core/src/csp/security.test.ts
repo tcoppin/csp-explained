@@ -119,3 +119,19 @@ describe('domains that changed hands', () => {
     expect(findings.some((f) => f.id === 'changed-hands')).toBe(false);
   });
 });
+
+describe('values the evaluator cannot read', () => {
+  it("cost only themselves: the other values' findings stay (Node's new URL rejects xn--a.example, browsers don't)", () => {
+    const findings = evaluateSecurity(parse("script-src 'self' https://www.google.com https://xn--a.example; object-src 'none'; base-uri 'none'"));
+    expect(findings.filter((f) => f.id === 'script-allowlist-bypass').map((f) => [f.value, f.level])).toEqual([
+      ['https://www.google.com', 'high'],
+      ["'self'", 'medium'],
+    ]);
+  });
+
+  it('leave out a label that is not valid punycode in every runtime, and keep valid ones', () => {
+    const about = (value: string) => evaluateSecurity(parse(`script-src ${value}; object-src 'none'; base-uri 'none'`)).filter((f) => f.value === value);
+    for (const value of ['https://xn--a.example', 'https://xn--zz.example', 'https://xn--']) expect(about(value), value).toEqual([]);
+    for (const value of ['https://xn--bcher-kva.example', 'https://xn--mnchen-3ya.de', 'https://xn--ls8h.example']) expect(about(value), value).not.toEqual([]);
+  });
+});
