@@ -1,7 +1,7 @@
 import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import type { ContentBundle } from '@csp-explained/core/explanations';
-import { type ResourceType, changedHandsOf, ignoredSources, issueLevel, type Directive, type ParseIssue, type Policy, type SourceExpression } from '@csp-explained/core/csp';
+import { issueLevel, sourceTone, sourceToneIn, type Directive, type ParseIssue, type Policy, type SourceExpression } from '@csp-explained/core/csp';
 import type { Translate } from '../../i18n';
 import { useT } from '../ui/i18n';
 import './policy-view.css';
@@ -13,48 +13,11 @@ export interface Selection {
   valueIndex?: number;
 }
 
-export function highlightClass(v: SourceExpression): string {
-  switch (v.kind) {
-    case 'keyword':
-      // 'unsafe-allow-redirects' does nothing: its name alone doesn't make it a risk.
-      return v.value.startsWith("'unsafe-") && v.value !== "'unsafe-allow-redirects'" ? 'hl-unsafe' : 'hl-keyword';
-    case 'host':
-      // A domain that served malicious code after a change of owner is a risk wherever it is allowed.
-      return v.host?.host === '*' || changedHandsOf(v.raw) ? 'hl-unsafe' : 'hl-host';
-    case 'scheme':
-      return v.value === 'https:' || v.value === 'http:' ? 'hl-unsafe' : 'hl-scheme';
-    case 'nonce':
-    case 'hash':
-      return 'hl-nonce';
-    case 'invalid':
-      return 'hl-invalid';
-    default:
-      return 'hl-token';
-  }
-}
-
-// The type whose rules decide which values of these directives browsers skip. default-src is left out: what it
-// skips for scripts it still applies to images, fonts and the rest, so its values keep their own look.
-const SKIPPING_TYPE: Record<string, ResourceType> = {
-  'script-src': 'script',
-  'script-src-elem': 'script',
-  'style-src': 'style',
-  'style-src-elem': 'style',
-};
-
-/**
- * The values of `d` that current browsers skip: hosts, schemes and 'unsafe-inline' next to 'strict-dynamic', or
- * 'unsafe-inline' next to a nonce or a hash. Sites keep them for older browsers; they are no risk where ignored.
- */
-export function ignoredValues(d: Directive): SourceExpression[] {
-  const type = SKIPPING_TYPE[d.name];
-  return type && !d.duplicate ? ignoredSources(d, type) : [];
-}
+/** The highlight of a value on its own: its tone (`sourceTone` in the core) as a class. */
+export const highlightClass = (v: SourceExpression): string => `hl-${sourceTone(v)}`;
 
 /** The highlight of `v` within `d`: faded when browsers skip it there, whatever its kind. */
-export function valueTone(d: Directive, v: SourceExpression): string {
-  return ignoredValues(d).includes(v) ? 'hl-ignored' : highlightClass(v);
-}
+export const valueTone = (d: Directive, v: SourceExpression): string => `hl-${sourceToneIn(d, v)}`;
 
 /**
  * What the highlight says without its colour, read after the value by screen readers ("'unsafe-inline', risky").

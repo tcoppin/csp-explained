@@ -17,5 +17,7 @@ export type { Audience, Directive, IssueCode, ParseIssue, ParseResult, Policy, P
 export { classify, distinctIssues, issueLevel, issuesAt, parse, parseHostSource, withoutQuery } from './parser.ts';
 export { buildPatches } from './patch.ts';
 export type { DirectiveChange, PolicyPatch } from './patch.ts';
+export { skippedSources, skipReason, sourceTone, sourceToneIn } from './tone.ts';
+export type { SkipReason, SourceTone } from './tone.ts';
 export { readReports } from './violation-report.ts';
 export type { ReadReports, ViolationReport } from './violation-report.ts';

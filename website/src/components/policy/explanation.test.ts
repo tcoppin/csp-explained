@@ -3,6 +3,7 @@ import { translatorFor } from '../../i18n';
 import { parse } from '@csp-explained/core/csp';
 import { skippedText } from './Explanation';
 
+// Which values are skipped, and why, is the core's (`skipReason`, csp/tone.test.ts); here, how the explanation says it.
 describe('skippedText', () => {
   const t = translatorFor({ currentLocale: 'en' });
   const at = (text: string, directive: string, value: string) => {
@@ -10,23 +11,16 @@ describe('skippedText', () => {
     const d = policy.directives.find((x) => x.name === directive)!;
     return skippedText(t, policy, d, d.values.find((v) => v.raw === value)!);
   };
-  const STRICT = "script-src 'nonce-abc123' 'strict-dynamic' https: 'unsafe-inline'";
 
-  it("says why hosts, schemes and 'unsafe-inline' are skipped next to 'strict-dynamic'", () => {
-    expect(at(STRICT, 'script-src', 'https:')).toContain("because of 'strict-dynamic'");
-    expect(at(STRICT, 'script-src', "'unsafe-inline'")).toContain("because of 'strict-dynamic'");
-    expect(at(STRICT, 'script-src', "'nonce-abc123'")).toBeUndefined();
-  });
-
-  it("says 'unsafe-inline' is skipped next to a nonce or a hash, for scripts and styles", () => {
-    expect(at("script-src 'self' 'nonce-abc123' 'unsafe-inline'", 'script-src', "'unsafe-inline'")).toContain('nonce or a hash');
-    expect(at("style-src 'sha256-abc=' 'unsafe-inline'", 'style-src', "'unsafe-inline'")).toContain('nonce or a hash');
+  it('says the reason in the directive itself', () => {
+    expect(at("script-src 'nonce-abc123' 'strict-dynamic' https:", 'script-src', 'https:')).toBe(
+      t('findings.ignored.strict-dynamic', { directive: 'script-src', value: 'https:' }),
+    );
     expect(at("script-src 'self' 'unsafe-inline'", 'script-src', "'unsafe-inline'")).toBeUndefined();
   });
 
-  it('in default-src, says it only for scripts, and only when scripts use that rule', () => {
-    const text = "default-src 'nonce-abc123' 'strict-dynamic' https:";
-    expect(at(text, 'default-src', 'https:')).toMatch(/^For scripts: .*still uses it\.$/);
-    expect(at(`${text}; script-src 'self'`, 'default-src', 'https:')).toBeUndefined();
+  it('in default-src, says it is for scripts only', () => {
+    const reason = t('findings.ignored.strict-dynamic', { directive: 'default-src', value: 'https:' });
+    expect(at("default-src 'nonce-abc123' 'strict-dynamic' https:", 'default-src', 'https:')).toBe(t('explanation.skippedForScripts', { reason }));
   });
 });

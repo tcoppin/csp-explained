@@ -1,10 +1,10 @@
 import { Fragment } from 'preact';
 import { localePath, type Translate } from '../../i18n';
 import { explainSource, type ContentBundle } from '@csp-explained/core/explanations';
-import { changedHandsOf, directiveInfo, DIRECTIVES, resolve, issuesAt, ignoredSources, type Audience, type Directive, type ParseIssue, type Policy, type SourceExpression } from '@csp-explained/core/csp';
+import { changedHandsOf, directiveInfo, DIRECTIVES, issuesAt, resolve, skipReason, type Audience, type Directive, type ParseIssue, type Policy, type SourceExpression } from '@csp-explained/core/csp';
 import { issueText } from '@csp-explained/core/reports';
 import { useT } from '../ui/i18n';
-import { ignoredValues, valueTone, type Selection } from './PolicyView';
+import { valueTone, type Selection } from './PolicyView';
 import './explanation.css';
 
 interface Props {
@@ -20,20 +20,10 @@ interface Props {
  * `https:` or 'unsafe-inline' risky). In default-src, only when it is the rule scripts use, and saying so.
  */
 export function skippedText(t: Translate, policy: Policy, directive: Directive, value: SourceExpression): string | undefined {
-  const params = { directive: directive.name, value: value.raw };
-  const why = (d: Directive) =>
-    d.values.some((v) => v.kind === 'keyword' && v.value === "'strict-dynamic'")
-      ? t('findings.ignored.strict-dynamic', params)
-      : t('findings.ignored.unsafe-inline', params);
-  if (ignoredValues(directive).includes(value)) return directive.name.startsWith('style') ? t('findings.ignored.unsafe-inline', params) : why(directive);
-  if (
-    directive.name === 'default-src' &&
-    resolve(policy, 'script-src-elem').governing === directive &&
-    ignoredSources(directive, 'script').includes(value)
-  ) {
-    return t('explanation.skippedForScripts', { reason: why(directive) });
-  }
-  return undefined;
+  const skip = skipReason(policy, directive, value);
+  if (!skip) return undefined;
+  const reason = t(`findings.ignored.${skip.because}`, { directive: directive.name, value: value.raw });
+  return skip.forScripts ? t('explanation.skippedForScripts', { reason }) : reason;
 }
 
 /**
