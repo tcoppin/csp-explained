@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { resolveVendor } from './catalogue/fields.ts';
 import { requirementsOf } from './catalogue/requirements.ts';
 import { parseVendor } from './loader/schema.ts';
 import { checkRequirement } from './csp/compat.ts';
@@ -51,6 +52,17 @@ describe('explainViolations', () => {
     expect(e.tools[0]!.vendor.name).toBe('Google Analytics 4');
     expect(e.fix).toMatchObject({ add: ['https://*.google-analytics.com'], directive: 'connect-src', created: true });
     expect(e.lines).toEqual(["connect-src 'self' https://*.google-analytics.com"]);
+  });
+
+  it("names the Google tools behind one of Google's country domains, as the catalogue is loaded, and allows that domain only", () => {
+    const message = `Refused to load the image 'https://www.google.co.uk/ads/ga-audiences?v=1' because it violates the following Content Security Policy directive: "img-src 'self'".`;
+    // The loaded catalogue lists every country domain in place of the field (`choices`); the YAML alone has none.
+    const loaded = vendors.map((v) => resolveVendor(v, {}, 'choices'));
+    const { items, lines } = explainViolations(message, loaded);
+    expect(items[0]!.tools.map((t) => t.vendor.name)).toEqual(expect.arrayContaining(['Google Ads', 'Google Analytics 4']));
+    expect(items[0]!.fix).toMatchObject({ add: ['https://www.google.co.uk'], directive: 'img-src' });
+    expect(lines.map((l) => l.line)).toEqual(["img-src 'self' https://www.google.co.uk"]);
+    expect(explainViolations(message, vendors).items[0]!.tools).toEqual([]);
   });
 
   it('allows the address itself when no tool is known, and names the rule when the browser gave no value (Safari)', () => {
