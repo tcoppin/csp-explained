@@ -5,7 +5,20 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 export { expect } from '@playwright/test';
+import { translator, type Vars } from '@csp-explained/core/i18n';
 import { COMPARE_EXAMPLE as EXAMPLE } from '../../src/config';
+
+const coreEn = translator('en');
+/**
+ * A message the core writes, as the page shows it (without its inline syntax: `code`, **strong**, links). Its wording
+ * is the core's to test: specs take it from there rather than quoting it, so rewording it doesn't touch them.
+ */
+export const said = (key: string, vars?: Vars) =>
+  coreEn(key, vars)
+    .replace(/\*\*|`|\[\[|\]\]/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+/** A pattern that finds `text` as it is, for matchers that take a pattern (`toHaveValue`). */
+export const literally = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
 /**
  * Every test answers the usage events sent to `/e` and our own policy's violations sent to `/csp-violation`

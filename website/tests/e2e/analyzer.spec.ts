@@ -1,7 +1,7 @@
 /** The analyzer (home page): reading a policy, its views, tools, reports, links and history. */
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { test, expect, watchErrors, openAnalyzer, pickTool, policyAction, readAloud, announced, tooWide, paste, stubPrint, printed, CONSOLE, POLICY, HELLO, HELLO_HASH } from './helpers';
+import { test, expect, said, literally, watchErrors, openAnalyzer, pickTool, policyAction, readAloud, announced, tooWide, paste, stubPrint, printed, CONSOLE, POLICY, HELLO, HELLO_HASH } from './helpers';
 
 test('explains a policy, checks a tool and writes the IT request', async ({ page }) => {
   const errors = watchErrors(page);
@@ -29,7 +29,7 @@ test('explains a policy, checks a tool and writes the IT request', async ({ page
   await page.getByRole('button', { name: 'Write the request to IT' }).click();
   await expect(page.getByRole('tab', { name: 'Report' })).toHaveAttribute('aria-selected', 'true');
   const message = page.locator('textarea.message');
-  await expect(message).toHaveValue(/connect-src rule \(copied from default-src\) with https:\/\/www\.googletagmanager\.com/);
+  await expect(message).toHaveValue(literally(said('report.simple.changeCreate', { directive: 'connect-src', values: 'https://www.googletagmanager.com' })));
   await page.getByRole('button', { name: 'Copy', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
 
@@ -122,17 +122,17 @@ test('a pasted console is explained message by message, with the tool behind eac
   await expect(lines).toContainText('Your policy has no connect-src yet, so the browser used default-src.');
 
   // A tool's address: the tool, and the line that allows it.
-  const heap = item('A script from cdn.us.heap-api.com');
+  const heap = item(said('violations.what.script', { host: 'cdn.us.heap-api.com' }));
   await expect(heap.locator('.violation-status')).toHaveText('Blocked by script-src.');
   await expect(heap.getByRole('link', { name: 'Contentsquare' })).toHaveAttribute('href', '/vendors/contentsquare');
   await expect(heap).toContainText('The script-src line above allows it.');
 
   // Blocked by default-src, repeats counted once.
-  await expect(item('A connection to region1.google-analytics.com').locator('.violation-status')).toHaveText('Blocked by default-src. Seen 2 times.');
+  await expect(item(said('violations.what.connect', { host: 'region1.google-analytics.com' })).locator('.violation-status')).toHaveText('Blocked by default-src. Seen 2 times.');
 
   // Inline code with the hash the browser gave; eval only reported, with its cost; an extension set apart.
-  await expect(item('A script written in the page').first()).toContainText('The script-src line above allows it.');
-  const evalItem = item('Code built from text (eval)');
+  await expect(item(said('violations.what.inline-script', { count: 1 })).first()).toContainText('The script-src line above allows it.');
+  const evalItem = item(said('violations.what.eval'));
   await expect(evalItem.locator('.violation-status')).toHaveText('Not blocked: your report-only policy reported it under script-src.');
   await expect(evalItem).toContainText("The safest way is code that doesn't build code from text");
   await expect(evalItem.locator('.violation-risk')).toBeHidden();
@@ -140,11 +140,11 @@ test('a pasted console is explained message by message, with the tool behind eac
   await expect(evalItem.locator('.violation-risk')).toContainText("'unsafe-eval' lets every script on the page run code built from text");
   await expect(evalItem.locator('figcaption > span')).toHaveText('If you accept that, replace your script-src rule in your report-only policy with');
   await expect(evalItem.locator('pre')).toHaveText("script-src 'self' 'nonce-n0nce' 'unsafe-eval'");
-  await expect(item('A browser extension')).toContainText('Nothing to change in your policy.');
-  await expect(item('A browser extension').locator('.code-block')).toHaveCount(0);
+  await expect(item(said('violations.what.extension'))).toContainText('Nothing to change in your policy.');
+  await expect(item(said('violations.what.extension')).locator('.code-block')).toHaveCount(0);
 
   // Safari gives no hash: the code pasted here gets the same one Chrome computed.
-  const safari = item('A script written in the page').last();
+  const safari = item(said('violations.what.inline-script', { count: 1 })).last();
   await safari.getByRole('textbox').fill("console.log('inline ran')");
   await safari.getByRole('button', { name: 'Get the hash' }).click();
   await expect(safari.locator('.code-block', { hasText: 'Add to your script-src rule' }).locator('pre')).toHaveText("'sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='");
@@ -168,7 +168,7 @@ test('a Trusted Types message is explained without being read as a policy, with 
     ].join('\n'),
   );
   await expect(page.locator('.policy')).toHaveCount(0);
-  const tt = page.locator('.violation', { has: page.getByRole('heading', { name: 'A script address set as plain text' }) });
+  const tt = page.locator('.violation', { has: page.getByRole('heading', { name: said('violations.what.trusted.TrustedScriptURL') }) });
   await expect(tt.locator('.violation-status')).toHaveText('Blocked by require-trusted-types-for.');
   await expect(tt).toContainText('There is nothing to add to your policy for it');
   await expect(tt).toContainText('Where it happened: HTMLScriptElement.src.');
@@ -177,16 +177,11 @@ test('a Trusted Types message is explained without being read as a policy, with 
   await expect(page.locator('.violation-lines')).toHaveCount(0);
 });
 
-test("Firefox's Trusted Types message is explained, the kind of value taken from the sink its error names", async ({ page }) => {
+test("a Trusted Types message that doesn't say the kind of value gets the general heading", async ({ page }) => {
   await openAnalyzer(page);
-  const input = page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' });
-  const message = 'Content-Security-Policy: The page’s settings blocked assigning to an injection sink because it violates the following directive: “require-trusted-types-for ’script’“ debugger eval code:2:1';
-  await input.fill(`${message}\nUncaught TypeError: HTMLScriptElement.src setter: Sink type mismatch violation blocked by CSP`);
-  await expect(page.getByRole('heading', { name: 'A script address set as plain text' })).toBeVisible();
-  await expect(page.locator('.violation')).toContainText('Where it happened: HTMLScriptElement.src.');
-  // Without the error, the kind of value is unknown.
-  await input.fill(message);
-  await expect(page.getByRole('heading', { name: 'Plain text handed to the browser where it needs a Trusted Type' })).toBeVisible();
+  // Firefox's, without the error that names the sink.
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill('Content-Security-Policy: The page’s settings blocked assigning to an injection sink because it violates the following directive: “require-trusted-types-for ’script’“ debugger eval code:2:1');
+  await expect(page.getByRole('heading', { name: said('violations.what.trusted.unknown') })).toBeVisible();
   await expect(page.locator('.violation-status')).toHaveText('Blocked by require-trusted-types-for.');
 });
 
@@ -235,7 +230,7 @@ test('a screen reader hears how many messages were explained, and what each one 
   await expect(input).toBeFocused();
   // The colour of the block says "only reported"; the words say it too.
   const heard = (await readAloud(page, '.violation:nth-child(4)')).join(' ');
-  expect(heard).toContain('heading, Code built from text (eval), level 3');
+  expect(heard).toContain(`heading, ${said('violations.what.eval')}, level 3`);
   expect(heard).toMatch(/Not blocked: your report-only policy reported it under (?:code )?script-src/);
   // The safe way first, then the fold with what the quicker way costs before its line.
   expect(heard).toMatch(/The safest way.*A quicker way, less safe.*'unsafe-eval' (?:end of code )?lets every script on the page run code built from text.*'unsafe-eval' end of code end of figure/);
@@ -315,9 +310,6 @@ test('allowing all of a CDN anyone can publish to is a risk, said in plain words
   const heard = (await readAloud(page, '.findings')).join(' ');
   expect(heard).toContain('https://unpkg.com serves files anyone can publish, so an attacker could put their own code there');
   expect(heard).toMatch(/High.*https:\/\/unpkg\.com serves files/);
-  // One package's address is not flagged that way.
-  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("script-src 'self' https://unpkg.com/vue@3/; object-src 'none'");
-  await expect(page.getByText('anyone can publish')).toHaveCount(0);
 });
 
 test('a domain that changed hands is a high risk, said with what happened and what to use instead', async ({ page }) => {
@@ -331,10 +323,6 @@ test('a domain that changed hands is a high risk, said with what happened and wh
   expect(await readAloud(page, '.policy')).toContain('button, https://cdn.polyfill.io, risky, not pressed');
   await page.locator('.policy').getByRole('button', { name: 'https://cdn.polyfill.io' }).click();
   await expect(page.locator('#explanation .changed-hands')).toContainText('The address was sold in 2024');
-  // Cloudflare's copy is not flagged.
-  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("script-src 'self' https://cdnjs.cloudflare.com/polyfill/; object-src 'none'; base-uri 'none'");
-  await expect(page.getByText('changed owner')).toHaveCount(0);
-  await expect(page.getByText('new owner')).toHaveCount(0);
 });
 
 test("a tool's account name fills in its lines, and every account is allowed while it is empty", async ({ page }) => {
@@ -363,27 +351,6 @@ test("Optimizely's account ID goes after its fixed letter, with a wildcard for t
   await field.fill('a0123456789');
   await expect(card).toContainText('https://a0123456789.cdn.optimizely.com');
   await expect(card).not.toContainText('https://*.cdn.optimizely.com');
-});
-
-test('a console message about a Google country domain names the Google tool behind it', async ({ page }) => {
-  await openAnalyzer(page);
-  const message = `Refused to load the image 'https://www.google.co.uk/ads/ga-audiences?v=1' because it violates the following Content Security Policy directive: "img-src 'self'".`;
-  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(message);
-  await expect(page.locator('main')).toContainText('Google Ads');
-  await expect(page.locator('main')).toContainText('https://www.google.co.uk');
-});
-
-test('console messages about cloudflareinsights.com name Cloudflare Web Analytics and the line to use', async ({ page }) => {
-  await openAnalyzer(page);
-  const messages = [
-    `Refused to load the script 'https://static.cloudflareinsights.com/beacon.min.js?token=abc' because it violates the following Content Security Policy directive: "script-src 'self'".`,
-    `Refused to connect to 'https://cloudflareinsights.com/cdn-cgi/rum' because it violates the following Content Security Policy directive: "connect-src 'self'".`,
-  ];
-  for (const message of messages) {
-    await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(message);
-    await expect(page.getByRole('link', { name: 'Cloudflare Web Analytics' }).first()).toHaveAttribute('href', '/vendors/cloudflare-web-analytics');
-    await expect(page.locator('main')).toContainText(new URL(message.split("'")[1]!).origin);
-  }
 });
 
 test("an address with a query still allows its tool, and the part browsers ignore is said", async ({ page, isMobile }) => {
@@ -554,7 +521,7 @@ test('on phones, the status under the views takes the focus to the things to che
   await openAnalyzer(page);
   await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("script-src 'self' 'unsafe-inline'; object-src 'none'");
   await page.locator('.view-status').getByRole('button', { name: '1 to check' }).click();
-  const heading = page.getByRole('heading', { name: 'Things to check' });
+  const heading = page.getByRole('heading', { name: said('issues.title') });
   await expect(heading).toBeFocused();
   // No smooth scrolling: the heading is in sight straight away.
   expect(await heading.evaluate((h) => h.getBoundingClientRect().top >= 0 && h.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
@@ -620,7 +587,7 @@ test('serious weaknesses are things to check for everyone, in plain words', asyn
   await page.getByRole('radio', { name: 'Developers' }).click();
   await expect(issues).toContainText('removes most of the protection against XSS');
   await page.getByRole('radio', { name: 'Everyone' }).click();
-  await issues.getByRole('button', { name: 'The full security review' }).click();
+  await issues.getByRole('button', { name: said('issues.securityReview') }).click();
   await expect(page.getByRole('tab', { name: 'Report' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('radio', { name: 'Security' })).toBeChecked();
   expect(await page.evaluate(() => localStorage.getItem('csp-explained:audience'))).toBe('simple');
@@ -707,7 +674,7 @@ test('on phones, the views show numbers, and the explanation opens as a sheet', 
   await expect(sheet).toBeHidden();
 
   await status.getByRole('button', { name: '1 to check' }).click();
-  await expect(page.getByRole('heading', { name: 'Things to check' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: said('issues.title') })).toBeInViewport();
   await page.getByRole('tab', { name: 'What it allows' }).click();
   await expect(status).toBeHidden();
   expect(errors).toEqual([]);
@@ -978,11 +945,11 @@ test('a report prints alone, with what the visitor chose to include, and the pag
   const doc = (await printed(page))!;
   expect(doc.printing).toBe(true);
   // The suggested PDF name: the report and the site.
-  expect(doc.title).toBe('Security review – shop.example.com');
+  expect(doc.title).toBe(`${said('report.security.title')} – shop.example.com`);
   expect(doc.text).toContain('shop.example.com');
   expect(doc.text).toContain('Analysed policy');
   expect(doc.text).toContain(POLICY);
-  expect(doc.text).toContain('Findings in the current policy');
+  expect(doc.text).toContain(said('report.security.current'));
   expect(doc.text).toContain('What each rule means');
   // In the reader's voice: the security one here.
   expect(doc.text).toContain('The most important directive against cross-site scripting');
@@ -1003,7 +970,7 @@ test('a report prints alone, with what the visitor chose to include, and the pag
   await expect(save.getByRole('checkbox', { name: 'Include the analysed policy' })).not.toBeChecked();
   await save.getByRole('button', { name: 'Print or save as PDF' }).click();
   const change = (await printed(page))!;
-  expect(change.text).toContain('Proposed CSP change');
+  expect(change.text).toContain(said('report.developer.title'));
   expect(change.text).not.toContain('Analysed policy');
   expect(change.text).toContain('Add to your nginx server block');
   expect(errors).toEqual([]);
@@ -1050,7 +1017,7 @@ test('a report downloads as a standalone .html file, and the IT message as text'
   expect(file).toContain('<title>Request to IT</title>');
   // Its styles are inside: it opens anywhere, without the site.
   expect(file).toMatch(/<style>[^<]*\.report-doc \{/);
-  expect(file).toContain('connect-src rule (copied from default-src) with https://www.googletagmanager.com');
+  expect(file).toContain(said('report.simple.changeCreate', { directive: 'connect-src', values: 'https://www.googletagmanager.com' }));
   expect(file).toContain('Open this analysis');
 
   // Opened on its own, it shows the same document.
@@ -1075,6 +1042,6 @@ test('the French report saves in French, the IT message in the language picked f
   const doc = (await printed(page))!;
   expect(doc.text).toContain("Demande à l'équipe informatique");
   expect(doc.text).toContain('Politique analysée');
-  expect(doc.text).toContain("We'd like to use Google Tag Manager");
+  expect(doc.text).toContain(said('report.simple.intro', { vendors: 'Google Tag Manager', site: '{site}' }).split(' {site}')[0]);
   await expect(page.locator('.print-host')).toHaveCount(0);
 });

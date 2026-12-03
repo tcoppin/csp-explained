@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { translator } from '@csp-explained/core/i18n';
 import { yamlContent } from '../scripts/content.ts';
 import { memoryIo } from './io.ts';
 import { JSON_VERSION } from './json.ts';
 import { main, VERSION } from './main.ts';
+
+const core = translator('en');
 
 async function check(args: string[], options?: Parameters<typeof memoryIo>[0]) {
   const m = memoryIo(options);
@@ -59,7 +62,7 @@ describe('--format markdown', () => {
     expect(stdout).not.toContain('\x1b[');
     expect(stdout.split('\n').slice(0, 3)).toEqual(['## Content-Security-Policy check', '', '**✗ Failed: 1 tool blocked (Hotjar) and 1 finding rated high or above.**']);
     expect(stdout).toContain('- ✗ **Hotjar**: blocked by this policy');
-    expect(stdout).toContain('  - Data connections `https://*.hotjar.com`: blocked by `default-src`');
+    expect(stdout).toContain(`  - ${core('resources.connect')} \`https://*.hotjar.com\`: blocked by \`default-src\``);
     expect(stdout).toContain("- ✗ **High** `script-src 'unsafe-inline'`:");
     expect(stdout).toContain('```diff\n- script-src');
     expect(stdout).toContain(`<sub>Checked with csp-explained ${VERSION}`);

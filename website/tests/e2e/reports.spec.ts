@@ -1,7 +1,7 @@
 /** The reports reader (/reports): reading a batch, what it shows and says, the comparator link, and what is counted. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test, expect, openReader, announced, readAloud, watchErrors, stubPrint, printed } from './helpers';
+import { test, expect, said, openReader, announced, readAloud, watchErrors, stubPrint, printed } from './helpers';
 
 /** Chromium's own reports (report-uri format, one per line): 16 of them, from an enforced and a report-only policy. */
 const CHROMIUM = readFileSync(join(import.meta.dirname, '../../../packages/core/src/csp/violation-reports/chromium-report-uri.ndjson'), 'utf8');
@@ -36,10 +36,10 @@ test('the example groups the reports by problem, riskiest first, with the lines 
   // (4), then the tools blocked everywhere, then a look. All folded.
   await expect(page.locator('.report-row-what')).toHaveText([
     'A script from cdn.jquery-libs.example',
-    'A script written in the page',
+    said('violations.what.inline-script', { count: 1 }),
     'A script from static.hotjar.com',
-    'A connection to region1.google-analytics.com',
-    'A connection to ws.hotjar.com',
+    said('violations.what.connect', { host: 'region1.google-analytics.com' }),
+    said('violations.what.connect', { host: 'ws.hotjar.com' }),
     'A style attribute',
     'A script from www.googletagmanager.com',
   ]);
@@ -73,7 +73,7 @@ test('the example groups the reports by problem, riskiest first, with the lines 
   await expect(noise.locator('> summary')).toHaveText("Set apart: 17 reports your site didn't cause");
   await expect(noise.locator('.violation').first()).toBeHidden();
   await noise.locator('> summary').click();
-  await expect(noise.locator('.report-noise-name')).toHaveText(['Browser extensions (10 reports)', "Software on visitors' devices (4 reports)", 'Translation (3 reports)']);
+  await expect(noise.locator('.report-noise-name')).toHaveText([`${said('reportsReader.noise.extension.name')} (10 reports)`, `${said('reportsReader.noise.software.name')} (4 reports)`, `${said('reportsReader.noise.translation.name')} (3 reports)`]);
   const software = page.locator('.report-noise-cause[data-noise=software]');
   await expect(software).toContainText('Antivirus software, programs that inject ads and company proxies');
   // Formatted: no backticks left in the text.
@@ -153,7 +153,7 @@ test('a problem shows what the reports quoted, folded: the start of the code, th
   await expect(quoted).toContainText('The script that was running when it happened:');
   await expect(quoted.locator('.report-quotes-list code')).toHaveText(['https://shop.example.com/assets/theme.js']);
   // The checkout's inline script: the start of its code.
-  const inline = row(page, 'A script written in the page');
+  const inline = row(page, said('violations.what.inline-script', { count: 1 }));
   await open(inline);
   await inline.locator('.report-quotes > summary').click();
   await expect(inline.locator('.report-quotes-list').first()).toHaveText('window.dataLayer = window.dataLayer || [ (4 reports)');
@@ -366,8 +366,10 @@ test('the results save as PDF, .html and Markdown, with what the visitor chose, 
   const [csv] = await Promise.all([page.waitForEvent('download'), save.getByRole('button', { name: 'Download .csv' }).click()]);
   expect(csv.suggestedFilename()).toMatch(/^csp-violation-reports-\d{4}-\d{2}-\d{2}\.csv$/);
   const rows = readFileSync((await csv.path())!, 'utf8').trimEnd().split('\r\n');
-  expect(rows[0]).toBe('Rank,Level,Problem,Blocked,Rule,Reports,Pages,Browsers,First,Last,Why,Tools,Safe fix,Quoted code,Running script');
-  expect(rows[1]).toMatch(/^1,Check first,A script from cdn\.jquery-libs\.example,/);
+  // The columns the site asks for, with what the visitor chose (the quoted code and the scripts behind it).
+  const columns = ['rank', 'status', 'what', 'blocked', 'directive', 'reports', 'pageCount', 'browsers', 'first', 'last', 'why', 'tools', 'fix', 'samples', 'sources'];
+  expect(rows[0]).toBe(columns.map((c) => said(`reportsReader.save.csv.${c}`)).join(','));
+  expect(rows[1]!.startsWith(`1,${said('reportsReader.risk.level.high')},${said('violations.what.script', { host: 'cdn.jquery-libs.example' })},`)).toBe(true);
   const [json] = await Promise.all([page.waitForEvent('download'), save.getByRole('button', { name: 'Download .json' }).click()]);
   const data = JSON.parse(readFileSync((await json.path())!, 'utf8'));
   expect(data.problems[0]).toMatchObject({ rank: 1, status: 'high', host: 'cdn.jquery-libs.example', sources: [{ file: 'https://shop.example.com/assets/theme.js', reports: 5 }] });
@@ -419,7 +421,7 @@ test('a screen reader hears how many reports were read, and for each problem wha
   // Opened: the colour of its edge says "blocked"; the words say it too, with the counts.
   await summary.click();
   const heard = (await readAloud(page, '.report-row:nth-child(4)')).join(' ');
-  expect(heard).toContain('A connection to region1.google-analytics.com');
+  expect(heard).toContain(said('violations.what.connect', { host: 'region1.google-analytics.com' }));
   expect(heard).toMatch(/Blocked by (?:code )?default-src/);
   expect(heard).toContain('31 reports on 6 pages from');
   expect(heard).toMatch(/line below allows it/);
@@ -441,7 +443,7 @@ test("inline code gets the safe way first; 'unsafe-inline' only when asked, with
   const heard = (await readAloud(page, '.report-row:nth-child(6)')).join(' ');
   expect(heard).toMatch(/The safest way.*A quicker way, less safe.*This lets every (?:code )?style.*style-src-attr 'unsafe-inline'/);
   // The checkout's inline script, under a rule with a nonce: 'unsafe-inline' would be ignored, so it isn't offered.
-  const inline = row(page, 'A script written in the page');
+  const inline = row(page, said('violations.what.inline-script', { count: 1 }));
   await open(inline);
   await expect(inline).toContainText("Your script-src rule has a nonce or a hash, so browsers ignore 'unsafe-inline' there");
   await expect(inline.locator('.violation-weaker:not(.violation-hash)')).toHaveCount(0);

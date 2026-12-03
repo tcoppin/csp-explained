@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOCALES } from '@csp-explained/core/i18n';
+import { LOCALES, translator } from '@csp-explained/core/i18n';
 import { yamlContent } from '../scripts/content.ts';
 import { AUDIENCES } from './check.ts';
 import { memoryIo } from './io.ts';
@@ -12,6 +12,9 @@ async function check(args: string[], options?: Parameters<typeof memoryIo>[0]) {
   return { code, stdout: m.stdout, stderr: m.stderr };
 }
 
+/** The core's wording: tested there, taken from there. */
+const core = translator('en');
+
 const STRICT = "default-src 'self'; script-src 'self' 'nonce-abcdefgh12345678' 'strict-dynamic'; object-src 'none'; base-uri 'none'";
 const OPEN = "default-src 'self'; script-src 'self' 'unsafe-inline'";
 
@@ -21,7 +24,7 @@ describe('csp-explained check', () => {
     expect(code).toBe(1);
     expect(stderr).toBe('');
     expect(stdout).toContain('✗ Hotjar: blocked by this policy');
-    expect(stdout).toMatch(/Data connections https:\/\/\*\.hotjar\.com: blocked by default-src/);
+    expect(stdout).toContain(`${core('resources.connect')} https://*.hotjar.com: blocked by default-src`);
     expect(stdout).toContain('+ connect-src');
     expect(stdout).toContain("Content-Security-Policy: default-src 'self'");
     expect(stdout).toContain('✗ Failed: 1 tool blocked (Hotjar).');
@@ -53,7 +56,7 @@ describe('csp-explained check', () => {
     expect(nonce.code).toBe(0);
     const reported = await check([`Content-Security-Policy-Report-Only: ${STRICT}`, '--tool', 'hotjar']);
     expect(reported.stdout).toContain('Hotjar: would be reported, not blocked');
-    expect(reported.stdout).toContain('This policy is report-only');
+    expect(reported.stdout).toContain(core('report.reportOnly').split(':')[0]);
     expect(reported.code).toBe(0);
   });
 
@@ -89,8 +92,8 @@ describe('csp-explained check', () => {
   });
 
   it('speaks in the voice asked for', async () => {
-    expect((await check([OPEN])).stdout).toContain("'unsafe-inline' in script-src lets any injected inline script");
-    expect((await check([OPEN, '--audience', 'simple'])).stdout).toContain('Code written directly in the page is allowed to run');
+    expect((await check([OPEN])).stdout).toContain(core('findings.script-unsafe-inline', { directive: 'script-src' }));
+    expect((await check([OPEN, '--audience', 'simple'])).stdout).toContain(core('risks.script-unsafe-inline', { directive: 'script-src' }));
   });
 
   it('only colours a terminal, and says everything in words too', async () => {
