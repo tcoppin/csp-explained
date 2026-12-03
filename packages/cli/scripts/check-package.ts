@@ -75,19 +75,28 @@ const contents = readdirSync(installed, { recursive: true, withFileTypes: true }
   .map((f) => join(f.parentPath, f.name).slice(installed.length + 1))
   .sort();
 
-/** Runs the installed command: its output and exit code, whatever the code. */
-function run(...cliArgs: string[]): { stdout: string; stderr: string; status: number } {
-  return runWith(undefined, ...cliArgs);
+interface Run {
+  stdout: string;
+  stderr: string;
+  status: number;
 }
-function runWith(input: string | undefined, ...cliArgs: string[]): { stdout: string; stderr: string; status: number } {
+interface RunOptions {
+  /** What is piped in: empty by default, as CI runners give. */
+  input?: string;
+  /** Replaces the English, colourless defaults. */
+  env?: Record<string, string>;
+  cwd?: string;
+}
+
+/** Runs the installed command: its output and exit code, whatever the code. */
+function run(...cliArgs: string[]): Run {
+  return runWith({}, ...cliArgs);
+}
+function runWith({ input = '', env = { LANG: 'en_US.UTF-8', NO_COLOR: '1' }, cwd = project }: RunOptions, ...cliArgs: string[]): Run {
+  // Nothing from this shell's language or colour settings: only what the test gives.
+  const { LANG, LC_ALL, LC_MESSAGES, NO_COLOR, FORCE_COLOR, ...rest } = process.env;
   try {
-    const stdout = execFileSync(join(project, 'node_modules', '.bin', 'csp-explained'), cliArgs, {
-      cwd: project,
-      encoding: 'utf8',
-      input: input ?? '',
-      stdio: 'pipe',
-      env: { ...process.env, LANG: 'en_US.UTF-8', LC_ALL: '', NO_COLOR: '1' },
-    });
+    const stdout = execFileSync(join(project, 'node_modules', '.bin', 'csp-explained'), cliArgs, { cwd, encoding: 'utf8', input, stdio: 'pipe', env: { ...rest, ...env } });
     return { stdout, stderr: '', status: 0 };
   } catch (e) {
     const { stdout = '', stderr = '', status = -1 } = e as { stdout?: string; stderr?: string; status?: number };
@@ -126,7 +135,7 @@ await step("check: with the core's packaged catalogue, in each language, from te
   writeFileSync(join(project, 'headers.txt'), `HTTP/2 200\ncontent-security-policy: ${policy}\n`);
   const file = run('check', '--file', 'headers.txt');
   check(file.status === 0 && file.stdout.includes('Passed'), `from a file: ${JSON.stringify(file)}`);
-  const piped = runWith(`content-security-policy: ${policy}; script-src 'unsafe-inline'`, 'check');
+  const piped = runWith({ input: `content-security-policy: ${policy}; script-src 'unsafe-inline'` }, 'check');
   check(piped.status === 0 && piped.stdout.includes('Passed'), `piped in: ${JSON.stringify(piped)}`);
   const json = run('check', policy, '--tool', 'hotjar', '--format', 'json');
   check(json.status === 1 && (JSON.parse(json.stdout) as { tools: { verdict: string }[] }).tools[0]?.verdict === 'blocked', `as JSON: ${JSON.stringify(json)}`);
@@ -134,6 +143,47 @@ await step("check: with the core's packaged catalogue, in each language, from te
   check(sarif.status === 1 && (JSON.parse(sarif.stdout) as { version: string }).version === '2.1.0', `as SARIF: ${JSON.stringify(sarif)}`);
   const unknown = run('check', policy, '--tool', 'hotjr');
   check(unknown.status === 2 && unknown.stderr.includes('hotjar (Hotjar)'), `an unknown tool: ${JSON.stringify(unknown)}`);
+});
+
+await step('the terminal: its language, no colours when piped, errors apart from results', () => {
+  const messages = (locale: string) => (JSON.parse(readFileSync(join(CLI, 'src/i18n', `${locale}.json`), 'utf8')) as { cli: { credit: string; result: { failed: string } } }).cli;
+  const failed = (locale: string) => messages(locale).result.failed.split('{')[0]!;
+  const policy = "default-src 'self'; script-src 'self' 'unsafe-inline'";
+  const french = runWith({ env: { LANG: 'fr_FR.UTF-8' } }, 'check', policy);
+  check(french.status === 1 && french.stdout.includes(failed('fr')), `LANG=fr_FR: ${JSON.stringify(french)}`);
+  const over = runWith({ env: { LANG: 'fr_FR.UTF-8', LC_ALL: 'en_GB.UTF-8' } }, 'check', policy);
+  check(over.stdout.includes(failed('en')), `LC_ALL over LANG: ${JSON.stringify(over)}`);
+  // Not a terminal: no colours, even without NO_COLOR.
+  const piped = runWith({ env: { LANG: 'en_US.UTF-8' } }, 'check', policy, '--tool', 'hotjar');
+  check(piped.status === 1 && piped.stdout.length > 0 && !piped.stdout.includes('\x1b['), `colours in a pipe: ${JSON.stringify(piped)}`);
+  check(piped.stderr === '', `a failed check writes to stderr: ${JSON.stringify(piped)}`);
+  const nothing = run('check');
+  check(nothing.status === 2 && nothing.stdout === '' && nothing.stderr.length > 0, `no policy, empty input: ${JSON.stringify(nothing)}`);
+  const missing = run('check', '--file', 'nowhere.txt');
+  check(missing.status === 2 && missing.stdout === '' && missing.stderr.includes('nowhere.txt'), `a missing file: ${JSON.stringify(missing)}`);
+  // A long output reaches the end when piped (the exit code doesn't cut it short).
+  const all = run('tools', '--lang', 'fr');
+  check(all.status === 0 && all.stdout.trimEnd().endsWith(messages('fr').credit), `the whole list: ${all.stdout.slice(-200)}`);
+});
+
+await step('a CI job: its config file, the policy in the repository, SARIF for code scanning', () => {
+  const repo = join(work, 'repo');
+  mkdirSync(join(repo, 'deploy'), { recursive: true });
+  writeFileSync(join(repo, 'deploy', 'headers.txt'), "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'\n");
+  writeFileSync(join(repo, 'csp-explained.json'), JSON.stringify({ file: 'deploy/headers.txt', tools: ['hotjar'], format: 'sarif' }));
+  const ci = runWith({ cwd: repo }, 'check');
+  check(ci.status === 1, `exit code: ${JSON.stringify(ci)}`);
+  try {
+    const sarif = JSON.parse(ci.stdout) as { runs: { tool: { driver: { rules: { id: string }[] } }; results: { ruleId: string; locations?: { physicalLocation: { artifactLocation: { uri: string } } }[] }[] }[] };
+    const [r] = sarif.runs;
+    const rules = new Set(r!.tool.driver.rules.map((rule) => rule.id));
+    check(r!.results.length >= 2, `results: ${ci.stdout}`);
+    check(r!.results.every((x) => rules.has(x.ruleId)), 'a result names a rule that isn\'t listed');
+    const uris = new Set(r!.results.flatMap((x) => x.locations ?? []).map((l) => l.physicalLocation.artifactLocation.uri));
+    check(isDeepStrictEqual([...uris], ['deploy/headers.txt']), `locations: ${[...uris].join(', ')}`);
+  } catch (e) {
+    check(false, `not SARIF: ${e instanceof Error ? e.message : e}\n${ci.stdout}`);
+  }
 });
 
 await step('tools: the catalogue, listed and in full', () => {
