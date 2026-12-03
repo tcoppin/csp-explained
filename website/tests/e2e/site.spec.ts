@@ -252,151 +252,178 @@ test('the footer reports an issue about the page, never about a shared policy', 
  * Every page in both languages, then the analysis and each of its views, the comparator's views and layouts, the
  * builder's last step and the open menu: `check` runs on each, named by `where`.
  */
-async function everyView(page: Page, check: (where: string) => Promise<void>) {
-  const pages = inEveryLanguage(['/', '/build', '/compare', '/reports', '/find-my-csp', '/learn', '/directives', '/directives/script-src', '/nonces', '/reporting', '/trusted-types', '/vendors', '/vendors/hotjar', '/about']);
-  for (const path of pages) {
+type Check = (where: string) => Promise<void>;
+const PAGES = ['/', '/build', '/compare', '/reports', '/find-my-csp', '/learn', '/directives', '/directives/script-src', '/nonces', '/reporting', '/trusted-types', '/vendors', '/vendors/hotjar', '/about'];
+
+async function eachPage(page: Page, paths: string[], check: Check) {
+  for (const path of paths) {
     await page.goto(path);
     await check(path);
   }
-  // The catalogue searched by address: the lines that cover it, and the note when only addresses under it match.
-  await page.goto('/vendors');
-  await page.getByRole('searchbox', { name: 'Find a tool or an address' }).fill('google.com');
-  await page.locator('.near').waitFor();
-  await check('catalogue searched by address');
-  // Console messages pasted in place of a policy, explained.
-  await openAnalyzer(page);
-  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(CONSOLE);
-  await page.locator('.violations').waitFor();
-  await check('analyzer explaining console messages');
-  // A batch of violation reports read, every row and fold open (what is set apart, the policies).
-  await openReader(page);
-  await page.getByRole('button', { name: 'Try an example' }).click();
-  for (const summary of await page.locator('.report-row > details > summary, .report-quotes > summary, .report-noise > summary, .report-policies > summary, .report-policies li summary, .violation-weaker > summary').all()) await summary.click();
-  await page.locator('.report-pages summary').first().click();
-  // From the top, like the other views: scrolled, the sticky header covers whatever is under it.
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await check('reports read');
-  await openAnalyzer(page);
-  await page.getByRole('button', { name: 'Try an example' }).click();
-  for (const tab of ['Read it', 'What it allows', 'Will my tools work?', 'Report']) {
-    await page.getByRole('tab', { name: new RegExp(tab.replace('?', '\\?')) }).click();
-    await check(`analysis ${tab}`);
-  }
-  // The security review: the full report, with its choices for saving a copy.
-  await page.getByRole('radio', { name: 'Security' }).click();
-  await check('analysis Report for security');
-  await page.getByRole('radio', { name: 'Everyone' }).click();
-  await openComparator(page, COMPARE_EXAMPLE);
-  for (const tab of ['What changes', 'Both policies', 'Security', 'Your tools']) {
-    await page.getByRole('tab', { name: new RegExp(`^${tab}`) }).click();
-    await check(`comparison ${tab}`);
-  }
-  await page.getByRole('tab', { name: /^Both policies/ }).click();
-  const columns = page.getByRole('radio', { name: 'Side by side' });
-  if (await columns.isVisible()) {
-    await columns.click();
-    await check('comparison in columns');
-  }
-  await page.goto('/build#b=allowlist&v=hotjar:tracking&step=review');
-  await page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached' });
-  await check('builder review');
-  await page.getByRole('banner').getByRole('button', { name: 'Menu' }).click();
-  await check('menu');
 }
 
-test('pages pass the automated WCAG 2.2 AA checks, in both themes', async ({ page }) => {
-  test.setTimeout(120_000);
-  const problems: string[] = [];
+/**
+ * Every page and view, in groups that tests run one by one so the workers share them. A new view goes in a group
+ * (or a new one): the WCAG, high-contrast and width checks all go through it.
+ */
+const everyView: Record<string, (page: Page, check: Check) => Promise<void>> = {
+  'pages in English': (page, check) => eachPage(page, PAGES, check),
+  'pages in French': (page, check) => eachPage(page, PAGES.map((p) => (p === '/' ? '/fr' : `/fr${p}`)), check),
+  'catalogue search, console messages and reports': async (page, check) => {
+    // The catalogue searched by address: the lines that cover it, and the note when only addresses under it match.
+    await page.goto('/vendors');
+    await page.getByRole('searchbox', { name: 'Find a tool or an address' }).fill('google.com');
+    await page.locator('.near').waitFor();
+    await check('catalogue searched by address');
+    // Console messages pasted in place of a policy, explained.
+    await openAnalyzer(page);
+    await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(CONSOLE);
+    await page.locator('.violations').waitFor();
+    await check('analyzer explaining console messages');
+    // A batch of violation reports read, every row and fold open (what is set apart, the policies).
+    await openReader(page);
+    await page.getByRole('button', { name: 'Try an example' }).click();
+    for (const summary of await page.locator('.report-row > details > summary, .report-quotes > summary, .report-noise > summary, .report-policies > summary, .report-policies li summary, .violation-weaker > summary').all()) await summary.click();
+    await page.locator('.report-pages summary').first().click();
+    // From the top, like the other views: scrolled, the sticky header covers whatever is under it.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await check('reports read');
+  },
+  'analysis and comparison': async (page, check) => {
+    await openAnalyzer(page);
+    await page.getByRole('button', { name: 'Try an example' }).click();
+    for (const tab of ['Read it', 'What it allows', 'Will my tools work?', 'Report']) {
+      await page.getByRole('tab', { name: new RegExp(tab.replace('?', '\\?')) }).click();
+      await check(`analysis ${tab}`);
+    }
+    // The security review: the full report, with its choices for saving a copy.
+    await page.getByRole('radio', { name: 'Security' }).click();
+    await check('analysis Report for security');
+    await page.getByRole('radio', { name: 'Everyone' }).click();
+    await openComparator(page, COMPARE_EXAMPLE);
+    for (const tab of ['What changes', 'Both policies', 'Security', 'Your tools']) {
+      await page.getByRole('tab', { name: new RegExp(`^${tab}`) }).click();
+      await check(`comparison ${tab}`);
+    }
+    await page.getByRole('tab', { name: /^Both policies/ }).click();
+    const columns = page.getByRole('radio', { name: 'Side by side' });
+    if (await columns.isVisible()) {
+      await columns.click();
+      await check('comparison in columns');
+    }
+  },
+  'builder and menu': async (page, check) => {
+    await page.goto('/build#b=allowlist&v=hotjar:tracking&step=review');
+    await page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached' });
+    await check('builder review');
+    await page.getByRole('banner').getByRole('button', { name: 'Menu' }).click();
+    await check('menu');
+  },
+};
+
+for (const [group, views] of Object.entries(everyView)) {
   for (const theme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme: theme });
-    await everyView(page, async (where) => {
-      problems.push(...(await accessibilityProblems(page, `${theme} ${where}`)));
+    test(`${group} pass the automated WCAG 2.2 AA checks (${theme} theme)`, async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.emulateMedia({ colorScheme: theme });
+      const problems: string[] = [];
+      await views(page, async (where) => {
+        problems.push(...(await accessibilityProblems(page, `${theme} ${where}`)));
+      });
+      expect(problems).toEqual([]);
+    });
+
+    test(`${group}: in high-contrast mode, every chosen tab, option, page and part still shows (${theme} theme)`, async ({ page }) => {
+      test.setTimeout(60_000);
+      // Windows high-contrast replaces our colours with the system's: a state shown only by colour disappears.
+      await page.emulateMedia({ forcedColors: 'active', colorScheme: theme, reducedMotion: 'reduce' });
+      const hidden: string[] = [];
+      const seen = new Set<string>();
+      await views(page, async (where) => {
+        hidden.push(...(await invisibleStates(page, `${theme} ${where}`, seen)));
+      });
+      expect(hidden).toEqual([]);
     });
   }
-  expect(problems).toEqual([]);
-});
 
-test('in high-contrast mode, every chosen tab, option, page and part still shows', async ({ page }) => {
-  test.setTimeout(120_000);
-  // Windows high-contrast replaces our colours with the system's: a state shown only by colour disappears.
-  const hidden: string[] = [];
-  for (const theme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ forcedColors: 'active', colorScheme: theme, reducedMotion: 'reduce' });
-    const seen = new Set<string>();
-    await everyView(page, async (where) => {
-      hidden.push(...(await invisibleStates(page, `${theme} ${where}`, seen)));
-    });
-  }
-  expect(hidden).toEqual([]);
-});
-
-test('no page or view scrolls sideways, at any width', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'It sets the width itself, phones included.');
-  test.setTimeout(180_000);
-  const found: string[] = [];
-  await everyView(page, async (where) => {
-    found.push(...(await tooWide(page, where)));
-  });
-  expect(found).toEqual([]);
-});
-
-for (const lang of ['', '/fr']) {
-  test(`the tools keep a long address within the page, at any width (${lang || '/en'})`, async ({ page, isMobile }) => {
+  test(`${group}: no view scrolls sideways, at any width`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'It sets the width itself, phones included.');
-    test.setTimeout(180_000);
-    // Nothing in it lets a line break, as in real addresses of tags. The second one is read without its query.
-    const long = `https://${'long-subdomain-'.repeat(3)}name.example.com/${'averylongfoldername'.repeat(3)}/script.min.js`;
-    const policy = `default-src 'self'; script-src ${long} ${long}?token=1 'unsafe-inline'; connect-src ${long}; not-a-directive ${long}`;
-    const b64 = (text: string) => Buffer.from(text, 'utf8').toString('base64url');
+    test.setTimeout(90_000);
     const found: string[] = [];
-    const check = async (where: string, selector?: string) => {
-      found.push(...(await tooWide(page, where, selector ? { selector } : {})));
-    };
-    /** Every view, for each audience: some texts are only there for developers and security teams. */
-    const everyTab = async (where: string) => {
-      const audiences = page.getByRole('radio', { name: /^(Everyone|Developers|Security|Tout le monde|Développeurs|Sécurité)$/ });
-      await expect(audiences).toHaveCount(3);
-      for (const audience of await audiences.all()) {
-        await audience.click();
-        for (const tab of await page.getByRole('tab').all()) {
-          await tab.click();
-          await check(`${where}, ${await audience.innerText()}, ${await tab.innerText()}`);
-        }
-      }
-    };
+    await views(page, async (where) => {
+      found.push(...(await tooWide(page, where)));
+    });
+    expect(found).toEqual([]);
+  });
+}
 
+// Nothing in it lets a line break, as in real addresses of tags. The second one is read without its query.
+const LONG = `https://${'long-subdomain-'.repeat(3)}name.example.com/${'averylongfoldername'.repeat(3)}/script.min.js`;
+const LONG_POLICY = `default-src 'self'; script-src ${LONG} ${LONG}?token=1 'unsafe-inline'; connect-src ${LONG}; not-a-directive ${LONG}`;
+const b64 = (text: string) => Buffer.from(text, 'utf8').toString('base64url');
+
+/** Each tool with the long address, in each view it has, for each audience where it has them. */
+const longAddressViews: Record<string, (page: Page, lang: string, check: (where: string, selector?: string) => Promise<void>) => Promise<void>> = {
+  analyzer: async (page, lang, check) => {
     // jsDelivr has a long address in its warning, PostHog a long name in its notes.
-    await openAnalyzer(page, `${lang || '/'}#p=${b64(policy)}&v=jsdelivr:whole-host,posthog:tracking`);
-    await everyTab('analyzer');
+    await openAnalyzer(page, `${lang || '/'}#p=${b64(LONG_POLICY)}&v=jsdelivr:whole-host,posthog:tracking`);
+    await everyTab(page, 'analyzer', check);
     await page.getByRole('tab').first().click();
     await page.locator('button.tok', { hasText: 'token=1' }).click();
     await check('analyzer, explanation', '#explanation');
     await page.getByRole('tab').nth(2).click();
     await expect(page.locator('.vendor-result')).toHaveCount(2);
-
     // Another page first: a link to the same page with another fragment doesn't load it again.
     await page.goto(`${lang}/about`);
     await openAnalyzer(page, lang || '/');
-    await page.locator('textarea').first().fill(`Refused to load the script '${long}' because it violates the following Content Security Policy directive: "script-src 'self'".`);
+    await page.locator('textarea').first().fill(`Refused to load the script '${LONG}' because it violates the following Content Security Policy directive: "script-src 'self'".`);
     await page.locator('.violations').waitFor();
     await check('analyzer, console message');
-
-    await openComparator(page, `${lang}/compare#b=${b64("default-src 'self'")}&a=${b64(policy)}`);
+  },
+  comparator: async (page, lang, check) => {
+    await openComparator(page, `${lang}/compare#b=${b64("default-src 'self'")}&a=${b64(LONG_POLICY)}`);
     await page.locator('.change-map').first().waitFor();
-    await everyTab('comparator');
-
-    await openBuilder(page, `${lang}/build#b=policy&p=${b64(policy)}&v=hotjar:tracking&step=review`);
+    await everyTab(page, 'comparator', check);
+  },
+  builder: async (page, lang, check) => {
+    await openBuilder(page, `${lang}/build#b=policy&p=${b64(LONG_POLICY)}&v=hotjar:tracking&step=review`);
     await page.locator('.decoded-grid button.tok', { hasText: 'token=1' }).click();
     await check('builder, review');
     await check('builder, review', '.explanation');
-    expect(found).toEqual([]);
-  });
+  },
+};
+
+/** Every tab, for each audience: some texts are only there for developers and security teams. */
+async function everyTab(page: Page, where: string, check: (where: string) => Promise<void>) {
+  const audiences = page.getByRole('radio', { name: /^(Everyone|Developers|Security|Tout le monde|Développeurs|Sécurité)$/ });
+  await expect(audiences).toHaveCount(3);
+  for (const audience of await audiences.all()) {
+    await audience.click();
+    for (const tab of await page.getByRole('tab').all()) {
+      await tab.click();
+      await check(`${where}, ${await audience.innerText()}, ${await tab.innerText()}`);
+    }
+  }
+}
+
+for (const lang of ['', '/fr']) {
+  for (const [tool, views] of Object.entries(longAddressViews)) {
+    test(`the ${tool} keeps a long address within the page, at any width (${lang || '/en'})`, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'It sets the width itself, phones included.');
+      test.setTimeout(90_000);
+      const found: string[] = [];
+      await views(page, lang, async (where, selector) => {
+        found.push(...(await tooWide(page, where, selector ? { selector } : {})));
+      });
+      expect(found).toEqual([]);
+    });
+  }
 }
 
 test('no word is cut in two on phones and tablets', async ({ page, isMobile }) => {
   test.skip(isMobile, 'It sets the width itself, phones included.');
   test.setTimeout(120_000);
-  const analysis = `/#p=${Buffer.from(POLICY, 'utf8').toString('base64url')}`;
+  const analysis = `/#p=${b64(POLICY)}`;
   const pages = ['/', analysis, '/build', '/build#b=allowlist&v=hotjar:tracking&step=review', '/compare', COMPARE_EXAMPLE, '/reports', '/find-my-csp', '/learn', '/directives', '/directives/script-src', '/nonces', '/reporting', '/trusted-types', '/vendors', '/vendors/optimizely', '/about'];
   const found: string[] = [];
   for (const path of pages.flatMap((p) => [p, `/fr${p === '/' ? '' : p.replace(/^\/#/, '#')}`])) {
@@ -413,19 +440,20 @@ test('no word is cut in two on phones and tablets', async ({ page, isMobile }) =
   expect(found).toEqual([]);
 });
 
-test('no tool or directive page scrolls sideways', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'It sets the width itself, phones included.');
-  test.setTimeout(120_000);
-  const paths: string[] = [];
-  for (const list of ['/vendors', '/directives']) {
-    await page.goto(list);
-    paths.push(...(await page.locator(`main a[href^="${list}/"]`).evaluateAll((as) => as.map((a) => a.getAttribute('href')!))));
+for (const [list, least] of [['/vendors', 50], ['/directives', 25]] as const) {
+  for (const lang of ['', '/fr']) {
+    test(`no page under ${list} scrolls sideways (${lang || '/en'})`, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'It sets the width itself, phones included.');
+      test.setTimeout(90_000);
+      await page.goto(`${lang}${list}`);
+      const paths = await page.locator(`main a[href^="${lang}${list}/"]`).evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')!))]);
+      expect(paths.length).toBeGreaterThan(least);
+      const found: string[] = [];
+      for (const path of paths) {
+        await page.goto(path);
+        found.push(...(await tooWide(page, path, { widths: [320, 360, 390, 480, 600, 768, 960, 1280] })));
+      }
+      expect(found).toEqual([]);
+    });
   }
-  expect(paths.length).toBeGreaterThan(80);
-  const found: string[] = [];
-  for (const path of inEveryLanguage([...new Set(paths)])) {
-    await page.goto(path);
-    found.push(...(await tooWide(page, path, { widths: [320, 360, 390, 480, 600, 768, 960, 1280] })));
-  }
-  expect(found).toEqual([]);
-});
+}
