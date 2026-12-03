@@ -86,6 +86,9 @@ what is published to npm.
   dependency. `main(args, io)` runs it, so tests use `memoryIo()` instead of a terminal. Every option is declared in
   `src/options.ts`, which help is written from; its text is `cli.*` in `src/i18n/<locale>.json` (the core's messages
   are merged in, never repeated). Exit codes: 0 passed, 1 a check failed, 2 the command couldn't run as written.
+- The site and the CLI only present what the core decides. A decision about a policy or the catalogue (what is risky,
+  which rule decided, what a change does, what a search finds) goes in the core with its test, even when one page
+  uses it; the site maps the core's answer to its words, classes and markup.
 - `website/`: the Astro site, with its `public/`, its e2e tests and `scripts/og-image.ts`. What the build uses stays
   out of `website/scripts/` and `scripts/`: the deploy workflow ignores changes there.
 - `website/src/components/`: Preact islands (`client:load`) and Astro components, grouped by who uses them. Each test
