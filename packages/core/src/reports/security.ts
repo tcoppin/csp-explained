@@ -20,6 +20,14 @@ export function summaryLine(t: Translate, findings: SecurityFinding[]): string {
 }
 
 /**
+ * Whether the security review suggests a strict policy (nonces or hashes with 'strict-dynamic'): only while none of
+ * the policies uses 'strict-dynamic' yet.
+ */
+export function suggestsStrictPolicy(a: Pick<Analysis, 'parsed'>): boolean {
+  return !a.parsed.policies.some((p) => p.directives.some((d) => d.values.some((v) => v.kind === 'keyword' && v.value === "'strict-dynamic'")));
+}
+
+/**
  * Where a finding is, as the reports name it (`script-src 'unsafe-inline'`): empty for one about the whole policy
  * (`check-failed`), which then has no place to show.
  */
@@ -105,10 +113,7 @@ export function securityReport(a: Analysis, t: Translate): string {
     else out.push(...a.introducedFindings.map((f) => line(f, t, multiple, a)));
   }
 
-  const strict = a.parsed.policies.some((p) =>
-    p.directives.some((d) => d.values.some((v) => v.kind === 'keyword' && v.value === "'strict-dynamic'")),
-  );
-  if (!strict) out.push('', `> ${t('report.security.strictHint')}`);
+  if (suggestsStrictPolicy(a)) out.push('', `> ${t('report.security.strictHint')}`);
   out.push('', `_${t('report.security.attribution')}_`);
   return out.join('\n');
 }

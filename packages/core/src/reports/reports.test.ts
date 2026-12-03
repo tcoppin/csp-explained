@@ -8,7 +8,7 @@ import { CHANGED_HANDS } from '../csp/changed-hands.ts';
 import { parse } from '../csp/parser.ts';
 import { evaluateSecurity, findingKey, type SecurityFinding } from '../csp/security.ts';
 import { deploySnippet, developerReport, headersBesideMeta, metaBesideHeaders, policyDiff } from './developer.ts';
-import { findingText, risksToCheck, riskText, securityReport, summaryLine, toolNote } from './security.ts';
+import { findingText, risksToCheck, riskText, securityReport, suggestsStrictPolicy, summaryLine, toolNote } from './security.ts';
 import { itRequest } from './simple.ts';
 
 const t = translator('en');
@@ -335,5 +335,21 @@ describe('risksToCheck', () => {
     expect(keys("script-src 'self' https://cdn.example.com; object-src 'none'; base-uri 'none'")).toEqual([]);
     // The colon makes browsers drop script-src: that is the high finding; the colon itself is the parser's to say.
     expect(keys("script-src: 'self'; foo-src x; object-src 'none'; base-uri 'none'")).toEqual(['high missing-directives.script-src']);
+  });
+});
+
+describe('suggestsStrictPolicy', () => {
+  const suggests = (policy: string) => suggestsStrictPolicy({ parsed: parse(policy) });
+
+  it("suggests a strict policy until one of the policies uses 'strict-dynamic'", () => {
+    expect(suggests("script-src 'self' https://cdn.example.com")).toBe(true);
+    expect(suggests("script-src 'nonce-abcdefgh12345678' 'strict-dynamic'")).toBe(false);
+    expect(suggests("Content-Security-Policy: script-src 'self'\nContent-Security-Policy-Report-Only: script-src 'nonce-abcdefgh12345678' 'strict-dynamic'")).toBe(false);
+  });
+
+  it('is what the security review ends with', () => {
+    const t = translator('en');
+    expect(securityReport(analyze("script-src 'self'", []), t)).toContain(t('report.security.strictHint'));
+    expect(securityReport(analyze("script-src 'nonce-abcdefgh12345678' 'strict-dynamic'", []), t)).not.toContain(t('report.security.strictHint'));
   });
 });

@@ -2,7 +2,7 @@
 export { deploySnippet, developerReport, headerName, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, TARGETS } from './developer.ts';
 export type { Target } from './developer.ts';
 export { issueText } from './issues.ts';
-export { findingPlace, findingText, risksToCheck, riskText, securityReport, summaryLine, toolNote } from './security.ts';
+export { findingPlace, findingText, risksToCheck, suggestsStrictPolicy, riskText, securityReport, summaryLine, toolNote } from './security.ts';
 export { itRequest, withVendorText } from './simple.ts';
 export type { ItRequestOptions, MessageFormat } from './simple.ts';
 export { resultsCsv, resultsJson, whatText } from './violation-results.ts';

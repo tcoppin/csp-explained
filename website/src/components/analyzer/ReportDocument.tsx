@@ -4,7 +4,7 @@ import { localePath, type Locale, type Translate } from '../../i18n';
 import { patchedPolicies, type Analysis, type SecurityFinding } from '@csp-explained/core';
 import type { DirectiveDoc } from '@csp-explained/core/explanations';
 import type { Audience } from '@csp-explained/core/csp';
-import { deploySnippet, headerName, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, type Target, findingPlace, findingText, summaryLine, toolNote } from '@csp-explained/core/reports';
+import { deploySnippet, headerName, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, type Target, findingPlace, findingText, suggestsStrictPolicy, summaryLine, toolNote } from '@csp-explained/core/reports';
 import type { ExportOptions } from '../../lib/reports/export';
 import { documentFile, printDocument } from '../ui/document';
 // Applied to the page for printing, and written into the .html file as text (the paper itself: ui/document.css).
@@ -135,7 +135,6 @@ function DeveloperBody({ t, analysis, target }: Pick<ReportDocumentProps, 't' | 
 }
 
 function SecurityBody({ t, analysis }: Pick<ReportDocumentProps, 't' | 'analysis'>) {
-  const strict = analysis.parsed.policies.some((p) => p.directives.some((d) => d.values.some((v) => v.kind === 'keyword' && v.value === "'strict-dynamic'")));
   return (
     <>
       <p class="doc-lead">{summaryLine(t, analysis.findings)}</p>
@@ -152,7 +151,7 @@ function SecurityBody({ t, analysis }: Pick<ReportDocumentProps, 't' | 'analysis
           )}
         </>
       )}
-      {!strict && <p class="doc-note">{t('report.security.strictHint')}</p>}
+      {suggestsStrictPolicy(analysis) && <p class="doc-note">{t('report.security.strictHint')}</p>}
       <p class="doc-note">{t('report.security.attribution')}</p>
     </>
   );
