@@ -176,7 +176,7 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
         it expires (2 days without publishing), set it up again when the next version waits for approval.
   - [x] Make the `cli (24)` and `cli (22.0.0)` checks required on `main` (2026-12-02, with `core`, `core-oldest-node`
         and `accepted`, which weren't either).
-  - [ ] Disallow tokens on the package (npm › Settings › Publishing access).
+  - [x] Disallow tokens on the package (npm › Settings › Publishing access, 2026-12-02).
   - [ ] **The CLI's run fails when npm doesn't serve the new core yet** (2026-12-02, with 0.2.0): its pack job checks
         the CLI against the core from npm minutes after the core's run published it, while npm still reviews it, and
         has to be re-run by hand. Either wait in the job until `npm view @csp-explained/core@<version>` answers (every
