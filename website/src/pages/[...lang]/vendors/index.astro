@@ -3,8 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import MarginNav from '../../../components/site/MarginNav.astro';
 import { Rich } from '../../../components/ui/Rich';
 import { REPO_URL } from '../../../config';
-import { groupByCategory, resolveVendor, requirementsOf, type Vendor } from '@csp-explained/core/catalogue';
-import { CANONICAL_DIRECTIVE, parseHostSource } from '@csp-explained/core/csp';
+import { addressLines, defaultNeeds, groupByCategory, type Vendor } from '@csp-explained/core/catalogue';
 import { localeOf, localeParams, localePath, translatorFor } from '../../../i18n';
 import { contentFor } from '../../../lib/site-content';
 
@@ -18,52 +17,8 @@ const groups = groupByCategory(contentFor(localeOf(Astro.currentLocale)).vendors
 const date = (d: string) =>
   new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
 
-/** What a tool's default setup needs: its directives, and the 'unsafe-…' keywords it asks for. */
-function needs(tool: Vendor) {
-  // Lines that wait on an address of the visitor's account count too.
-  const v = resolveVendor(tool, {}, 'example');
-  const defaults = v.features.filter((f) => f.default);
-  const requirements = (defaults.length > 0 ? defaults : v.features.slice(0, 1)).flatMap((f) => requirementsOf(f));
-  return {
-    directives: [...new Set(requirements.map((r) => CANONICAL_DIRECTIVE[r.type]))],
-    unsafe: [...new Set(requirements.map((r) => r.source).filter((s) => s.startsWith("'unsafe-")))],
-  };
-}
 const missingUrl = `${REPO_URL}/issues/new?labels=catalogue&title=Add%20a%20tool%3A%20`;
 
-/**
- * Every address a tool lists, once per feature, with the directives it goes in: the lines the address search
- * shows (hidden until an address matches them). A line that can name any of a long list (Google's country domains)
- * is written once, with every address it can be: the search shows the one that matches.
- */
-function uses(v: Vendor) {
-  const lines = new Map<string, { sources: string[]; feature: string; directives: string[] }>();
-  const lists = (v.fields ?? []).filter((field) => field.values);
-  for (const f of v.features) {
-    for (const r of f.requirements) {
-      const add = (name: string, sources: string[]) => {
-        const key = `${f.id} ${name}`;
-        const line = lines.get(key) ?? { sources, feature: f.label, directives: [] };
-        const directive = CANONICAL_DIRECTIVE[r.type];
-        if (!line.directives.includes(directive)) line.directives.push(directive);
-        lines.set(key, line);
-      };
-      const listed = new Set<string>();
-      for (const template of r.templates ?? []) {
-        const list = lists.find((field) => template.includes(`{${field.id}}`));
-        if (!list) continue;
-        // An address the tool also names on its own (google.com) keeps its own line.
-        const sources = list.values!.map((value) => template.replace(`{${list.id}}`, value)).filter((s) => !r.templates!.includes(s));
-        for (const s of sources) listed.add(s);
-        add(template, sources);
-      }
-      for (const source of r.sources) {
-        if (!listed.has(source) && parseHostSource(source)?.host.includes('.')) add(source, [source]);
-      }
-    }
-  }
-  return [...lines.values()];
-}
 /** "{source} in {directives}, for {feature}." → its text and placeholders apart, so each placeholder can be an element. */
 const useParts = t(m('use')).split(/(\{\w+\})/).filter(Boolean);
 /** The tools of a folded category, named in its summary so they can be read (and found) without opening it. */
@@ -101,8 +56,8 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
             </summary>
           <ul class="tools">
             {g.vendors.map((v) => {
-              const n = needs(v);
-              const lines = uses(v);
+              const n = defaultNeeds(v);
+              const lines = addressLines(v);
               return (
                 <li data-name={v.name.toLowerCase()} data-label={v.name}>
                   <div class="tool-head">
@@ -175,7 +130,7 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
 </Base>
 
 <script>
-  import { addressOf, sourceMatchesAddress } from '@csp-explained/core/catalogue';
+  import { addressOf, matchAddress } from '@csp-explained/core/catalogue';
 
   // Find a tool by its name, or by an address it uses: hides the tools that don't match and the groups left empty.
   // For an address, each tool left shows the lines that cover it; when no tool uses the address itself, the tools
@@ -198,33 +153,23 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
   const list = (names: string[]) => new Intl.ListFormat(lang, { type: 'conjunction' }).format(names);
   let pending: number | undefined;
 
-  /** How a line relates to the address. A line that can be several addresses then shows the one that matches. */
-  function match(line: HTMLElement, address: URL) {
-    const sources = line.dataset.source!.split(' ');
-    if (sources.length === 1) return sourceMatchesAddress(sources[0]!, address);
-    for (const kind of ['exact', 'domain'] as const) {
-      const source = sources.find((s) => sourceMatchesAddress(s, address) === kind);
-      if (!source) continue;
-      line.querySelector('.host')!.textContent = source;
-      return kind;
-    }
-    return undefined;
-  }
-
   function search(query: string): string {
     const address = addressOf(query);
     const lines = tools.map((tool) => [...tool.querySelectorAll<HTMLElement>('[data-source]')]);
     for (const line of lines.flat()) line.hidden = true;
-    const kinds = address ? lines.map((ls) => ls.map((l) => match(l, address))) : [];
-    const exact = kinds.some((ks) => ks.includes('exact'));
-    const wanted = exact ? 'exact' : 'domain';
+    // For each line, the address it shows when it matches (a line can be several: Google's country domains).
+    const { exact, sources: found } = address ? matchAddress(lines.map((ls) => ls.map((l) => l.dataset.source!.split(' '))), address) : { exact: false, sources: [] };
 
     tools.forEach((tool, i) => {
       if (!address) {
         tool.hidden = query !== '' && !tool.dataset.name!.includes(query.toLowerCase());
       } else {
-        lines[i]!.forEach((line, j) => (line.hidden = kinds[i]![j] !== wanted));
-        tool.hidden = !kinds[i]!.includes(wanted);
+        lines[i]!.forEach((line, j) => {
+          const source = found[i]![j];
+          line.hidden = !source;
+          if (source) line.querySelector('.host')!.textContent = source;
+        });
+        tool.hidden = !found[i]!.some(Boolean);
       }
       const uses = tool.querySelector<HTMLElement>('[data-uses]');
       if (uses) uses.hidden = !address || tool.hidden;
