@@ -11,7 +11,8 @@ npx @csp-explained/cli check "default-src 'self'; script-src 'self'" --tool hotj
 ```
 
 It needs Node 22 or later. To keep it in a project: `npm install --save-dev @csp-explained/cli`, then
-`npx csp-explained check …`.
+`npx csp-explained check …`. Every option, with the version that added it, is on
+[csp-explained.com/cli](https://csp-explained.com/cli).
 
 ## Check a policy
 
