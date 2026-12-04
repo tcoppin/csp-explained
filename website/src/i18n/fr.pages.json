@@ -675,6 +675,141 @@
     "description": "Construisez une Content-Security-Policy à partir d'une politique vierge ou de la vôtre, pour les outils que votre site doit autoriser, chaque ligne expliquée.",
     "lead": "Partez d'une politique vierge ou de votre politique actuelle, ajoutez les outils que votre site doit autoriser, et obtenez une politique où chaque ligne dit qui l'a demandée."
   },
+  "developers": {
+    "title": "CSP Explained pour les développeurs : les paquets npm",
+    "description": "Vérifiez des Content-Security-Policies dans votre terminal, votre CI ou votre propre code : la ligne de commande et la bibliothèque derrière ce site, sur npm, sous licence MIT.",
+    "heading": "Pour les développeurs",
+    "lead": "Ce que ce site fait d'une politique fonctionne aussi dans votre terminal, votre CI et votre propre code, sous forme de deux paquets npm sous licence MIT. Comme le site, ils n'envoient aucune requête réseau : les politiques que vous vérifiez restent sur votre machine.",
+    "cli": {
+      "title": "La ligne de commande",
+      "intro": "`@csp-explained/cli` vérifie une politique et les outils de votre site, et fait échouer un job de CI quand un outil serait bloqué ou qu'un risque est trop élevé. Elle écrit du texte, du Markdown pour une pull request, du JSON pour des scripts, ou du SARIF pour le code scanning de GitHub.",
+      "caption": "Dans un terminal, avec Node 22 ou plus récent",
+      "more": "[Comment l'utiliser, et toutes ses options](/cli)"
+    },
+    "core": {
+      "title": "La bibliothèque",
+      "intro": "`@csp-explained/core` est le moteur de ce site : l'analyseur, le catalogue des outils, les vérifications et les explications en langage clair, en anglais et en français. Utilisez-la pour vérifier une politique dans vos tests, écrire un rapport, ou construire votre propre outil.",
+      "caption": "Dans votre code, avec Node 22 ou plus récent, ou dans un navigateur via un bundler",
+      "entriesIntro": "Quoi importer :",
+      "entries": [
+        {
+          "term": "`@csp-explained/core`",
+          "definition": "Les fonctions principales : `parse`, `analyze`, `selectionsOf`, `compare`, `buildPolicy`, `explainViolations`, `explainReports`, `evaluateSecurity`."
+        },
+        {
+          "term": "`…/csp`",
+          "definition": "Les fonctions de plus bas niveau : directives, repli, correspondance, différences, changements à faire, empreintes."
+        },
+        {
+          "term": "`…/catalogue`",
+          "definition": "Travailler avec les outils : types, adresses de compte, recherche, catégories."
+        },
+        {
+          "term": "`…/reports`",
+          "definition": "Les rapports qu'écrit ce site, en texte, CSV et JSON."
+        },
+        {
+          "term": "`…/i18n`",
+          "definition": "Le traducteur des rapports, en anglais et en français."
+        },
+        {
+          "term": "`…/explanations`",
+          "definition": "Trouver l'explication d'une directive ou d'une valeur."
+        },
+        {
+          "term": "`…/data/catalogue/en`, `…/fr`",
+          "definition": "Les outils eux-mêmes, dans chaque langue."
+        },
+        {
+          "term": "`…/data/explanations/en`, `…/fr`",
+          "definition": "Les explications des directives et des valeurs."
+        }
+      ],
+      "more": "D'autres exemples sont dans son README, sur [npm](https://www.npmjs.com/package/@csp-explained/core)."
+    },
+    "versions": {
+      "title": "Versions",
+      "text": "La ligne de commande et la bibliothèque partagent un même numéro de version, et chaque version publie les deux. Jusqu'à la 1.0.0, une nouvelle version mineure (de 0.3.0 à 0.4.0) peut changer ou retirer quelque chose : fixez la version que vous avez testée. Chaque version liste ce qui a changé, dans les [versions du dépôt](https://github.com/tcoppin/csp-explained/releases).",
+      "catalogue": "Les corrections du catalogue des outils arrivent aussi avec les nouvelles versions : un résultat peut donc changer quand vous mettez à jour. C'est à cela que sert une version fixée."
+    },
+    "licences": {
+      "title": "Licences",
+      "text": "Les deux paquets sont sous licence MIT. Le catalogue des outils qu'ils contiennent est sous CC BY 4.0 : vous pouvez l'utiliser, y compris dans un produit payant, à condition de le créditer. Le `NOTICE.md` de chaque paquet explique comment. Le code de ce site a sa propre licence : voir le [README](https://github.com/tcoppin/csp-explained#licence)."
+    },
+    "next": {
+      "title": "À venir",
+      "text": "Un serveur MCP, pour que les assistants d'IA vérifient une politique de la même façon, et des aides pour les tests de bout en bout qui expliquent les violations qu'ils rencontrent. Les deux sont dans la [feuille de route](https://github.com/tcoppin/csp-explained/blob/main/ROADMAP.md)."
+    }
+  },
+  "cli": {
+    "title": "La commande csp-explained : vérifier une CSP dans votre terminal et en CI",
+    "description": "Vérifiez une Content-Security-Policy et les outils de votre site en ligne de commande, et faites échouer un job de CI quand un outil serait bloqué : premiers pas, codes de sortie, fichier de configuration, GitHub Actions et toutes les options.",
+    "heading": "La ligne de commande",
+    "lead": "`csp-explained` vérifie une politique et les outils de votre site : chacun fonctionnera-t-il, et quels risques la politique laisse-t-elle ? Elle tourne sur votre machine et en CI, et n'envoie rien nulle part.",
+    "start": {
+      "title": "Premiers pas",
+      "intro": "Elle demande Node 22 ou plus récent. Essayez-la avec `npx`, ou ajoutez-la à votre projet.",
+      "tryCaption": "Dans un terminal : l'essayer une fois",
+      "installCaption": "Dans votre projet : l'installer, puis la lancer",
+      "package": "Le paquet est [@csp-explained/cli sur npm](https://www.npmjs.com/package/@csp-explained/cli)."
+    },
+    "check": {
+      "title": "Vérifier une politique",
+      "intro": "Donnez la politique en texte, dans un fichier avec `--file` (la politique seule, des en-têtes HTTP, du HTML avec une balise `<meta>`, ou la configuration de votre serveur), ou par un tube.",
+      "caption": "Trois façons de lui donner la politique",
+      "result": "Pour chaque outil, elle dit s'il fonctionne, et quelle règle bloque ce qu'il charge. Viennent ensuite les erreurs d'écriture de la politique, les points de sécurité en langage clair (issus du CSP Evaluator de Google), et la politique avec ce dont vos outils ont besoin."
+    },
+    "tools": {
+      "title": "Vos outils",
+      "intro": "Nommez chaque outil avec `--tool`, par son identifiant dans le [catalogue des outils](/vendors). Après deux-points, ajoutez les fonctionnalités que vous utilisez ; après une virgule, les adresses de votre compte sous la forme `champ=valeur`. Sans elles, les lignes d'un outil autorisent plus que nécessaire, ou laissent de côté ce qui ne se devine pas.",
+      "caption": "Trouver un outil, voir ce qu'il demande, puis vérifier avec",
+      "search": "`csp-explained tools` cherche dans le catalogue (par nom, identifiant, initiales ou catégorie), et `csp-explained tools <id>` montre les fonctionnalités d'un outil et les champs de votre compte qu'il peut utiliser."
+    },
+    "fails": {
+      "title": "Quand elle échoue",
+      "intro": "Son code de sortie dit à votre CI ce qui s'est passé :",
+      "codes": [
+        {
+          "term": "`0`",
+          "definition": "Réussi."
+        },
+        {
+          "term": "`1`",
+          "definition": "Un outil est bloqué, ou un point de sécurité atteint `--fail-on` ou plus."
+        },
+        {
+          "term": "`2`",
+          "definition": "La commande n'a pas pu s'exécuter telle qu'elle est écrite : le message dit pourquoi."
+        }
+      ],
+      "failOn": "`--fail-on` vaut `high` par défaut : `medium` et `low` sont plus stricts, et `never` n'échoue sur rien, outils bloqués compris. Un outil qui n'a besoin que du nonce de la page, ou qu'une politique en mode rapport seulement ne ferait que signaler, ne fait pas échouer."
+    },
+    "output": {
+      "title": "Formats, lecteurs et langues",
+      "text": "Elle écrit du texte par défaut, ou du Markdown, du JSON ou du SARIF avec `--format`. Elle écrit pour les développeurs par défaut, ou pour tout le monde ou les équipes sécurité avec `--audience`, en anglais ou en français avec `--lang`. [Toutes les options](#reference) sont listées plus bas.",
+      "json": "Le JSON a un champ `version` : il change quand un champ est renommé, retiré, ou change de sens."
+    },
+    "config": {
+      "title": "Un fichier de configuration",
+      "intro": "`csp-explained.json`, dans le dossier où la commande s'exécute (ou le fichier donné avec `--config`), contient les options : la commande reste courte en CI.",
+      "caption": "csp-explained.json",
+      "rules": "`file` est lu depuis le dossier du fichier de configuration. Les options données en ligne de commande l'emportent sur lui, tout comme une politique donnée en texte, avec `--file`, ou par un tube."
+    },
+    "ci": {
+      "title": "Dans GitHub Actions",
+      "intro": "Un résumé sur la page de l'exécution, puis le résultat qui fait échouer le job, envoyé au code scanning. Les options viennent d'un `csp-explained.json` à la racine du dépôt.",
+      "caption": ".github/workflows/csp.yml",
+      "pin": "Fixez la version que vous avez testée (`npx @csp-explained/cli@0.3.0`) pour obtenir les mêmes résultats jusqu'à ce que vous choisissiez de mettre à jour : les corrections du catalogue des outils peuvent les changer."
+    },
+    "reference": {
+      "title": "Commandes et options",
+      "intro": "Chaque commande et option indique la version qui l'a ajoutée. Tapez `csp-explained <commande> --help` pour voir celle que vous avez.",
+      "options": "Options",
+      "global": "Toutes les commandes",
+      "globalIntro": "Ces options fonctionnent avec toutes les commandes.",
+      "since": "Depuis la {version}"
+    }
+  },
   "guide": {
     "onThisPage": "Sur cette page",
     "readNext": "À lire ensuite",

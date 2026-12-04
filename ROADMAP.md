@@ -211,12 +211,10 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
         violation reports), `build` (a policy from a list of tools).
   - [ ] Read the policy from a URL. The request comes from the user's machine, not our server, but the README says it
         makes no network requests: change that sentence when it ships.
-  - [ ] **The CLI's documentation on the site** (2026-12-02): `/cli` and `/fr/cli` on `GuideLayout`, not a
-        subdomain (same design, CSP, translations and deploy; what the terminal shows can link to the directive
-        pages). Each option says which version added it ("since 0.2.0"): the site and the CLI are released apart.
-        The options reference comes from the CLI's own option definitions, with a test that fails when one is
-        missing from the page. A link in the header or footer ("Tools for developers"), with `/mcp` later. The npm
-        README stays short and links to it.
+  - [x] **The CLI's documentation on the site** (2026-12-02, done 2026-12-04): `/cli` and `/fr/cli` on `GuideLayout`,
+        with a page for both packages (`/developers`) and a "Developers" column in the menu, where `/mcp` will go. The
+        commands and options come from the CLI itself (`@csp-explained/cli/reference`, not published), each with the
+        version that added it. The npm README stays short and links to it.
 - [ ] **An MCP server for AI assistants**, in its own package (`@csp-explained/mcp`, MIT) and run on the user's
       machine.
 - [ ] **Browser extension**: analyse the current tab's policy and violations in one click, on the device.

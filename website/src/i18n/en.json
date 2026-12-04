@@ -17,10 +17,13 @@
       "nonces": "Moving to nonces",
       "reporting": "Violation reports",
       "trustedTypes": "Trusted Types",
+      "developers": "For developers",
+      "cli": "The command line",
       "menu": "Menu",
       "groups": {
         "policy": "Your policy",
-        "reference": "Reference"
+        "reference": "Reference",
+        "developers": "Developers"
       },
       "desc": {
         "analyzer": "Paste a policy and see what it allows, in plain language.",
@@ -34,7 +37,9 @@
         "reporting": "See what your policy blocks, before it breaks things.",
         "trustedTypes": "An extra protection against injected code.",
         "vendors": "What each analytics, ads or chat tool needs.",
-        "about": "Who makes this, and what it counts."
+        "about": "Who makes this, and what it counts.",
+        "developers": "The command line and the library, on npm.",
+        "cli": "Check a policy in your terminal and in CI."
       }
     },
     "footer": "Independent and free. Your policy never leaves your browser.",

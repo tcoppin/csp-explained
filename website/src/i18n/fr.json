@@ -17,10 +17,13 @@
       "nonces": "Passer aux nonces",
       "reporting": "Rapports de violation",
       "trustedTypes": "Trusted Types",
+      "developers": "Pour les développeurs",
+      "cli": "La ligne de commande",
       "menu": "Menu",
       "groups": {
         "policy": "Votre politique",
-        "reference": "Référence"
+        "reference": "Référence",
+        "developers": "Développeurs"
       },
       "desc": {
         "analyzer": "Collez une politique et voyez ce qu'elle autorise, en termes simples.",
@@ -34,7 +37,9 @@
         "reporting": "Voyez ce que bloque votre politique, avant que ça casse.",
         "trustedTypes": "Une protection de plus contre le code injecté.",
         "vendors": "Ce dont chaque outil d'analyse, de publicité ou de chat a besoin.",
-        "about": "Qui fait ce site, et ce qu'il mesure."
+        "about": "Qui fait ce site, et ce qu'il mesure.",
+        "developers": "La ligne de commande et la bibliothèque, sur npm.",
+        "cli": "Vérifier une politique dans votre terminal et en CI."
       }
     },
     "footer": "Indépendant et gratuit. Votre politique ne quitte jamais votre navigateur.",

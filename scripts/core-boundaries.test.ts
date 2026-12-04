@@ -101,6 +101,20 @@ describe('the rest of the repository', () => {
     expect(used.filter(({ spec }) => spec.startsWith('.') && spec.includes('packages/') && !spec.endsWith('.yaml?raw'))).toEqual([]);
   });
 
+  it('uses the CLI only for its reference, in the pages (at build time) and their tests', () => {
+    const cli = used.filter(({ spec }) => spec.startsWith('@csp-explained/cli'));
+    expect(cli.length).toBeGreaterThan(1);
+    expect(cli.filter(({ file, spec }) => spec !== '@csp-explained/cli/reference' || !/^website\/(src\/pages\/.+\.astro|tests\/.+\.ts)$/.test(file))).toEqual([]);
+  });
+
+  it('deploys the site when what its reference of the CLI reads changes', () => {
+    const workflow = readFileSync(join(ROOT, '.github/workflows/deploy.yml'), 'utf8');
+    const notSite = new RegExp(/^ +NOT_SITE: '(.+)'$/m.exec(workflow)![1]!);
+    const read = [...reach('../cli/src/reference.ts').files].map((f) => relative(ROOT, f));
+    expect(read.length).toBeGreaterThan(4);
+    expect(read.filter((f) => notSite.test(f))).toEqual([]);
+  });
+
   it('uses the loader only at build time', () => {
     const loader = used.filter(({ spec }) => spec === '@csp-explained/core/loader').map(({ file }) => file);
     const build = ['website/content-module.ts', 'website/src/lib/site-content.ts'];

@@ -1,0 +1,84 @@
+---
+import CodeBlock from '../../components/site/CodeBlock.astro';
+import { Rich } from '../../components/ui/Rich';
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { localeParams, translatorFor } from '../../i18n';
+
+export function getStaticPaths() {
+  return localeParams();
+}
+
+const t = translatorFor(Astro);
+const m = (key: string) => `pages.developers.${key}`;
+
+// Commands and code are never translated.
+const CLI = `npx @csp-explained/cli check "default-src 'self'; script-src 'self'" --tool hotjar`;
+const CORE = `import { analyze, patchedPolicies, selectionsOf } from '@csp-explained/core';
+import { vendors } from '@csp-explained/core/data/catalogue/en';
+
+const tools = selectionsOf(vendors, { hotjar: ['tracking'] });
+const analysis = analyze("default-src 'self'; script-src 'self'", tools);
+
+console.log(analysis.vendors[0].verdict); // 'blocked'
+console.log(patchedPolicies(analysis)[0].text);`;
+---
+
+<GuideLayout title={t(m('title'))} description={t(m('description'))} heading={t(m('heading'))} lead={m('lead')} next={{ key: 'cli', href: '/cli' }}>
+
+    <h2>{t(m('cli.title'))}</h2>
+    <p><Rich t={t} msg={m('cli.intro')} /></p>
+    <CodeBlock caption={t(m('cli.caption'))} code={CLI} />
+    <p><Rich t={t} msg={m('cli.more')} /></p>
+
+    <h2>{t(m('core.title'))}</h2>
+    <p><Rich t={t} msg={m('core.intro')} /></p>
+    <CodeBlock caption={t(m('core.caption'))} code={CORE} />
+    <p>{t(m('core.entriesIntro'))}</p>
+    <dl class="reading">
+      {
+        t.keys(m('core.entries')).map((entry) => (
+          <>
+            <dt><Rich t={t} msg={`${entry}.term`} /></dt>
+            <dd><Rich t={t} msg={`${entry}.definition`} /></dd>
+          </>
+        ))
+      }
+    </dl>
+    <p><Rich t={t} msg={m('core.more')} /></p>
+
+    <h2>{t(m('versions.title'))}</h2>
+    <p><Rich t={t} msg={m('versions.text')} /></p>
+    <p><Rich t={t} msg={m('versions.catalogue')} /></p>
+
+    <h2>{t(m('licences.title'))}</h2>
+    <p><Rich t={t} msg={m('licences.text')} /></p>
+
+    <h2>{t(m('next.title'))}</h2>
+    <p><Rich t={t} msg={m('next.text')} /></p>
+
+</GuideLayout>
+
+<style>
+  .reading {
+    display: grid;
+    grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+    gap: 0.6rem 1.5rem;
+    max-width: 52rem;
+  }
+  .reading dt {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .reading dd {
+    margin: 0;
+  }
+  @media (max-width: 40rem) {
+    .reading {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+    .reading dd {
+      margin-bottom: 0.75rem;
+    }
+  }
+</style>

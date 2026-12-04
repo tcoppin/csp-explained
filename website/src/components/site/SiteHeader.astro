@@ -29,11 +29,13 @@ const learn = [
   item('trustedTypes', '/trusted-types'),
 ];
 const reference = [item('vendors', '/vendors'), item('about', '/about')];
+const developers = [item('developers', '/developers'), item('cli', '/cli')];
 // Reading reports is a task for fewer people: in the menu, not in the header's row.
 const groups = [
   { title: t('site.nav.groups.policy'), items: [...tasks, item('reports', '/reports')] },
   { title: t('site.nav.learn'), items: learn },
   { title: t('site.nav.groups.reference'), items: reference },
+  { title: t('site.nav.groups.developers'), items: developers },
 ];
 const inLearn = learn.some((i) => i.current);
 ---
@@ -247,7 +249,7 @@ const inLearn = learn.some((i) => i.current);
     display: block;
   }
 
-  /* Menu: the whole site, in three groups */
+  /* Menu: the whole site, in four groups */
   .panel {
     display: none;
     position: absolute;
@@ -262,7 +264,7 @@ const inLearn = learn.some((i) => i.current);
   }
   .columns {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 1rem 2.5rem;
     padding-block: 1.5rem 2rem;
   }

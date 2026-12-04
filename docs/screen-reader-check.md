@@ -105,6 +105,17 @@ association for blind and partially sighted people, or a paid accessibility test
   "It looks ready", "too soon to say") read first and stressed. After picking a day in "Only the reports since",
   the new verdict is easy to find again (it is above the lines, not announced by itself).
 
+## For developers (`/developers`) and the command line (`/cli`)
+
+- **The reference of commands and options** (2026-12-04), at the end of `/cli`: each command is a region named after it
+  (`check`, `tools`), then "Every command". Each option is heard as typed (`-f, --file <path>`), then what it does,
+  then "Since 0.2.0". Check that the angle brackets and pipes in `<high|medium|low|never>` are read in a way that makes
+  sense, or skipped without losing the choices, and that "Since…" isn't run into the sentence before it.
+- **Exit codes** (2026-12-04), under "When it fails": `0`, `1` and `2` are heard as terms of a list, each followed by
+  its meaning.
+- **The "Developers" column of the menu** (2026-12-04): the menu has four headed groups; the last one is heard as
+  "Developers", with its two pages.
+
 ## Runs
 
 None yet. On 2026-11-16 a first try by the maintainer found the policy took one Tab stop per part (fixed since).

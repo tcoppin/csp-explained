@@ -1,5 +1,6 @@
 /** The guides and reference pages: Find my CSP, nonces, reporting, the catalogue, directive pages. */
 import { test, expect, watchErrors, openAnalyzer, readAloud, announced } from './helpers';
+import { reference } from '@csp-explained/cli/reference';
 
 test("the find-my-csp snippet's \"no policy\" answer points to the builder", async ({ page }) => {
   await openAnalyzer(page);
@@ -419,4 +420,33 @@ test('the nonce guide shows one stack at a time, and the analyzer points to it',
   await page.getByRole('tab', { name: /Report/ }).click();
   await page.getByRole('radio', { name: 'Security' }).click();
   await expect(page.getByRole('link', { name: 'move to nonces' }).first()).toHaveAttribute('href', '/nonces');
+});
+
+test("the command line's page lists every command and option the command has, with the version that added it", async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const locale of ['en', 'fr'] as const) {
+    const { commands, global } = reference(locale);
+    await page.goto(locale === 'en' ? '/cli' : '/fr/cli');
+    const since = (version: string) => (locale === 'en' ? `Since ${version}` : `Depuis la ${version}`);
+    for (const command of commands) {
+      const section = page.getByRole('region', { name: command.name, exact: true });
+      await expect(section.getByRole('heading', { level: 3 })).toHaveText(command.name);
+      await expect(section.locator('.usage')).toHaveText(command.usage);
+      await expect(section.getByText(command.text)).toContainText(since(command.since));
+      for (const option of command.options) {
+        await expect(section.locator('dt', { hasText: option.usage })).toHaveCount(1);
+        await expect(section.locator(`dt:has-text("${option.usage}") + dd`)).toHaveText(`${option.text} ${since(option.since)}`);
+      }
+    }
+    const every = page.getByRole('region', { name: locale === 'en' ? 'Every command' : 'Toutes les commandes' });
+    for (const option of global) await expect(every.locator(`dt:has-text("${option.usage}") + dd`)).toHaveText(`${option.text} ${since(option.since)}`);
+    // Options wrap after a separator, never inside a word.
+    expect(await page.locator('.options dt code wbr').count()).toBeGreaterThan(5);
+  }
+  // The developers' page leads to it, in the page's language.
+  await page.goto('/fr/developers');
+  await expect(page.getByRole('link', { name: "Comment l'utiliser, et toutes ses options" })).toHaveAttribute('href', '/fr/cli');
+  await page.goto('/developers');
+  await expect(page.getByRole('complementary', { name: 'Read next' }).getByRole('link', { name: /^The command line/ })).toHaveAttribute('href', '/cli');
+  expect(errors).toEqual([]);
 });

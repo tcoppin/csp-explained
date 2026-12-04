@@ -1,0 +1,194 @@
+---
+import { reference, type OptionReference } from '@csp-explained/cli/reference';
+import CodeBlock from '../../components/site/CodeBlock.astro';
+import { Rich } from '../../components/ui/Rich';
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { localeParams, translatorFor } from '../../i18n';
+
+export function getStaticPaths() {
+  return localeParams();
+}
+
+const t = translatorFor(Astro);
+const m = (key: string) => `pages.cli.${key}`;
+// The commands and options, in the CLI's own words (what its help says), in the page's language.
+const { commands, global } = reference(t.locale);
+
+// Commands, file names and configuration are never translated.
+const TRY = `npx @csp-explained/cli check "default-src 'self'; script-src 'self'" --tool hotjar`;
+const INSTALL = `npm install --save-dev @csp-explained/cli
+npx csp-explained check --file headers.txt`;
+const CHECK = `csp-explained check "default-src 'self'; script-src 'self'"
+csp-explained check --file headers.txt
+curl -sI https://your-site.example | csp-explained check`;
+const TOOLS = `csp-explained tools analytics
+csp-explained tools google-ads
+csp-explained check --file headers.txt --tool google-ads:conversions,country-domain=google.fr`;
+const CONFIG = `{
+  "file": "deploy/headers.txt",
+  "tools": ["google-tag-manager", "hotjar:tracking", "google-ads:conversions,country-domain=google.fr"],
+  "origin": "https://your-site.example",
+  "failOn": "high",
+  "audience": "developer",
+  "format": "text",
+  "lang": "en"
+}`;
+const CI = `name: CSP
+on: [pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  csp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npx @csp-explained/cli check --format markdown --fail-on never >> "$GITHUB_STEP_SUMMARY"
+      - run: npx @csp-explained/cli check --format sarif > csp.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: csp.sarif`;
+
+const since = (version: string) => t(m('reference.since'), { version });
+/** `<developer|simple|security>` may wrap after each `|`, `,` or `]`, never inside a word. */
+const breakable = (usage: string) => usage.split(/(?<=[|,\]])/);
+/** A section per command, then the options every command takes. */
+const sections: { id: string; command?: (typeof commands)[number]; options: OptionReference[] }[] = [
+  ...commands.map((command) => ({ id: command.name, command, options: command.options })),
+  { id: 'global', options: global },
+];
+---
+
+<GuideLayout title={t(m('title'))} description={t(m('description'))} heading={t(m('heading'))} lead={m('lead')} next={{ key: 'vendors', href: '/vendors' }}>
+
+    <h2>{t(m('start.title'))}</h2>
+    <p><Rich t={t} msg={m('start.intro')} /></p>
+    <CodeBlock caption={t(m('start.tryCaption'))} code={TRY} />
+    <CodeBlock caption={t(m('start.installCaption'))} code={INSTALL} />
+    <p><Rich t={t} msg={m('start.package')} /></p>
+
+    <h2>{t(m('check.title'))}</h2>
+    <p><Rich t={t} msg={m('check.intro')} /></p>
+    <CodeBlock caption={t(m('check.caption'))} code={CHECK} />
+    <p><Rich t={t} msg={m('check.result')} /></p>
+
+    <h2>{t(m('tools.title'))}</h2>
+    <p><Rich t={t} msg={m('tools.intro')} /></p>
+    <CodeBlock caption={t(m('tools.caption'))} code={TOOLS} />
+    <p><Rich t={t} msg={m('tools.search')} /></p>
+
+    <h2>{t(m('fails.title'))}</h2>
+    <p>{t(m('fails.intro'))}</p>
+    <dl class="reading codes">
+      {
+        t.keys(m('fails.codes')).map((code) => (
+          <>
+            <dt><Rich t={t} msg={`${code}.term`} /></dt>
+            <dd><Rich t={t} msg={`${code}.definition`} /></dd>
+          </>
+        ))
+      }
+    </dl>
+    <p><Rich t={t} msg={m('fails.failOn')} /></p>
+
+    <h2>{t(m('output.title'))}</h2>
+    <p><Rich t={t} msg={m('output.text')} /></p>
+    <p><Rich t={t} msg={m('output.json')} /></p>
+
+    <h2>{t(m('config.title'))}</h2>
+    <p><Rich t={t} msg={m('config.intro')} /></p>
+    <CodeBlock caption={t(m('config.caption'))} code={CONFIG} />
+    <p><Rich t={t} msg={m('config.rules')} /></p>
+
+    <h2>{t(m('ci.title'))}</h2>
+    <p><Rich t={t} msg={m('ci.intro')} /></p>
+    <CodeBlock caption={t(m('ci.caption'))} code={CI} />
+    <p><Rich t={t} msg={m('ci.pin')} /></p>
+
+    <h2 id="reference">{t(m('reference.title'))}</h2>
+    <p><Rich t={t} msg={m('reference.intro')} /></p>
+    {
+      sections.map((section) => (
+        <section class="command" aria-labelledby={`command-${section.id}`}>
+          <h3 id={`command-${section.id}`}>{section.command ? <code>{section.command.name}</code> : t(m('reference.global'))}</h3>
+          {section.command ? (
+            <>
+              <p class="usage"><code>{section.command.usage}</code></p>
+              <p>
+                {section.command.text} <span class="since">{since(section.command.since)}</span>
+              </p>
+            </>
+          ) : (
+            <p>{t(m('reference.globalIntro'))}</p>
+          )}
+          {section.options.length > 0 && (
+            <dl class="reading options" aria-label={section.command ? `${t(m('reference.options'))}: ${section.command.name}` : t(m('reference.global'))}>
+              {section.options.map((option) => (
+                <>
+                  <dt id={`option-${section.id}-${option.name}`}>
+                    <code>
+                      {breakable(option.usage).map((part, i) => (
+                        <>
+                          {i > 0 && <wbr />}
+                          {part}
+                        </>
+                      ))}
+                    </code>
+                  </dt>
+                  <dd>
+                    {option.text} <span class="since">{since(option.since)}</span>
+                  </dd>
+                </>
+              ))}
+            </dl>
+          )}
+        </section>
+      ))
+    }
+
+</GuideLayout>
+
+<style>
+  .reading {
+    display: grid;
+    grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+    gap: 0.6rem 1.5rem;
+    max-width: 52rem;
+  }
+  .reading dt {
+    font-weight: 700;
+  }
+  .reading dd {
+    margin: 0;
+  }
+  .codes {
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+  .options dt {
+    font-weight: 400;
+  }
+  .usage code {
+    overflow-wrap: anywhere;
+  }
+  .since {
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+    white-space: nowrap;
+  }
+  .command + .command {
+    margin-top: 2rem;
+  }
+  @media (max-width: 40rem) {
+    .reading:not(.codes) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+    .reading:not(.codes) dd {
+      margin-bottom: 0.75rem;
+    }
+  }
+</style>

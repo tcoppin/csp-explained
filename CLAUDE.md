@@ -62,7 +62,8 @@ or the core.
 ## Layout
 
 Yarn workspaces, with every command run from the root. Imports go one way: `website/` and `packages/cli/` use
-`packages/core/`, `infra/` uses a few files of `website/src/`, and the core uses none of them. `packages/` holds only
+`packages/core/`, the site's pages read the CLI's reference of its options, `infra/` uses a few files of
+`website/src/`, and the core uses none of them. `packages/` holds only
 what is published to npm.
 
 - `packages/core/`: `@csp-explained/core`, what the site does with policies, without the site. It will be published
@@ -84,8 +85,10 @@ what is published to npm.
 - `packages/cli/`: `@csp-explained/cli`, the `csp-explained` command, MIT. It imports Node and the core's published
   entries only (`scripts/core-boundaries.test.ts`), and is built into one file with esbuild, the core staying a
   dependency. `main(args, io)` runs it, so tests use `memoryIo()` instead of a terminal. Every option is declared in
-  `src/options.ts`, which help is written from; its text is `cli.*` in `src/i18n/<locale>.json` (the core's messages
-  are merged in, never repeated). Exit codes: 0 passed, 1 a check failed, 2 the command couldn't run as written.
+  `src/options.ts`, with the version that added it (`SINCE`), which help and the site's `/cli` page are written from;
+  its text is `cli.*` in `src/i18n/<locale>.json` (the core's messages are merged in, never repeated). The site reads
+  it through `@csp-explained/cli/reference`, an entry that isn't published, in its pages (at build time) and tests
+  only; the deploy workflow counts the files that entry reads as the site's. Exit codes: 0 passed, 1 a check failed, 2 the command couldn't run as written.
 - The site and the CLI only present what the core decides. A decision about a policy or the catalogue (what is risky,
   which rule decided, what a change does, what a search finds) goes in the core with its test, even when one page
   uses it; the site maps the core's answer to its words, classes and markup.

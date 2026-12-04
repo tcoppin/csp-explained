@@ -126,6 +126,10 @@ the scope of what they see. A change that breaks both the site and a package is 
 and `doc-snapshots.json` don't count. Before 1.0.0, features and breaking changes make a minor version, and fixes a
 patch. The version in each `package.json` stays at `0.0.0`: the publish workflow sets the real one in the packed file.
 
+A new command or option of the CLI appears on the site's [/cli](https://csp-explained.com/cli) page, which lists them
+from `packages/cli/src/options.ts` with the version that added each (`SINCE`, which TypeScript makes you fill in):
+write the version its release will have, the next minor one while we're at 0.x. Its text is help's (`cli.options.*`).
+
 ## Structure
 
 | Path | What |
