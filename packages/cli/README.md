@@ -26,6 +26,21 @@ curl -sI https://your-site.example | csp-explained check
 csp-explained check --file headers.txt --tool google-tag-manager --tool hotjar:tracking --origin https://your-site.example
 ```
 
+### From your server's configuration
+
+`--file` also reads where the policy is written: an nginx configuration, Apache's (`.htaccess` too), a `_headers` file
+(Netlify, Cloudflare Pages) or `vercel.json`. Each part of the site that gets its own policy (an nginx `location`, an
+Apache `<Directory>`, a path) is checked on its own, and the command fails when one of them does. It also says what the
+file does that one policy can't show: a `location` whose own `add_header` lines drop the server's policy, a policy
+removed, a condition, an included file it couldn't read.
+
+```sh
+csp-explained check --file /etc/nginx/sites-available/shop.conf --tool hotjar
+csp-explained check --file public/_headers
+```
+
+In JSON, such a file gives a `places` list, each with the fields a single policy's check has at the top level.
+
 It says, for each tool, whether it works, and which rule blocks what it loads. Then come mistakes in how the policy is
 written, the security findings (from Google's CSP Evaluator, explained in plain words), and the policy with what your
 tools need added.

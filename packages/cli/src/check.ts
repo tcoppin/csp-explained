@@ -1,12 +1,13 @@
 import { relative, resolve } from 'node:path';
 import { analyze, DEFAULT_ORIGIN, selectionsOf, type Analysis, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
-import type { Audience } from '@csp-explained/core/csp';
+import { placeInput, readConfigFile, type Audience } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import type { ContentSource } from './content.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools } from './selection.ts';
-import { jsonReport } from './json.ts';
+import { jsonReport, placesJson } from './json.ts';
 import { markdownReport } from './markdown.ts';
+import { fileCheck, placesMarkdown, placesText } from './places.ts';
 import { sarifReport } from './sarif.ts';
 import { textReport } from './text.ts';
 import { checkView } from './view.ts';
@@ -140,7 +141,32 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
     return EXIT.usage;
   }
 
-  const analysis = analyze(policy.ok.text, selectionsOf(vendors, tools.picked), origin.ok);
+  const selections = selectionsOf(vendors, tools.picked);
+  const sarifPath = source.kind === 'file' ? relative(io.cwd, resolve(io.cwd, source.path)) : '';
+
+  // A server's or a host's configuration (nginx, Apache, _headers, vercel.json): each part of the site on its own.
+  const config = source.kind === 'text' ? undefined : readConfigFile(policy.ok.text, source.kind === 'file' ? source.path : undefined);
+  if (config) {
+    const name = source.kind === 'file' ? source.path : '-';
+    if (config.places.length === 0) {
+      io.err(t('cli.config.noPlaces', { file: name, format: t(`config.formats.${config.format}`) }));
+      return EXIT.usage;
+    }
+    const file = fileCheck(config, name, failOn.ok, t, (place) => {
+      const result = evaluate(analyze(placeInput(place), selections, origin.ok), source, failOn.ok);
+      return { result, view: checkView(result, t, audience.ok) };
+    });
+    if (format.ok === 'json') io.out(placesJson(file, origin.ok, t, audience.ok));
+    else if (format.ok === 'markdown') io.out(placesMarkdown(file, t, version));
+    else if (format.ok === 'sarif') {
+      const lineStart = (line: number) => policy.ok.text.split('\n').slice(0, line - 1).reduce((sum, l) => sum + l.length + 1, 0);
+      const units = file.places.flatMap((p) => (p.checked ? [{ ...p.checked, from: lineStart(p.place.headers[0]!.line), key: p.place.scope.join(' › ') }] : []));
+      io.out(sarifReport(units, t, audience.ok, version, policy.ok.text, sarifPath));
+    } else io.out(placesText(file, t, io.colour));
+    return file.passed ? EXIT.ok : EXIT.failed;
+  }
+
+  const analysis = analyze(policy.ok.text, selections, origin.ok);
   if (analysis.parsed.policies.length === 0) {
     io.err(noPolicyText(t, analysis));
     return EXIT.usage;
@@ -149,7 +175,7 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
   const view = checkView(result, t, audience.ok);
   if (format.ok === 'json') io.out(jsonReport(result, view, t, audience.ok));
   else if (format.ok === 'markdown') io.out(markdownReport(view, t, version));
-  else if (format.ok === 'sarif' && source.kind === 'file') io.out(sarifReport(result, view, t, audience.ok, version, policy.ok.text, relative(io.cwd, resolve(io.cwd, source.path))));
+  else if (format.ok === 'sarif' && source.kind === 'file') io.out(sarifReport([{ result, view }], t, audience.ok, version, policy.ok.text, sarifPath));
   else io.out(textReport(view, t, io.colour));
   return result.passed ? EXIT.ok : EXIT.failed;
 }

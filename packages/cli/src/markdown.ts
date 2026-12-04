@@ -12,15 +12,27 @@ const code = (text: string) => (text.includes('`') ? `\`\` ${text} \`\`` : `\`${
  * in the terminal.
  */
 export function markdownReport(view: CheckView, t: Translate, version: string): string {
+  return `${[`## ${t('cli.check.title')}`, '', resultMarkdown(view.result), ...markdownBody(view, t, 3), ...markdownFooter(t, version)].join('\n')}\n`;
+}
+
+/** The result, in bold. */
+export const resultMarkdown = (result: CheckView['result']) => (result.tone === 'never' ? `**${result.text}**` : `**${MARK[result.tone]} ${plain(result.text)}**`);
+
+export const markdownFooter = (t: Translate, version: string) => ['', `<sub>${plain(t('cli.check.footer', { version }))} ${plain(t('report.security.attribution'))}</sub>`];
+
+export { code as markdownCode, plain as markdownPlain };
+
+/** Everything but the title and the result, its sections at this heading level (3: `###`). */
+export function markdownBody(view: CheckView, t: Translate, level: number): string[] {
+  const h = '#'.repeat(level);
   const label = (label: string, text: string) => t('cli.check.label', { label, text });
   const finding = (f: FindingView) => `- ${MARK[f.tone]} ${label(`**${f.level}**${f.where ? ` ${code(f.where)}` : ''}${f.policy ? ` [${plain(f.policy)}]` : ''}`, plain(f.text))}`;
-  const { result } = view;
-  const out: string[] = [`## ${t('cli.check.title')}`, '', result.tone === 'never' ? `**${result.text}**` : `**${MARK[result.tone]} ${plain(result.text)}**`];
+  const out: string[] = [];
 
   if (view.reportOnly) out.push('', `> ${view.reportOnly}`);
 
   if (view.tools.length > 0) {
-    out.push('', `### ${t('cli.check.tools')}`, '');
+    out.push('', `${h} ${t('cli.check.tools')}`, '');
     for (const tool of view.tools) {
       out.push(`- ${MARK[tool.tone]} ${label(`**${plain(tool.check.vendor.name)}**`, plain(tool.verdict))}`);
       for (const line of tool.lines) {
@@ -31,21 +43,20 @@ export function markdownReport(view: CheckView, t: Translate, version: string): 
   }
 
   if (view.issues.length > 0) {
-    out.push('', `### ${t('issues.title')}`, '');
+    out.push('', `${h} ${t('issues.title')}`, '');
     for (const i of view.issues) out.push(`- ${MARK[i.tone]} ${label(`**${i.level}**`, plain(i.text))}`);
   }
 
-  out.push('', `### ${t('report.security.title')}`, '', view.summary);
+  out.push('', `${h} ${t('report.security.title')}`, '', view.summary);
   if (view.noFindings) out.push('', view.noFindings);
   if (view.findings.length > 0) out.push('', ...view.findings.map(finding));
 
   if (view.change) {
-    out.push('', `### ${t('cli.check.change')}`, '', '```diff', view.change.diff, '```', '', `**${t('report.developer.full')}**`, '', '```');
+    out.push('', `${h} ${t('cli.check.change')}`, '', '```diff', view.change.diff, '```', '', `**${t('report.developer.full')}**`, '', '```');
     for (const p of view.change.policies) out.push(`${p.header}: ${p.text}`);
     out.push('```');
     if (view.change.introduced.length > 0) out.push('', `**${t('report.security.introduced')}**`, '', ...view.change.introduced.map(finding));
   }
 
-  out.push('', `<sub>${plain(t('cli.check.footer', { version }))} ${plain(t('report.security.attribution'))}</sub>`);
-  return `${out.join('\n')}\n`;
+  return out;
 }

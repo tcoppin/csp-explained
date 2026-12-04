@@ -32,15 +32,27 @@ function positions(text: string) {
   };
 }
 
-/** Where each policy starts in the file: its text, found in order (two identical policies are two places). */
-function policyOffsets(input: string, policies: Policy[]): number[] {
-  let from = 0;
+/**
+ * Where each policy starts in the file: its text, found in order from `from` (two identical policies are two places).
+ * Undefined when the file writes it otherwise (a configuration file's value over several lines).
+ */
+function policyOffsets(input: string, policies: Policy[], from = 0): (number | undefined)[] {
   return policies.map((p) => {
     const at = input.indexOf(p.text, from);
-    if (at === -1) return 0;
+    if (at === -1) return undefined;
     from = at + p.text.length;
     return at;
   });
+}
+
+/** One check written into the SARIF: the policy as given, or one place of a configuration file. */
+export interface SarifUnit {
+  result: CheckResult;
+  view: CheckView;
+  /** Where to look for its policies in the file, and to point at when one isn't found there: the place's line. */
+  from?: number;
+  /** What tells its results apart from another place's, for code scanning: the place's scope. */
+  key?: string;
 }
 
 /** The span of a directive (and of one of its values) in a policy: the first one browsers use. */
@@ -67,22 +79,53 @@ const firstSentence = (text: string) => /^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? t
  * tool and thing to check at its place in the policy's file. A result that fails the check is an error; the others
  * are warnings, and notes for information.
  */
-export function sarifReport(result: CheckResult, view: CheckView, t: Translate, audience: Audience, version: string, input: string, path: string): string {
+export function sarifReport(units: SarifUnit[], t: Translate, audience: Audience, version: string, input: string, path: string): string {
+  const region = positions(input);
+  const uri = path.split('\\').join('/').replace(/^\.\//, '');
+  const rules = new Map<string, object>();
+  const results = units.flatMap((unit) => unitResults(unit, t, audience, input, region, uri, rules));
+
+  const sarif = {
+    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+    version: '2.1.0',
+    runs: [
+      {
+        tool: { driver: { name: 'csp-explained', version, semanticVersion: version, informationUri: SITE, rules: [...rules.values()] } },
+        results,
+        columnKind: 'utf16CodeUnits',
+      },
+    ],
+  };
+  return `${JSON.stringify(sarif, null, 2)}\n`;
+}
+
+function unitResults(
+  { result, view, from = 0, key }: SarifUnit,
+  t: Translate,
+  audience: Audience,
+  input: string,
+  region: (start: number, end: number) => Region,
+  uri: string,
+  rules: Map<string, object>,
+) {
   const { analysis: a } = result;
   const say = findingViewer(result, t, audience);
-  const region = positions(input);
-  const starts = policyOffsets(input, a.parsed.policies);
-  const uri = path.split('\\').join('/').replace(/^\.\//, '');
+  const starts = policyOffsets(input, a.parsed.policies, from);
 
   const locate = (policyIndex: number, span: Span | undefined) => {
-    const start = starts[policyIndex] ?? 0;
+    const start = starts[policyIndex];
     const policy = a.parsed.policies[policyIndex];
-    const [from, to] = span ? [start + span.start, start + span.end] : [start, start + (policy?.text.length ?? 0)];
-    return [{ physicalLocation: { artifactLocation: { uri }, region: region(from, to) } }];
+    // Not found as written: the whole line where the place's policy is.
+    const lineEnd = input.indexOf('\n', from) === -1 ? input.length : input.indexOf('\n', from);
+    const [begin, end] = start === undefined ? [from, lineEnd] : span ? [start + span.start, start + span.end] : [start, start + (policy?.text.length ?? 0)];
+    return [{ physicalLocation: { artifactLocation: { uri }, region: region(begin, end) } }];
   };
-  const fingerprint = (...parts: (string | number | undefined)[]) => createHash('sha256').update(parts.join('|')).digest('hex').slice(0, 32);
+  const fingerprint = (...parts: (string | number | undefined)[]) =>
+    createHash('sha256')
+      .update([...(key === undefined ? [] : [key]), ...parts].join('|'))
+      .digest('hex')
+      .slice(0, 32);
 
-  const rules = new Map<string, object>();
   const rule = (id: string, title: string, full: string, helpUri: string, severity?: string) => {
     if (!rules.has(id)) {
       rules.set(id, {
@@ -140,24 +183,11 @@ export function sarifReport(result: CheckResult, view: CheckView, t: Translate, 
     };
   };
 
-  const results = [
+  return [
     ...view.tools.filter((tool) => shownVerdict(tool.check) !== 'allowed').map((tool) => toolResult(tool.check, tool.verdict, tool.lines.map((l) => l.text))),
     ...view.issues.map((i) => issueResult(i.issue, i.text)),
     // Every finding, whatever the voice (code scanning filters by level itself), but mistakes in how the policy is
     // written, which the parser's issues already point at.
     ...a.findings.filter((f) => !SYNTAX.has(f.id)).map((f) => findingResult(f, say(f).text)),
   ];
-
-  const sarif = {
-    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
-    version: '2.1.0',
-    runs: [
-      {
-        tool: { driver: { name: 'csp-explained', version, semanticVersion: version, informationUri: SITE, rules: [...rules.values()] } },
-        results,
-        columnKind: 'utf16CodeUnits',
-      },
-    ],
-  };
-  return `${JSON.stringify(sarif, null, 2)}\n`;
 }

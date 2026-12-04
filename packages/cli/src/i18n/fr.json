@@ -19,7 +19,7 @@
       "help": "Afficher cette aide",
       "version": "Afficher la version",
       "lang": "Langue du texte : en ou fr (par défaut, celle du système si c'est l'une des deux, sinon l'anglais)",
-      "file": "Lire la politique dans ce fichier : la politique seule, des en-têtes HTTP ou du HTML avec une balise <meta>",
+      "file": "Lire la politique dans ce fichier : la politique seule, des en-têtes HTTP, du HTML avec une balise <meta>, ou la configuration d'un serveur (nginx, Apache, _headers, vercel.json), chaque partie du site vérifiée à part",
       "tool": "Un outil de votre site, par son identifiant (csp-explained tools les liste), avec les fonctions utilisées et les adresses de votre compte. À répéter pour chaque outil",
       "origin": "L'adresse de votre site, celle que désigne 'self' (par défaut, une adresse fictive)",
       "fail-on": "Échouer sur les constats de ce niveau ou plus : high (par défaut), medium, low, ou never pour n'échouer sur rien, outils bloqués compris",
@@ -77,6 +77,14 @@
       "label": "{label} : {text}",
       "title": "Vérification de la Content-Security-Policy",
       "footer": "Vérifié avec csp-explained {version} (https://csp-explained.com/fr)."
+    },
+    "config": {
+      "title": {
+        "one": "{file} : {format}, {count} partie du site",
+        "other": "{file} : {format}, {count} parties du site"
+      },
+      "place": "{where} (ligne {line})",
+      "noPlaces": "{file} ({format}) n'envoie aucune Content-Security-Policy : il n'y a rien à vérifier."
     },
     "verdict": {
       "allowed": "fonctionne avec cette politique",

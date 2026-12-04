@@ -122,7 +122,8 @@ export function checkView(result: CheckResult, t: Translate, audience: Audience)
   };
 }
 
-function resultOf(result: CheckResult, t: Translate): CheckView['result'] {
+/** The last line: passed, or what failed. Also said once for all the places of a configuration file. */
+export function resultOf(result: Pick<CheckResult, 'failOn' | 'passed' | 'blocked' | 'failing'>, t: Translate): CheckView['result'] {
   if (result.failOn === 'never') return { text: t('cli.result.never'), tone: 'never' };
   const level = t(`report.security.level.${result.failOn}`).toLowerCase();
   if (result.passed) return { text: t('cli.result.passed', { level }), tone: 'good' };

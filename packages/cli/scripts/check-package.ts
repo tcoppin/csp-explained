@@ -192,6 +192,24 @@ await step('a CI job: its config file, the policy in the repository, SARIF for c
   }
 });
 
+await step("a server's configuration: each part of the site checked on its own", () => {
+  const dir = join(work, 'nginx');
+  mkdirSync(dir);
+  writeFileSync(
+    join(dir, 'shop.conf'),
+    `server {\n  add_header Content-Security-Policy "default-src 'self'" always;\n  location /static/ { add_header Cache-Control "max-age=60"; }\n  location /admin/ { add_header Content-Security-Policy "script-src 'self' 'unsafe-inline'" always; }\n}\n`,
+  );
+  const json = runWith({ cwd: dir }, 'check', '--file', 'shop.conf', '--format', 'json');
+  check(json.status === 1, `exit code: ${JSON.stringify(json)}`);
+  try {
+    const { config, places } = JSON.parse(json.stdout) as { config: { format: string; notes: { code: string }[] }; places: { line: number; passed: boolean }[] };
+    check(config.format === 'nginx' && config.notes.some((n) => n.code === 'not-inherited'), `config: ${JSON.stringify(config)}`);
+    check(isDeepStrictEqual(places.map((p) => [p.line, p.passed]), [[1, true], [3, true], [4, false]]), `places: ${JSON.stringify(places)}`);
+  } catch (e) {
+    check(false, `not JSON: ${e instanceof Error ? e.message : e}\n${json.stdout}`);
+  }
+});
+
 await step('tools: the catalogue, listed and in full', () => {
   const list = run('tools');
   check(list.status === 0 && /^  hotjar +Hotjar$/m.test(list.stdout) && list.stdout.includes('CC BY 4.0'), `the list: ${JSON.stringify(list)}`);

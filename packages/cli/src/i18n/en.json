@@ -19,7 +19,7 @@
       "help": "Show this help",
       "version": "Show the version",
       "lang": "Language of the text: en or fr (by default, the system's when it is one of them, otherwise English)",
-      "file": "Read the policy from this file: the policy itself, HTTP headers, or HTML with a <meta> tag",
+      "file": "Read the policy from this file: the policy itself, HTTP headers, HTML with a <meta> tag, or a server's configuration (nginx, Apache, _headers, vercel.json), each part of the site checked on its own",
       "tool": "A tool your site uses, by its id (csp-explained tools lists them), with the features you use and your account's addresses. Repeat it for each tool",
       "origin": "Your site's address, which 'self' stands for (by default, a placeholder)",
       "fail-on": "Fail on findings at this level or above: high (the default), medium, low, or never to fail on nothing, blocked tools included",
@@ -77,6 +77,14 @@
       "label": "{label}: {text}",
       "title": "Content-Security-Policy check",
       "footer": "Checked with csp-explained {version} (https://csp-explained.com)."
+    },
+    "config": {
+      "title": {
+        "one": "{file}: {format}, {count} part of the site",
+        "other": "{file}: {format}, {count} parts of the site"
+      },
+      "place": "{where} (line {line})",
+      "noPlaces": "{file} ({format}) sends no Content-Security-Policy: there is nothing to check."
     },
     "verdict": {
       "allowed": "works with this policy",

@@ -47,6 +47,7 @@ describe('the deploy workflow', () => {
     'packages/core/src/csp/parser.test.ts',
     'packages/cli/src/main.ts',
     'packages/cli/src/sarif.ts',
+    'packages/cli/src/places.ts',
     'packages/cli/src/reference.test.ts',
     'packages/cli/scripts/build.ts',
     'packages/cli/README.md',

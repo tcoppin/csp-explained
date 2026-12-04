@@ -5,9 +5,23 @@ import type { CheckView, FindingView, Tone } from './view.ts';
 const COLOURS: Record<Tone | 'bold', [number, number]> = { good: [32, 39], warn: [33, 39], bad: [31, 39], bold: [1, 22] };
 export const MARK: Record<Tone, string> = { good: '✓', warn: '!', bad: '✗' };
 
+/** Bold, or a tone's colour, when the terminal shows colours. */
+export const painter = (colour: boolean) => (style: keyof typeof COLOURS, text: string) => (colour ? `\x1b[${COLOURS[style][0]}m${text}\x1b[${COLOURS[style][1]}m` : text);
+
 /** The report `check` prints in the terminal: tools, things to check, security findings, the change to make, the result. */
 export function textReport(view: CheckView, t: Translate, colour: boolean): string {
-  const paint = (style: keyof typeof COLOURS, text: string) => (colour ? `\x1b[${COLOURS[style][0]}m${text}\x1b[${COLOURS[style][1]}m` : text);
+  return `${[...textBody(view, t, colour), '', resultLine(view.result, colour)].join('\n').replace(/^\n/, '')}\n`;
+}
+
+/** The result line: a mark and the words, coloured on a terminal. */
+export function resultLine(result: CheckView['result'], colour: boolean): string {
+  const paint = painter(colour);
+  return result.tone === 'never' ? paint('bold', result.text) : paint(result.tone, `${MARK[result.tone]} ${result.text}`);
+}
+
+/** Everything but the result, as lines: what a place of a configuration file shows under its name. */
+export function textBody(view: CheckView, t: Translate, colour: boolean): string[] {
+  const paint = painter(colour);
   const marked = (tone: Tone, text: string) => paint(tone, `${MARK[tone]} ${text}`);
   const label = (label: string, text: string) => t('cli.check.label', { label, text });
   const out: string[] = [];
@@ -50,7 +64,5 @@ export function textReport(view: CheckView, t: Translate, colour: boolean): stri
     }
   }
 
-  const { result } = view;
-  out.push('', result.tone === 'never' ? paint('bold', result.text) : paint(result.tone, `${MARK[result.tone]} ${result.text}`));
-  return `${out.join('\n').replace(/^\n/, '')}\n`;
+  return out;
 }
