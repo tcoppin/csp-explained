@@ -5,7 +5,8 @@ name: Publish CLI
 #
 # The core and the CLI share one version, and every release publishes both: CLI 0.4.0 depends on core 0.4.0, exactly.
 # So it runs after "Publish core" has finished on the same commit, and only once that commit has the core's tag of
-# the same version. The packed CLI is checked against that core from npm, as people will get it.
+# the same version. The packed CLI is checked against that core from npm, as people will get it, once npm serves it
+# (it reviews a new version for a few minutes).
 #
 # npm trusts this file's name and the `npm` environment (trusted publishing: no token is stored). Renaming either one
 # stops publishing until npm's settings are changed too.
@@ -89,6 +90,10 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: npm pkg set "version=$VERSION" "dependencies.@csp-explained/core=$VERSION"
+      - name: Wait until npm serves the core
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: yarn tsx scripts/wait-for-package.ts @csp-explained/core "$VERSION"
       - run: yarn cli:check --out cli.tgz --core npm
       - name: Show what will be published
         run: |

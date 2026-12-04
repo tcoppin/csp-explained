@@ -203,12 +203,10 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
   - [x] Make the `cli (24)` and `cli (22.0.0)` checks required on `main` (2026-12-02, with `core`, `core-oldest-node`
         and `accepted`, which weren't either).
   - [x] Disallow tokens on the package (npm › Settings › Publishing access, 2026-12-02).
-  - [ ] **The CLI's run fails when npm doesn't serve the new core yet** (2026-12-02, with 0.2.0): its pack job checks
-        the CLI against the core from npm minutes after the core's run published it, while npm still reviews it, and
-        has to be re-run by hand. Either wait in the job until `npm view @csp-explained/core@<version>` answers (every
-        30 s, for up to 15 minutes, then fail with a clear message), or check against the core's own packed file,
-        downloaded from the core's run and compared with npm's checksum, and keep the check from npm for the publish
-        job only. The first is simpler; the second doesn't depend on npm's delay.
+  - [x] **The CLI's run waited for npm by hand** (2026-12-02, with 0.2.0): its pack job checks the CLI against the
+        core from npm minutes after the core's run published it, while npm still reviews it. Since 2026-12-04 it asks
+        npm every 30 s until the install document lists that core (`scripts/wait-for-package.ts`), and fails after 15
+        minutes with what to do.
   - [ ] More commands: `explain` (the three reports), `compare` (two policies), `violations` (console messages and
         violation reports), `build` (a policy from a list of tools).
   - [ ] Read the policy from a URL. The request comes from the user's machine, not our server, but the README says it

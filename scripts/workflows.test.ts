@@ -30,5 +30,8 @@ describe('the workflows', () => {
     expect(text).toContain('npm pkg set "version=$VERSION" "dependencies.@csp-explained/core=$VERSION"');
     expect(text).toContain('git tag --points-at HEAD --list "core-v$version"');
     expect(text).toContain('yarn cli:check --out cli.tgz --core npm');
+    // npm reviews a new version for a few minutes before it serves it.
+    expect(text.indexOf('yarn tsx scripts/wait-for-package.ts @csp-explained/core "$VERSION"')).toBeGreaterThan(-1);
+    expect(text.indexOf('wait-for-package.ts')).toBeLessThan(text.indexOf('yarn cli:check --out'));
   });
 });

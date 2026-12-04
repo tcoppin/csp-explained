@@ -113,8 +113,9 @@ commit:
 - **Approve the core first**. The CLI's run starts once the core's has finished, and stops if the core's tag of the same
   version isn't on that commit (a rejected or failed core release): run "Publish core" again, then "Publish CLI".
 - The packed CLI depends on exactly the core of its version, and is checked against that core **from npm**, on Node 24
-  and the oldest version we support. If npm doesn't serve the new core yet (it reviews a version for a few minutes),
-  that check fails before asking for approval: wait, then "Re-run failed jobs".
+  and the oldest version we support. npm reviews a new version for a few minutes before it serves it, so the run asks
+  npm every 30 seconds until it does. After 15 minutes it fails before asking for approval: check the core is on npm,
+  then "Re-run failed jobs".
 - It uses the same `npm` environment, and `scripts/publish-package.ts`, as the core.
 
 ### Its first version, by hand
