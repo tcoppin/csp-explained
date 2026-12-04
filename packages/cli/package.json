@@ -22,6 +22,10 @@
   "bin": {
     "csp-explained": "./dist/cli.js"
   },
+  "exports": {
+    "./reference": "./src/reference.ts",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "NOTICE.md"
@@ -30,7 +34,10 @@
     "node": ">=22"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "exports": {
+      "./package.json": "./package.json"
+    }
   },
   "scripts": {
     "build": "tsx scripts/build.ts",

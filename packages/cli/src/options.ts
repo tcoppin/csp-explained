@@ -25,6 +25,27 @@ export const COMMANDS = {
 } as const satisfies Record<string, ParseArgsOptionsConfig>;
 
 export type Command = keyof typeof COMMANDS;
+export type OptionName = keyof typeof GLOBAL_OPTIONS | { [C in Command]: keyof (typeof COMMANDS)[C] }[Command];
+
+/**
+ * The version that added each command and option, which the site's documentation shows ("since 0.2.0"). A new one gets
+ * the version its release will have: the next minor one while we're at 0.x (see CONTRIBUTING.md › The packages' versions).
+ */
+export const SINCE: { commands: Record<Command, string>; options: Record<OptionName, string> } = {
+  commands: { check: '0.2.0', tools: '0.2.0' },
+  options: {
+    help: '0.2.0',
+    version: '0.2.0',
+    lang: '0.2.0',
+    file: '0.2.0',
+    tool: '0.2.0',
+    origin: '0.2.0',
+    'fail-on': '0.2.0',
+    audience: '0.2.0',
+    format: '0.2.0',
+    config: '0.2.0',
+  },
+};
 export const isCommand = (name: string): name is Command => Object.hasOwn(COMMANDS, name);
 
 /** The value an option takes, for help (`--lang <en|fr>`), as `cli.values.<name>` says it; none for a switch. */

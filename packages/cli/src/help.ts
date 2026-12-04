@@ -3,7 +3,7 @@ import type { Translate } from '@csp-explained/core/i18n';
 import { COMMANDS, GLOBAL_OPTIONS, takesValue, type Command } from './options.ts';
 
 /** `-h, --help`, or `--lang <en|fr>`: how an option is typed. */
-function optionName(t: Translate, name: string, config: ParseArgsOptionsConfig[string]): string {
+export function optionName(t: Translate, name: string, config: ParseArgsOptionsConfig[string]): string {
   const value = takesValue(config) ? ` <${t(`cli.values.${name}`)}>` : '';
   return `${config.short ? `-${config.short}, ` : ''}--${name}${value}`;
 }
