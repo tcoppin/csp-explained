@@ -61,12 +61,43 @@ console.log(explanations.directives[directive.name].simple);
 console.log(explainSource(explanations, directive.values[0]).developer); // or .simple, .security
 ```
 
+## Read the policy from a configuration file
+
+```js
+import { placeInput, readConfigFile } from '@csp-explained/core/csp';
+import { analyze } from '@csp-explained/core';
+
+// nginx, Apache (.htaccess too), _headers (Netlify, Cloudflare Pages) or vercel.json.
+const text = `server {
+  server_name shop.example.com;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'";
+  location /admin/ {
+    add_header Cache-Control no-store;
+  }
+}`;
+const file = readConfigFile(text, 'nginx.conf');
+for (const place of file.places) {
+  const result = place.headers.length ? `${analyze(placeInput(place), []).findings.length} findings` : 'no policy';
+  console.log(`${place.scope.join(' › ')}, line ${place.line}: ${result}`);
+}
+// 'server shop.example.com, line 1: 2 findings'
+// 'server shop.example.com › location /admin/, line 4: no policy'
+
+// Why /admin/ gets none: its own add_header drops the server's.
+for (const note of file.notes) console.log(`${note.code}, line ${note.line}`);
+// 'not-inherited, line 5'
+```
+
+Each place is a part of the site with the headers it gets (an nginx `location`, an Apache `<Directory>`, a path), so
+check each one on its own. `file.notes` says what the file does that a reader can't see in one policy (`config.notes.*`
+in the messages). A file that is none of these gives `undefined`: `parse()` reads policies, headers and HTML as they are.
+
 ## What to import
 
 | Import | What it has |
 |---|---|
 | `@csp-explained/core` | The main functions: `parse`, `analyze`, `selectionsOf`, `compare`, `buildPolicy`, `explainViolations`, `explainReports`, `evaluateSecurity` |
-| `…/csp` | Lower-level functions: directives, fallback, matching, differences, changes to make, hashes |
+| `…/csp` | Lower-level functions: directives, fallback, matching, differences, changes to make, hashes, configuration files |
 | `…/catalogue` | Working with tools: types, account addresses, search, categories (not the tools themselves) |
 | `…/reports` | Reports as text, CSV and JSON |
 | `…/i18n` | The translator for the reports (`en`, `fr`) |

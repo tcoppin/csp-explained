@@ -293,5 +293,24 @@
         "setApart": "Mis à part"
       }
     }
+  },
+  "config": {
+    "formats": {
+      "nginx": "nginx",
+      "apache": "Apache",
+      "headers-file": "_headers (Netlify, Cloudflare Pages)",
+      "vercel": "vercel.json"
+    },
+    "everywhere": "Tout le fichier",
+    "noPolicy": "N'envoie aucune politique ici",
+    "notes": {
+      "not-inherited": "Ce niveau a ses propres lignes add_header : nginx n'y envoie donc pas la politique du niveau qui l'entoure. Répétez la politique à ce niveau, ou utilisez add_header_inherit merge (nginx 1.29.3 et plus récent).",
+      "removed": "Le fichier retire la politique ici : les pages concernées n'en reçoivent aucune.",
+      "variable": "La politique utilise une variable, lue telle qu'elle est écrite : vérifiez la valeur qu'elle prend sur votre serveur.",
+      "conditional": "Cette politique n'est envoyée que sous une condition que le fichier précise : les pages qui ne la remplissent pas reçoivent la politique qui l'entoure, ou aucune.",
+      "include": "Le fichier en inclut un autre, qui n'a pas été lu : une politique définie là-bas n'est pas vérifiée.",
+      "not-applied": "Cette ligne modifie la politique d'une façon qui n'est pas appliquée ici (une expression régulière ou une expression) : vérifiez le résultat sur votre serveur.",
+      "several-rules": "Plusieurs règles envoient une politique. Une page concernée par plusieurs règles peut recevoir chacune de leurs politiques, et doit toutes les respecter : Cloudflare Pages les envoie toutes, Netlify et Vercel ne le précisent pas."
+    }
   }
 }

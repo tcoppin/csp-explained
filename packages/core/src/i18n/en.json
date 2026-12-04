@@ -293,5 +293,24 @@
         "setApart": "Set apart"
       }
     }
+  },
+  "config": {
+    "formats": {
+      "nginx": "nginx",
+      "apache": "Apache",
+      "headers-file": "_headers (Netlify, Cloudflare Pages)",
+      "vercel": "vercel.json"
+    },
+    "everywhere": "The whole file",
+    "noPolicy": "Sends no policy here",
+    "notes": {
+      "not-inherited": "This level has its own add_header lines, so nginx doesn't send the policy of the level around it here. Repeat the policy at this level, or use add_header_inherit merge (nginx 1.29.3 and later).",
+      "removed": "The file removes the policy here: pages under it get none.",
+      "variable": "The policy uses a variable, read as written: check the value it takes on your server.",
+      "conditional": "This policy is only sent under a condition the file names: pages that don't meet it get the policy around it, or none.",
+      "include": "The file includes another one, which wasn't read: a policy set there isn't checked.",
+      "not-applied": "This line changes the policy in a way that isn't applied here (a regular expression or an expression): check the result on your server.",
+      "several-rules": "Several rules send a policy. A page that more than one rule matches may get each of their policies, and must pass them all: Cloudflare Pages sends them all, and Netlify and Vercel don't say."
+    }
   }
 }

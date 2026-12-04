@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { analyze, buildPolicy, compare, explainReports, explainViolations, parse, patchedPolicies, selectionsOf, vendorContribution, type VendorSelection } from '@csp-explained/core';
+import { placeInput, readConfigFile } from '@csp-explained/core/csp';
 import { explainSource } from '@csp-explained/core/explanations';
 import { LOCALES, translator } from '@csp-explained/core/i18n';
 import { loadContent, readContentFiles } from '@csp-explained/core/loader';
@@ -114,5 +115,28 @@ describe('what the browser says, explained', () => {
     expect(explained.total).toBeGreaterThan(0);
     expect(explained.groups.length).toBeGreaterThan(0);
     expect(explained.groups.reduce((n, g) => n + g.reports, 0) + explained.noise.reduce((n, g) => n + g.reports, 0) + explained.allowed.reduce((n, g) => n + g.reports, 0)).toBe(explained.total);
+  });
+});
+
+describe("a server's configuration checked", () => {
+  it("checks each part of the site with the policy it gets, and says where nginx drops it", () => {
+    const conf = `server {
+  server_name shop.example.com;
+  add_header Content-Security-Policy "${STRICT}" always;
+  location /static/ { add_header Cache-Control "max-age=31536000"; }
+  location /checkout/ { add_header Content-Security-Policy "default-src 'self'; script-src 'self'" always; }
+}`;
+    const file = readConfigFile(conf, 'nginx.conf')!;
+    const t = translator('en');
+    const checked = file.places.map((place) => {
+      const analysis = analyze(placeInput(place), pick({ stripe: ['stripe-js'] }), SITE);
+      return [place.scope.join(' › '), place.headers.length, analysis.vendors.map((v) => v.verdict)];
+    });
+    expect(checked).toEqual([
+      ['server shop.example.com', 1, ['blocked']],
+      ['server shop.example.com › location /static/', 0, ['allowed']],
+      ['server shop.example.com › location /checkout/', 1, ['blocked']],
+    ]);
+    expect(file.notes.map((n) => t(`config.notes.${n.code}`))).toEqual([expect.stringContaining("nginx doesn't send the policy")]);
   });
 });

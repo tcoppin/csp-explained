@@ -1,5 +1,7 @@
 /** Reading and comparing policies. Not `security.ts`: it needs `csp_evaluator`, which only the main entry and the reports load. */
 export { changedHandsOf } from './changed-hands.ts';
+export { CONFIG_FORMATS, CONFIG_NOTE_CODES, placeInput, readConfigFile } from './config-files/index.ts';
+export type { ConfigFile, ConfigFormat, ConfigHeader, ConfigNote, ConfigNoteCode, PolicyPlace } from './config-files/index.ts';
 export type { ChangedHands } from './changed-hands.ts';
 export { allChecks, checkRequirement, checkRequirements, decidingCheck, decidingDirective, probeFor, reportingCheck, reportingDirective, shownVerdict } from './compat.ts';
 export type { PolicyCheck, Requirement, RequirementResult, RequirementVerdict } from './compat.ts';
