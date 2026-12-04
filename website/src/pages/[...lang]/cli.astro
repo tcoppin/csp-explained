@@ -20,6 +20,7 @@ const INSTALL = `npm install --save-dev @csp-explained/cli
 npx csp-explained check --file headers.txt`;
 const CHECK = `csp-explained check "default-src 'self'; script-src 'self'"
 csp-explained check --file headers.txt
+csp-explained check --file /etc/nginx/sites-available/shop.conf
 curl -sI https://your-site.example | csp-explained check`;
 const TOOLS = `csp-explained tools analytics
 csp-explained tools google-ads
@@ -75,6 +76,7 @@ const sections: { id: string; command?: (typeof commands)[number]; options: Opti
     <p><Rich t={t} msg={m('check.intro')} /></p>
     <CodeBlock caption={t(m('check.caption'))} code={CHECK} />
     <p><Rich t={t} msg={m('check.result')} /></p>
+    <p><Rich t={t} msg={m('check.configFiles')} /></p>
 
     <h2>{t(m('tools.title'))}</h2>
     <p><Rich t={t} msg={m('tools.intro')} /></p>

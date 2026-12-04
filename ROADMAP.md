@@ -226,6 +226,16 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
 - [ ] **Read the policy where it's written** (2026-12-02): pull the CSP out of nginx and Apache configs, Netlify
       `_headers`, `vercel.json`, Next and Nuxt configs, CloudFront response headers policies and HTML `<meta>` tags.
       The CLI, the pull request reviewer and the build plugins all need it: build it before the CLI writes its own.
+  - [x] nginx, Apache (`.htaccess` too), `_headers` (Netlify, Cloudflare Pages) and `vercel.json` (2026-12-04):
+        `readConfigFile()` in `@csp-explained/core/csp`, by the part of the site each policy applies to, with what
+        the file does that one policy can't show (nginx dropping inherited `add_header` lines, a removed policy,
+        conditions, includes). `check --file` checks each part on its own. Read from each format's documentation:
+        Netlify and Vercel don't say what a page matching several rules gets, so the readers say so instead of
+        merging them. HTML `<meta>` tags were already read by `parse()`.
+  - [ ] `netlify.toml` (`[[headers]]`, TOML multi-line strings), CloudFront response headers policies (JSON from
+        the AWS CLI, CloudFormation, CDK), then Next (`headers()` in `next.config.js`) and Nuxt configs, which are
+        code: read what is written as plain strings, and say when a value is built at run time.
+  - [ ] The analyzer: paste a configuration file, and see each part of the site's policy.
   - [ ] **A pull request reviewer** (GitHub Action): when a pull request changes the policy, comment with `compare`'s
         plain-language diff (origins added, keywords removed, tools that stop working), for reviewers who don't read
         CSP.

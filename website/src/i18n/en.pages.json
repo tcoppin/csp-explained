@@ -756,7 +756,8 @@
     "check": {
       "title": "Check a policy",
       "intro": "Give the policy as text, in a file with `--file` (the policy alone, HTTP headers, HTML with a `<meta>` tag, or your server's configuration), or through a pipe.",
-      "caption": "Three ways to give it the policy",
+      "configFiles": "From an nginx or Apache configuration (`.htaccess` too), a `_headers` file (Netlify, Cloudflare Pages) or `vercel.json`, it checks each part of the site that gets its own policy on its own, and says what the file does that one policy can't show: an nginx `location` whose own `add_header` lines drop the server's policy, a policy removed, a condition, an included file it couldn't read.",
+      "caption": "Ways to give it the policy",
       "result": "For each tool, it says whether it works, and which rule blocks what it loads. Then come mistakes in how the policy is written, the security findings in plain words (from Google's CSP Evaluator), and the policy with what your tools need added."
     },
     "tools": {

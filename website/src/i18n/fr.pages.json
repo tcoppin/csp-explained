@@ -756,7 +756,8 @@
     "check": {
       "title": "Vérifier une politique",
       "intro": "Donnez la politique en texte, dans un fichier avec `--file` (la politique seule, des en-têtes HTTP, du HTML avec une balise `<meta>`, ou la configuration de votre serveur), ou par un tube.",
-      "caption": "Trois façons de lui donner la politique",
+      "configFiles": "Avec une configuration nginx ou Apache (`.htaccess` compris), un fichier `_headers` (Netlify, Cloudflare Pages) ou `vercel.json`, elle vérifie à part chaque partie du site qui reçoit sa propre politique, et signale ce que le fichier fait qu'une seule politique ne montre pas : un `location` nginx dont les propres lignes `add_header` retirent la politique du serveur, une politique supprimée, une condition, un fichier inclus qu'elle n'a pas pu lire.",
+      "caption": "Les façons de lui donner la politique",
       "result": "Pour chaque outil, elle dit s'il fonctionne, et quelle règle bloque ce qu'il charge. Viennent ensuite les erreurs d'écriture de la politique, les points de sécurité en langage clair (issus du CSP Evaluator de Google), et la politique avec ce dont vos outils ont besoin."
     },
     "tools": {
