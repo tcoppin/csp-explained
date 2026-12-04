@@ -16,6 +16,9 @@ describe('the CLI', () => {
     expect(en.stdout).toContain('--lang <en|fr>');
     const fr = await run(['--help', '--lang', 'fr']);
     expect(fr.stdout).toContain('Utilisation');
+    // The site's page about the command, in the same language (website/tests/e2e/guides.spec.ts opens both).
+    expect(en.stdout).toContain('Documentation: https://csp-explained.com/cli\n');
+    expect(fr.stdout).toContain('Documentation : https://csp-explained.com/fr/cli\n');
   });
 
   it("takes the system's language when we have it, English otherwise", async () => {

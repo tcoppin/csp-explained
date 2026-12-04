@@ -215,6 +215,7 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
         with a page for both packages (`/developers`) and a "Developers" column in the menu, where `/mcp` will go. The
         commands and options come from the CLI itself (`@csp-explained/cli/reference`, not published), each with the
         version that added it. The npm README stays short and links to it.
+  - [x] The CLI's help points at `/cli` rather than the home page (`cli.help.more`, 2026-12-04).
 - [ ] **An MCP server for AI assistants**, in its own package (`@csp-explained/mcp`, MIT) and run on the user's
       machine.
 - [ ] **Browser extension**: analyse the current tab's policy and violations in one click, on the device.

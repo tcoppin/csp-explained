@@ -9,7 +9,7 @@
       "intro": "Check a Content-Security-Policy and the tools a site uses, in plain language. Nothing you check leaves your machine.",
       "commands": "Commands:",
       "options": "Options:",
-      "more": "Help on a command: csp-explained <command> --help. Documentation: https://csp-explained.com"
+      "more": "Help on a command: csp-explained <command> --help. Documentation: https://csp-explained.com/cli"
     },
     "commands": {
       "check": "Check a policy: will the tools you list work, and what risks it leaves. Give the policy as text, with --file, or through a pipe (curl -sI https://your-site | csp-explained check). It fails when a tool is blocked, or on a finding at --fail-on or above.",

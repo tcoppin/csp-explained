@@ -9,7 +9,7 @@
       "intro": "Vérifie une Content-Security-Policy et les outils d'un site, en langage clair. Rien de ce que vous vérifiez ne quitte votre machine.",
       "commands": "Commandes :",
       "options": "Options :",
-      "more": "Aide sur une commande : csp-explained <commande> --help. Documentation : https://csp-explained.com/fr"
+      "more": "Aide sur une commande : csp-explained <commande> --help. Documentation : https://csp-explained.com/fr/cli"
     },
     "commands": {
       "check": "Vérifie une politique : les outils indiqués fonctionneront-ils, et quels risques laisse-t-elle. Donnez la politique en texte, avec --file ou par un tube (curl -sI https://votre-site | csp-explained check). Échoue quand un outil est bloqué, ou sur un constat de niveau --fail-on ou plus.",
