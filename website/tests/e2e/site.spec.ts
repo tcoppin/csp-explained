@@ -276,6 +276,11 @@ const everyView: Record<string, (page: Page, check: Check) => Promise<void>> = {
     await page.getByRole('searchbox', { name: 'Find a tool or an address' }).fill('google.com');
     await page.locator('.near').waitFor();
     await check('catalogue searched by address');
+    // The directives and keywords searched: the guides about it, and the rows left.
+    await page.goto('/directives');
+    await page.getByRole('searchbox', { name: 'Find a directive, a keyword or a word' }).fill('report');
+    await page.getByRole('navigation', { name: 'Guides about it' }).waitFor();
+    await check('directives searched');
     // Console messages pasted in place of a policy, explained.
     await openAnalyzer(page);
     await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(CONSOLE);

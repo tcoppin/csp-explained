@@ -182,6 +182,8 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
       Safari only says "Refused to execute a script". Explain them (a button with a listener is the way out), and
       perhaps list them by hash, with `'unsafe-hashes'` in `script-src-elem`: Chrome hashes the address with its
       `%` escapes decoded, Firefox and Safari as written, so both hashes when they differ.
+- [ ] **Search the whole site** (2026-12-07): the directives page searches directives, keywords and a few guides'
+      subjects. A search in the header would need an index of every page's copy in both languages, built at build time.
 - [ ] **Domains that changed hands, beyond polyfill.io**: add each new case to `packages/core/src/csp/changed-hands.ts`
       with its public statements, and its messages (`findings.changed-hands.<id>`, `risks.…`).
 
@@ -366,6 +368,12 @@ Interface:
       says why it's off by default.
 
 ### Features
+
+- [x] **Keyword pages and a search of the directives** (2026-12-07): every keyword and kind of address in
+      `sources.yaml` has its page (`/keywords/unsafe-eval`, three voices), listed on the directives page, now
+      "Directives and keywords". Its search field finds a directive or a keyword however it is written
+      (`'unsafe eval'`), or a word of their explanations, and points to the guides about it. What it finds is the
+      core's (`searchReference`).
 
 - [x] **Addresses with a query or a fragment** (2026-11-30): `https://cdn.example.com/a.js?token=1` was called invalid
       and its tool blocked. After a path, browsers ignore what follows `?` or `#`, and the path must still match

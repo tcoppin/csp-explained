@@ -193,6 +193,33 @@ html:not(.js) [data-js-only] {
   display: none !important;
 }
 
+/* A static page's search field (the Tools page, the directives): its label, then the field */
+.finder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 1.5rem 0 0;
+}
+.finder label {
+  font-weight: 700;
+}
+.finder input {
+  flex: 1;
+  min-width: 12rem;
+  max-width: 24rem;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+.finder input:focus {
+  border-color: var(--action);
+  outline: none;
+}
+
 body {
   /* A long address or name wraps rather than running past the edge. Not `anywhere`, which also narrows the columns
      around it: grid columns that hold one use minmax(0, 1fr). */

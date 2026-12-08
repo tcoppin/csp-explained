@@ -10,12 +10,14 @@ export function getStaticPaths() {
 }
 
 const t = translatorFor(Astro);
+const m = (key: string) => `pages.directives.${key}`;
 const content = contentFor(localeOf(Astro.currentLocale));
 const CATEGORIES: DirectiveCategory[] = ['fetch', 'document', 'navigation', 'reporting', 'other'];
 const KEYWORD_GROUPS: KeywordGroup[] = ['keyword', 'address'];
 
 interface Row {
-  name: string;
+  /** How it is written, and any other name the search should know it by. */
+  names: string[];
   href: string;
   deprecated?: boolean;
   doc: Explanation | undefined;
@@ -28,26 +30,64 @@ const groups: { label: string; items: Row[] }[] = [
     items: [...DIRECTIVES.values()]
       .filter((d) => d.category === c)
       .sort((a, b) => Number(!!a.deprecated) - Number(!!b.deprecated))
-      .map((d) => ({ name: d.name, href: `/directives/${d.name}`, deprecated: d.deprecated, doc: content.directives[d.name] })),
+      .map((d) => ({ names: [d.name], href: `/directives/${d.name}`, deprecated: d.deprecated, doc: content.directives[d.name] })),
   })),
   ...KEYWORD_GROUPS.map((g) => ({
     label: t(`pages.directives.categories.${g}`),
-    items: KEYWORD_PAGES.filter((k) => k.group === g).map((k) => ({ name: k.label, href: `/keywords/${k.slug}`, doc: content.sources[k.id] })),
+    items: KEYWORD_PAGES.filter((k) => k.group === g).map((k) => ({ names: [k.label, k.slug], href: `/keywords/${k.slug}`, doc: content.sources[k.id] })),
   })),
 ];
+
+/** The guides a search can point to: their menu name and line, and the words they are about. */
+const GUIDES = [
+  ['whatIs', '/learn'],
+  ['nonces', '/nonces'],
+  ['reporting', '/reporting'],
+  ['trustedTypes', '/trusted-types'],
+  ['find', '/find-my-csp'],
+  ['developers', '/developers'],
+  ['cli', '/cli'],
+] as const;
+const guides = GUIDES.map(([key, href]) => ({ key, href, title: t(`site.nav.${key}`), desc: t(`site.nav.desc.${key}`), terms: t(m(`search.guides.${key}`)) }));
+
+/** What the search reads of an entry, in the page so the script needs no copy of the explanations. */
+const searchData = (names: string[], title = '', text: string[] = []) => ({
+  'data-names': JSON.stringify(names),
+  'data-title': title,
+  'data-text': text.join(' '),
+});
 ---
 
-<GuideLayout title={t('pages.directives.title')} description={t('pages.directives.description')} heading={t('pages.directives.heading')} next={{ key: 'nonces', href: '/nonces' }}>
+<GuideLayout title={t(m('title'))} description={t(m('description'))} heading={t(m('heading'))} next={{ key: 'nonces', href: '/nonces' }}>
+    <p class="finder" data-finder data-js-only>
+      <label for="find-entry">{t(m('search.label'))}</label>
+      <input id="find-entry" type="search" autocomplete="off" spellcheck="false" placeholder={t(m('search.placeholder'))} />
+    </p>
+    <p class="visually-hidden" role="status" data-status data-say-found={t(m('search.found'))} data-say-guides={t(m('search.guidesFound'))} data-say-no-match={t(m('search.noMatch'))}></p>
+    <nav class="guides" aria-labelledby="guides-title" data-guides hidden>
+      <p id="guides-title" class="guides-title">{t(m('search.guidesTitle'))}</p>
+      <ul>
+        {
+          guides.map((g) => (
+            <li data-entry data-label={g.title} {...searchData([g.title], g.desc, [g.terms])}>
+              <a href={localePath(t.locale, g.href)}>{g.title}</a>
+              <span class="muted"> {g.desc}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <p class="muted" data-no-match hidden>{t(m('search.noMatch'))}</p>
     {
       groups.map((g) => (
-        <section>
+        <section data-group>
           <h2>{g.label}</h2>
           <dl>
             {g.items.map((d) => (
-              <div class={d.deprecated ? 'deprecated' : undefined}>
+              <div class={d.deprecated ? 'deprecated' : undefined} data-entry data-label={d.names[0]} {...searchData(d.names, d.doc?.title, d.doc ? [d.doc.simple, d.doc.developer, d.doc.security] : [])}>
                 <dt>
                   <a href={localePath(t.locale, d.href)}>
-                    <code>{d.name}</code>
+                    <code>{d.names[0]}</code>
                   </a>
                   <span class="muted"> {d.doc?.title}</span>
                 </dt>
@@ -59,6 +99,67 @@ const groups: { label: string; items: Row[] }[] = [
       ))
     }
 </GuideLayout>
+
+<script>
+  import { searchReference, type ReferenceEntry } from '@csp-explained/core/explanations';
+
+  // Find a directive, a keyword or a word in their explanations: hides the rows that don't match, the sections left
+  // empty and their links in the contents, and shows the guides about it. Without JavaScript the field stays hidden
+  // and every row shows.
+  const finder = document.querySelector<HTMLElement>('[data-finder]');
+  const input = finder?.querySelector('input');
+  const status = document.querySelector<HTMLElement>('[data-status]');
+  const none = document.querySelector<HTMLElement>('[data-no-match]');
+  const guideBox = document.querySelector<HTMLElement>('[data-guides]');
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+  const read = (el: HTMLElement): ReferenceEntry & { el: HTMLElement } => ({
+    el,
+    names: JSON.parse(el.dataset.names!) as string[],
+    title: el.dataset.title ?? '',
+    text: [el.dataset.text ?? ''],
+  });
+  const rows = sections.flatMap((s) => [...s.querySelectorAll<HTMLElement>('[data-entry]')].map(read));
+  const guides = [...(guideBox?.querySelectorAll<HTMLElement>('[data-entry]') ?? [])].map(read);
+  const lang = document.documentElement.lang;
+  const fill = (template: string, vars: Record<string, string>) => template.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+  const list = (names: string[]) => new Intl.ListFormat(lang, { type: 'conjunction' }).format(names);
+  let pending: number | undefined;
+
+  function search(query: string): string {
+    const shown = new Set(searchReference(rows, query));
+    for (const row of rows) row.el.hidden = !shown.has(row);
+    for (const section of sections) {
+      section.hidden = !section.querySelector('[data-entry]:not([hidden])');
+      // Both contents (the margin and the bar) follow: only the sections left by the search.
+      const id = section.querySelector('h2')?.id;
+      for (const link of document.querySelectorAll<HTMLElement>(`[data-toc-link="${id}"]`)) link.parentElement!.hidden = section.hidden;
+    }
+    const about = query ? new Set(searchReference(guides, query)) : new Set();
+    for (const guide of guides) guide.el.hidden = !about.has(guide);
+    if (guideBox) guideBox.hidden = about.size === 0;
+    if (none) none.hidden = shown.size > 0;
+
+    if (!query) return '';
+    const label = (r: { el: HTMLElement }) => r.el.dataset.label!;
+    const said = [
+      shown.size > 0 ? fill(status!.dataset.sayFound!, { entries: list(rows.filter((r) => shown.has(r)).map(label)) }) : status!.dataset.sayNoMatch!,
+      about.size > 0 ? fill(status!.dataset.sayGuides!, { guides: list(guides.filter((g) => about.has(g)).map(label)) }) : '',
+    ];
+    return said.filter(Boolean).join(' ');
+  }
+
+  if (finder && input && status) {
+    const run = () => {
+      const line = search(input.value.trim());
+      // Said once typing pauses, not after every letter.
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => (status.textContent = line), 500);
+    };
+    input.addEventListener('input', run);
+    // The field shows before this script loads (data-js-only): what was typed meanwhile is searched now.
+    if (input.value.trim()) run();
+  }
+</script>
 
 <style>
   dl > div {
@@ -83,5 +184,25 @@ const groups: { label: string; items: Row[] }[] = [
   .deprecated dd,
   .deprecated .muted {
     color: var(--ink-soft);
+  }
+  /* The guides a search points to, before the rows it found */
+  .guides {
+    margin-top: 1.5rem;
+    padding-left: 0.75rem;
+    border-left: 4px solid var(--hl-keyword);
+  }
+  .guides-title {
+    font-weight: 700;
+    margin: 0;
+  }
+  .guides ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.25rem;
+  }
+  .guides li {
+    margin-bottom: 0.25rem;
+  }
+  .guides a {
+    font-weight: 700;
   }
 </style>

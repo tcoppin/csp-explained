@@ -56,6 +56,17 @@ association for blind and partially sighted people, or a paid accessibility test
   address. On the Google Ads page, "The 187 domains it can be" is heard as a collapsed control, and its list only
   once open.
 
+## Directives and keywords (`/directives`, `/keywords/…`)
+
+- **Search** (2026-12-07): typing `unsafe-eval` in "Find a directive, a keyword or a word", what was found is announced
+  once typing pauses ("Found: 'unsafe-eval' and 'wasm-unsafe-eval'. Guides: Trusted Types."), not after each letter.
+  Listen to how the quotes, hyphens and the `…` of `'nonce-…'` are pronounced in that sentence. With a word nothing
+  matches, "No directive or keyword matches" is heard. The "Guides about it" list is a landmark heard before the
+  rows; moving by headings reaches only the sections left, and "On this page" lists only them too.
+- **Keyword pages** (2026-12-07): on `/keywords/unsafe-eval`, the heading is heard as the keyword with its quotes, then
+  its title ("Code from text"), then the three explanations. On `/keywords/nonce` and `/keywords/hash`, check how
+  `'nonce-…'` and `'sha256-…'` are read in the heading.
+
 ## Builder (`/build`)
 
 - **Partly verified tools** (2026-11-23): picking Tealium iQ, its open card says "Partly verified:" and what's

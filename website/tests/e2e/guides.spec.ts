@@ -426,6 +426,74 @@ test('every keyword has its page, linked from the directives', async ({ page }) 
   await expect(page.getByRole('link', { name: 'What it allows' })).toHaveAttribute('href', '/keywords/unsafe-inline');
 });
 
+test('the directives and keywords can be searched, by name, title or a word of their explanations', async ({ page, browser, baseURL }) => {
+  const errors = watchErrors(page);
+  await page.goto('/directives');
+  const find = page.getByRole('searchbox', { name: 'Find a directive, a keyword or a word' });
+  const entries = page.locator('main [data-group] [data-entry]:visible dt code');
+  const guides = page.getByRole('navigation', { name: 'Guides about it' });
+  const contents = page.getByRole('complementary', { name: 'On this page' });
+
+  // However the keyword is typed, its own entries only, not every explanation that mentions it.
+  for (const query of ['unsafe-eval', "'unsafe eval'", 'UNSAFE-EVAL']) {
+    await find.fill(query);
+    await expect(entries).toHaveText(["'unsafe-eval'", "'wasm-unsafe-eval'"]);
+  }
+  await expect(page.getByRole('heading', { name: 'Keywords', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What the page can load' })).toBeHidden();
+  await expect(guides.getByRole('link', { name: 'Trusted Types' })).toHaveAttribute('href', '/trusted-types');
+  if (await contents.isVisible()) {
+    await expect(contents.getByRole('link', { name: 'Keywords' })).toBeVisible();
+    await expect(contents.getByRole('link', { name: 'Reporting' })).toBeHidden();
+  }
+
+  // A word that is no name nor title finds the explanations that use it; a guide's subject finds the guide.
+  await find.fill('innerHTML');
+  await expect(entries).toHaveText(['require-trusted-types-for']);
+  await find.fill('nonce');
+  await expect(guides.getByRole('link', { name: 'Moving to nonces' })).toBeVisible();
+  await expect(guides.getByRole('link', { name: 'Trusted Types' })).toBeHidden();
+  await find.fill('nothing like this');
+  await expect(entries).toHaveCount(0);
+  await expect(guides).toBeHidden();
+  await expect(page.getByText('No directive or keyword matches.')).toBeVisible();
+  await find.fill('');
+  expect(await entries.count()).toBeGreaterThan(50);
+  await expect(page.getByText('No directive or keyword matches.')).toBeHidden();
+
+  // In French, accents or not.
+  await page.goto('/fr/directives');
+  const trouver = page.getByRole('searchbox', { name: 'Trouver une directive, un mot-clé ou un mot' });
+  await trouver.fill('empreinte');
+  await expect(entries.first()).toHaveText("'sha256-…'");
+  await trouver.fill('genere');
+  await expect(entries).toContainText(['blob:']);
+  expect(errors).toEqual([]);
+
+  // Without JavaScript the field can't work: it stays hidden, and every row shows.
+  const noJs = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const plain = await noJs.newPage();
+  await plain.goto('/directives');
+  await expect(plain.locator('[data-finder]')).toBeHidden();
+  await expect(plain.getByRole('link', { name: "'unsafe-eval'" })).toBeVisible();
+  await noJs.close();
+});
+
+test('a screen reader hears what the directives search found, once typing pauses', async ({ page }) => {
+  await page.goto('/directives');
+  const find = page.getByRole('searchbox', { name: 'Find a directive, a keyword or a word' });
+  const live = async (action: () => Promise<void>) => (await announced(page, action)).filter((p) => /^(polite|assertive):/.test(p));
+  expect(await live(async () => {
+    await find.fill('unsafe-eval');
+    await page.waitForTimeout(600);
+  })).toEqual(["polite: Found: 'unsafe-eval' and 'wasm-unsafe-eval'. Guides: Trusted Types."]);
+  expect(await live(async () => {
+    await find.fill('nothing like this');
+    await page.waitForTimeout(600);
+  })).toEqual(['polite: No directive or keyword matches. Try another word.']);
+  await expect(find).toBeFocused();
+});
+
 test('the reporting directives point to the reporting guide', async ({ page }) => {
   for (const name of ['report-to', 'report-uri']) {
     await page.goto(`/fr/directives/${name}`);

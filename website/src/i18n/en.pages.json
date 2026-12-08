@@ -495,7 +495,24 @@
     "mdnLocale": "en-US",
     "reportingGuide": "Setting it up, and what reports look like: [see what your policy blocks](/reporting).",
     "trustedTypesGuide": "What they change, and how to roll them out: [Trusted Types](/trusted-types).",
-    "nonceGuide": "Replacing `'unsafe-inline'` with a nonce, stack by stack: [move to nonces](/nonces)."
+    "nonceGuide": "Replacing `'unsafe-inline'` with a nonce, stack by stack: [move to nonces](/nonces).",
+    "search": {
+      "label": "Find a directive, a keyword or a word",
+      "placeholder": "unsafe-eval, iframe, fonts…",
+      "found": "Found: {entries}.",
+      "guidesFound": "Guides: {guides}.",
+      "noMatch": "No directive or keyword matches. Try another word.",
+      "guidesTitle": "Guides about it",
+      "guides": {
+        "whatIs": "basics, introduction, header, meta tag, policy, directive, source, glossary, report-only",
+        "nonces": "nonce, unsafe-inline, strict-dynamic, inline scripts, tag manager, hash, server",
+        "reporting": "report-uri, report-to, Reporting-Endpoints, report-only, violations, reports, blocked, report-sample",
+        "trustedTypes": "trusted-types, require-trusted-types-for, innerHTML, DOM XSS, sanitize, eval, unsafe-eval, trusted-types-eval",
+        "find": "DevTools, console, network, response headers, where is my policy, meta tag",
+        "developers": "npm, library, package, API, JavaScript, TypeScript, core",
+        "cli": "command line, terminal, continuous integration, CI, nginx, Apache, Vercel, Netlify, _headers"
+      }
+    }
   },
   "vendors": {
     "title": "Tools",

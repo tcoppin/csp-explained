@@ -115,7 +115,8 @@ const onThisPage = t('pages.guide.onThisPage');
   const update = () => {
     scheduled = false;
     const line = innerHeight / 3;
-    const active = heads.filter((h) => h.getBoundingClientRect().top < line).at(-1);
+    // A heading a search hid has no box, and would read as above the line.
+    const active = heads.filter((h) => h.getClientRects().length > 0 && h.getBoundingClientRect().top < line).at(-1);
     for (const a of links) {
       if (a.dataset.tocLink === active?.id) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
@@ -131,6 +132,8 @@ const onThisPage = t('pages.guide.onThisPage');
   };
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
+  // Also when the page's height changes without a scroll: a search that hides sections.
+  new ResizeObserver(schedule).observe(document.body);
   update();
 
   // The bar's list closes once a section is chosen, on Escape, or on a click elsewhere.

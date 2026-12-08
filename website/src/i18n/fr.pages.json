@@ -495,7 +495,24 @@
     "mdnLocale": "fr",
     "reportingGuide": "Mise en place, et à quoi ressemblent les rapports : [voir ce que bloque votre politique](/reporting).",
     "trustedTypesGuide": "Ce qu'ils changent, et comment les déployer : [Trusted Types](/trusted-types).",
-    "nonceGuide": "Remplacer `'unsafe-inline'` par un nonce, technologie par technologie : [passer aux nonces](/nonces)."
+    "nonceGuide": "Remplacer `'unsafe-inline'` par un nonce, technologie par technologie : [passer aux nonces](/nonces).",
+    "search": {
+      "label": "Trouver une directive, un mot-clé ou un mot",
+      "placeholder": "unsafe-eval, iframe, polices…",
+      "found": "Trouvé : {entries}.",
+      "guidesFound": "Guides : {guides}.",
+      "noMatch": "Aucune directive ni aucun mot-clé ne correspond. Essayez un autre mot.",
+      "guidesTitle": "Guides sur ce sujet",
+      "guides": {
+        "whatIs": "bases, introduction, en-tête, balise meta, politique, directive, source, glossaire, report-only",
+        "nonces": "nonce, unsafe-inline, strict-dynamic, scripts en ligne, gestionnaire de balises, hash, empreinte, serveur",
+        "reporting": "report-uri, report-to, Reporting-Endpoints, report-only, violations, rapports, bloqué, report-sample",
+        "trustedTypes": "trusted-types, require-trusted-types-for, innerHTML, XSS DOM, nettoyer, eval, unsafe-eval, trusted-types-eval",
+        "find": "DevTools, console, réseau, en-têtes de réponse, où est ma politique, balise meta",
+        "developers": "npm, bibliothèque, paquet, API, JavaScript, TypeScript, core",
+        "cli": "ligne de commande, terminal, intégration continue, CI, nginx, Apache, Vercel, Netlify, _headers"
+      }
+    }
   },
   "vendors": {
     "title": "Outils",
