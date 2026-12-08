@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { sourceDocId } from './content.ts';
 import { DIRECTIVES, KEYWORDS } from './csp/directives.ts';
 import { classify } from './csp/parser.ts';
-import { KEYWORD_PAGES, keywordPage, matchReference, searchReference } from './reference.ts';
+import { KEYWORD_PAGES, keywordPage, matchReference, searchReference, sourcePage } from './reference.ts';
 
 const ids = [...readFileSync(new URL('../content/sources.yaml', import.meta.url), 'utf8').matchAll(/^- id: "?([^"\n]+)"?$/gm)].map((m) => m[1]!);
 
@@ -96,5 +96,29 @@ describe('searchReference', () => {
 
   it('shows everything for an empty query', () => {
     expect(names('')).toHaveLength(4);
+  });
+});
+
+describe('sourcePage', () => {
+  const value = (raw: string) => classify(raw, { start: 0, end: raw.length });
+
+  it('finds the page of a value as written in a policy', () => {
+    expect(sourcePage(value("'unsafe-eval'"))?.slug).toBe('unsafe-eval');
+    expect(sourcePage(value("'UNSAFE-EVAL'"))?.slug).toBe('unsafe-eval');
+    expect(sourcePage(value("'nonce-r4nd0mR4nd0m'"))?.slug).toBe('nonce');
+    expect(sourcePage(value("'sha384-AAAA'"))?.slug).toBe('hash');
+    expect(sourcePage(value("'report-sha512'"))?.slug).toBe('report-hash');
+    expect(sourcePage(value('https://cdn.example.com'))?.slug).toBe('host');
+    expect(sourcePage(value('*.example.com'))?.slug).toBe('wildcard-host');
+    expect(sourcePage(value('*'))?.slug).toBe('wildcard');
+    expect(sourcePage(value('data:'))?.slug).toBe('data');
+  });
+
+  it('sends a scheme without its own page to the one about schemes', () => {
+    expect(sourcePage(value('wss:'))?.slug).toBe('scheme');
+  });
+
+  it('has none for what is no source', () => {
+    expect(sourcePage(value("'nonsense'"))).toBeUndefined();
   });
 });

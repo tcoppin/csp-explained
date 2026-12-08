@@ -373,7 +373,8 @@ Interface:
       `sources.yaml` has its page (`/keywords/unsafe-eval`, three voices), listed on the directives page, now
       "Directives and keywords". Its search field finds a directive or a keyword however it is written
       (`'unsafe eval'`), or a word of their explanations, and points to the guides about it. What it finds is the
-      core's (`searchReference`).
+      core's (`searchReference`). A value picked in the analyzer or the builder links to its page (`sourcePage`):
+      "More about 'unsafe-eval'", or "More about this kind of address" for a host or a scheme.
 
 - [x] **Addresses with a query or a fragment** (2026-11-30): `https://cdn.example.com/a.js?token=1` was called invalid
       and its tool blocked. After a path, browsers ignore what follows `?` or `#`, and the path must still match

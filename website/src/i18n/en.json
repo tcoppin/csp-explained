@@ -311,6 +311,7 @@
     "alsoAppliesTo": "Also applies to:",
     "alsoGoverns": "Currently also governs:",
     "moreAbout": "More about {directive}",
+    "moreAboutAddress": "More about this kind of address",
     "summaryDirective": "{directive}: {title}",
     "summaryValue": "{value} in {directive}: {title}",
     "summaryValueOnly": "{value} in {directive}",

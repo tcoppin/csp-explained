@@ -1,6 +1,6 @@
 import { Fragment } from 'preact';
 import { localePath, type Translate } from '../../i18n';
-import { explainSource, type ContentBundle } from '@csp-explained/core/explanations';
+import { explainSource, sourcePage, type ContentBundle } from '@csp-explained/core/explanations';
 import { changedHandsOf, directiveInfo, DIRECTIVES, issuesAt, resolve, skipReason, type Audience, type Directive, type ParseIssue, type Policy, type SourceExpression } from '@csp-explained/core/csp';
 import { issueText } from '@csp-explained/core/reports';
 import { useT } from '../ui/i18n';
@@ -50,6 +50,14 @@ export function Explanation({ policy, selection, issues, audience, content }: Pr
   const doc = content.directives[directive.name];
   const value = selection.valueIndex === undefined ? undefined : directive.values[selection.valueIndex];
   const valueDoc = value ? explainSource(content, value) : undefined;
+  const page = valueDoc && value ? sourcePage(value) : undefined;
+  // A keyword by its name (a nonce or a hash by its short form, not its random part); an address by its kind, since
+  // the page is about every host, not this one.
+  const pageLink =
+    page &&
+    (page.group === 'address'
+      ? t('explanation.moreAboutAddress')
+      : t('explanation.moreAbout', { directive: value!.kind === 'keyword' ? value!.raw : page.label }));
 
   const relevant = issuesAt(issues, selection.policyIndex, directive, value);
   const skipped = value ? skippedText(t, policy, directive, value) : undefined;
@@ -110,6 +118,11 @@ export function Explanation({ policy, selection, issues, audience, content }: Pr
                 </>
               )}
             </dl>
+          )}
+          {page && (
+            <p>
+              <a href={localePath(t.locale, `/keywords/${page.slug}`)}>{pageLink}</a>
+            </p>
           )}
         </>
       ) : (

@@ -480,6 +480,35 @@ test("values a strict policy keeps for old browsers are heard as ignored, and ex
   expect(errors).toEqual([]);
 });
 
+test("a value's explanation links to its keyword's page, or its kind of address's", async ({ page }) => {
+  const errors = watchErrors(page);
+  await openAnalyzer(page);
+  await page
+    .getByRole('textbox', { name: 'Paste a Content-Security-Policy' })
+    .fill("script-src 'nonce-r4nd0mR4nd0mR4nd0m' 'unsafe-eval' https://cdn.example.com wss:");
+  const explanation = page.locator('#explanation');
+  const pick = (name: string) => page.locator('.policy').getByRole('button', { name }).click();
+
+  await pick("'unsafe-eval'");
+  await expect(explanation.getByRole('link', { name: "More about 'unsafe-eval'" })).toHaveAttribute('href', '/keywords/unsafe-eval');
+  // A nonce by its short form, not its random part.
+  await pick("'nonce-r4nd0mR4nd0mR4nd0m'");
+  await expect(explanation.getByRole('link', { name: "More about 'nonce-…'" })).toHaveAttribute('href', '/keywords/nonce');
+  // An address by its kind: the page is about every host.
+  await pick('https://cdn.example.com');
+  await expect(explanation.getByRole('link', { name: 'More about this kind of address' })).toHaveAttribute('href', '/keywords/host');
+  await pick('wss:');
+  await expect(explanation.getByRole('link', { name: 'More about this kind of address' })).toHaveAttribute('href', '/keywords/scheme');
+  await explanation.getByRole('link', { name: 'More about this kind of address' }).click();
+  await expect(page.locator('h1')).toHaveText('wss:');
+
+  await openAnalyzer(page, '/fr');
+  await page.getByRole('textbox', { name: 'Collez une Content-Security-Policy' }).fill("script-src 'unsafe-eval'");
+  await page.locator('.policy').getByRole('button', { name: "'unsafe-eval'" }).click();
+  await expect(explanation.getByRole('link', { name: "En savoir plus sur 'unsafe-eval'" })).toHaveAttribute('href', '/fr/keywords/unsafe-eval');
+  expect(errors).toEqual([]);
+});
+
 test('a report-only policy is said to block nothing, above every view and in what it allows', async ({ page }) => {
   const errors = watchErrors(page);
   await openAnalyzer(page);

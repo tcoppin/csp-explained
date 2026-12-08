@@ -2,6 +2,8 @@
  * The site's reference of directives and keywords: which keyword gets which page, and what a search of the reference
  * finds. Island-safe: no YAML, zod or Node.
  */
+import { sourceDocId } from './content.ts';
+import type { SourceExpression } from './csp/model.ts';
 
 /** Keywords proper, or the kinds of address a policy can list. */
 export type KeywordGroup = 'keyword' | 'address';
@@ -47,6 +49,13 @@ export const KEYWORD_PAGES: readonly KeywordPage[] = [
 
 /** The page explaining a sources.yaml entry (`sourceDocId`), if it has one. */
 export const keywordPage = (id: string): KeywordPage | undefined => KEYWORD_PAGES.find((p) => p.id === id);
+
+/** The page explaining a value of a policy: its keyword's, or its kind of address's (any other scheme: `scheme`). */
+export function sourcePage(expr: SourceExpression): KeywordPage | undefined {
+  const id = sourceDocId(expr);
+  if (!id) return undefined;
+  return keywordPage(id) ?? (expr.kind === 'scheme' ? keywordPage('scheme') : undefined);
+}
 
 /** Lowercase, without accents, quotes, hyphens or spaces: `'Unsafe-Eval'` and `unsafe eval` are the same. */
 const fold = (s: string) =>
