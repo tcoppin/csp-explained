@@ -6,8 +6,8 @@ nonce:
     # Put your policy's nonce on the Segment snippet. Segment then loads its settings, bundles and integrations from cdn.segment.com, which still has to be allowed.
     { en: b4f012c7, text: "Mettez le nonce de votre politique sur le snippet Segment. Segment charge ensuite ses réglages, ses bundles et ses intégrations depuis cdn.segment.com, qui doit toujours être autorisé." }
 notes:
-  # Checked by hand against Segment's Analytics.js page, which blocks automated reads. Segment names its addresses but not the directive each one belongs to: here, the scripts come from cdn.segment.com, and the settings and the events go to cdn.segment.com and api.segment.io. Tools Segment loads as destinations have their own requirements: check those tools too. Segment says its support for CSP issues is limited.
-  { en: ac4e5157, text: "Vérifiée à la main avec la page Analytics.js de Segment, qui bloque la lecture automatique. Segment nomme ses adresses, mais pas la directive de chacune : ici, les scripts viennent de cdn.segment.com, et les réglages et les événements vont vers cdn.segment.com et api.segment.io. Les outils que Segment charge comme destinations ont leurs propres besoins : vérifiez aussi ces outils. Segment indique que son support sur les questions de CSP est limité." }
+  # From the CSP question of Segment's Analytics.js FAQ. Segment names its addresses but not the directive each one belongs to: here, the scripts come from cdn.segment.com, and the settings and the events go to cdn.segment.com and api.segment.io. Tools Segment loads as destinations have their own requirements: check those tools too. Segment says its support for CSP issues is limited.
+  { en: 81770f4d, text: "D'après la question sur la CSP de la FAQ Analytics.js de Segment. Segment nomme ses adresses, mais pas la directive de chacune : ici, les scripts viennent de cdn.segment.com, et les réglages et les événements vont vers cdn.segment.com et api.segment.io. Les outils que Segment charge comme destinations ont leurs propres besoins : vérifiez aussi ces outils. Segment indique que son support sur les questions de CSP est limité." }
 features:
   analytics-js:
     label:
