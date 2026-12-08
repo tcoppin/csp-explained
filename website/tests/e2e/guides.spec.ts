@@ -287,6 +287,28 @@ test("a tool page shows an account address as its example, and says to replace i
   await expect(page.locator('[data-name="matomo (on your own server)"] .needs')).toContainText('script-src');
 });
 
+test('an address a tool no longer documents still finds it, said as such, and its page sets the lines apart', async ({ page }) => {
+  await page.goto('/vendors');
+  await page.getByRole('searchbox', { name: 'Find a tool or an address' }).fill('acme.containers.piwik.pro');
+  const uses = page.locator('[data-name="piwik pro"] [data-uses]');
+  await expect(uses).toContainText('https://*.containers.piwik.pro in script-src and connect-src, an address the tool no longer documents.');
+  // Search engines don't quote them; the current lines stay quotable.
+  await expect(uses.locator('.former [data-nosnippet]')).toHaveCount(2);
+  await expect(page.locator('[data-uses] li:not(.former) [data-nosnippet]')).toHaveCount(0);
+  await page.goto('/vendors/piwik-pro');
+  // The lines to add use the account's own domains; the old ones follow, under their own heading, with nothing to copy.
+  await expect(page.locator('.code-block').first()).toContainText('script-src https://containers.example.com');
+  const former = page.locator('section.former[data-nosnippet]');
+  await expect(page.locator('[data-nosnippet]')).toHaveCount(1);
+  await expect(former.getByRole('heading', { level: 2 })).toHaveText('Addresses Piwik PRO no longer documents');
+  await expect(former).toContainText('connect-src https://*.containers.piwik.pro https://*.piwik.pro');
+  await expect(former.getByRole('button', { name: 'Copy this' })).toHaveCount(0);
+  const heard = (await readAloud(page, 'section.former')).join(' ');
+  expect(heard).toContain('No longer documented');
+  await page.goto('/fr/vendors/piwik-pro');
+  await expect(page.locator('section.former h2')).toHaveText('Adresses que Piwik PRO ne documente plus');
+});
+
 test('the address search knows every intake address a tool lists to pick from', async ({ page }) => {
   await page.goto('/vendors');
   await page.getByRole('searchbox', { name: 'Find a tool or an address' }).fill('browser-intake-datadoghq.eu');

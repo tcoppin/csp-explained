@@ -10,6 +10,7 @@
     "empty-input": "We couldn't find any directive in this text.",
     "violation-message": "This is an error message, not your policy. It only shows the rule that blocked something ({directive}). Find the whole policy, then paste it here.",
     "violation-message-unnamed": "This is an error message, not your policy. It only shows the rule that blocked something. Find the whole policy, then paste it here.",
+    "former": "{tool} no longer documents these addresses, and yours may have changed. Find your current ones in [{tool}'s documentation]({url}), then update the policy: [the {tool} page]({page}) shows what to add.",
     "unknown-directive": "\"{directive}\" isn't a CSP directive, so browsers ignore it. Is it a typo?",
     "duplicate-directive": "\"{directive}\" appears more than once. Browsers only use the first one and ignore the rest.",
     "deprecated-directive": "\"{directive}\" is deprecated or has no effect in modern browsers.",

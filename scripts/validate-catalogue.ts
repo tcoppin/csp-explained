@@ -25,6 +25,13 @@ export function validateCatalogue(dir = DIR): string[] {
     if (ids.has(vendor.id)) problems.push(`${where}: duplicate id "${vendor.id}"`);
     ids.add(vendor.id);
     if (!vendor.features.some((f) => f.default)) problems.push(`${where}: at least one feature must be default: true`);
+    for (const former of vendor.former ?? []) {
+      if (vendor.features.some((f) => f.id === former.id)) problems.push(`${where} › former › ${former.id}: a feature already has this id`);
+      // What the tool no longer documents can't be the visitor's own address: a field fills in current lines only.
+      for (const source of former.requirements.flatMap((r) => r.sources)) {
+        if (source.includes('{')) problems.push(`${where} › former › ${former.id} › ${source}: former addresses name no field`);
+      }
+    }
 
     // Placeholders: a declared field, where its kind can stand (an account name first in the host, a whole host
     // right after the scheme), each field used somewhere.
@@ -59,7 +66,7 @@ export function validateCatalogue(dir = DIR): string[] {
     }
 
     // The lines as the tool's page shows them, with each field's example filled in.
-    for (const feature of resolveVendor(vendor, {}, 'example').features) {
+    for (const feature of [...resolveVendor(vendor, {}, 'example').features, ...(vendor.former ?? [])]) {
       // Translations key a requirement's reason by its type, so each type appears once per feature.
       const types = feature.requirements.map((r) => r.type);
       for (const type of new Set(types.filter((t, i) => types.indexOf(t) !== i))) {

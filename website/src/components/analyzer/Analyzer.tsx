@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { EXAMPLE_POLICY } from '../../config';
 import { localePath, translator, type Locale } from '../../i18n';
 import { analyze, DEFAULT_ORIGIN, selectionsOf, type VendorSelection, explainViolations } from '@csp-explained/core';
+import { formerAddresses } from '@csp-explained/core/catalogue';
 import type { ContentBundle } from '@csp-explained/core/explanations';
 import { type Audience, type ParseResult, requiresTrustedTypes, resolve, distinctIssues, issueLevel } from '@csp-explained/core/csp';
 import { DEFAULT_EXPORT, type ExportOptions } from '../../lib/reports/export';
@@ -118,6 +119,8 @@ export default function Analyzer({ content, locale }: Props) {
 
   const origin = toOrigin(site) ?? DEFAULT_ORIGIN;
   const analysis = useMemo(() => analyze(input, selections, origin), [input, selections, origin]);
+  // Addresses a tool's documentation no longer lists: worth checking whatever tools were picked.
+  const former = useMemo(() => formerAddresses(analysis.parsed, content.vendors), [analysis.parsed, content.vendors]);
   const { parsed } = analysis;
   const hasPolicy = input.trim() !== '' && parsed.policies.some((p) => p.directives.length > 0);
   const showEditor = !hasPolicy || editing;
@@ -264,7 +267,7 @@ export default function Analyzer({ content, locale }: Props) {
   const risks = risksToCheck(analysis.findings);
   // Checks before notes (report-uri: outdated but right to keep), and only checks count as things to check.
   const listed = [...issues].sort((a, b) => (issueLevel(a) === issueLevel(b) ? 0 : issueLevel(a) === 'check' ? -1 : 1));
-  const toCheck = issues.filter((i) => issueLevel(i) === 'check').length + risks.length;
+  const toCheck = issues.filter((i) => issueLevel(i) === 'check').length + risks.length + former.length;
   const blocked = analysis.vendors.filter((v) => v.verdict === 'blocked').length;
   const nonce = analysis.vendors.filter((v) => v.verdict === 'needs-nonce').length;
   const reported = analysis.vendors.filter((v) => v.reported).length;
@@ -478,15 +481,24 @@ export default function Analyzer({ content, locale }: Props) {
                 <p class="visually-hidden" role="status">
                   {explanationSummary(t, policy, activeSelection, content)}
                 </p>
-                {listed.length + risks.length > 0 && (
+                {listed.length + risks.length + former.length > 0 && (
                   <div class="issues">
                     <h2 id="things-to-check" tabIndex={-1}>
                       {t('issues.title')}
                     </h2>
                     {risks.length > 0 && <FindingList findings={risks} text={(f) => riskText(t, f, audience)} action={(f) => toolNote(t, f, analysis)} />}
-                    {listed.length > 0 && (
+                    {listed.length + former.length > 0 && (
                       // Laid out like the findings above it: a level, where, then what it means.
                       <ul class="findings issue-list">
+                        {former.map((f) => (
+                          <li key={`former-${f.vendor.id}-${f.feature.id}`} class="finding level-check former-address">
+                            <span class="level">{t('issues.level.check')}</span>
+                            <code>{f.values.join(' ')}</code>
+                            <span class="desc">
+                              <Rich msg="issues.former" vars={{ tool: f.vendor.name, url: f.vendor.sources[0]!, page: `/vendors/${f.vendor.id}` }} />
+                            </span>
+                          </li>
+                        ))}
                         {listed.map((i, n) => (
                           <li key={n} class={`finding level-${issueLevel(i)}`}>
                             <span class="level">{t(`issues.level.${issueLevel(i)}`)}</span>

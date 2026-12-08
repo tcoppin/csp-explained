@@ -104,6 +104,9 @@ Evaluating a string as JavaScript violates the following Content Security Policy
 Loading the script 'chrome-extension://abcdefghijklmnop/content.js' violates the following Content Security Policy directive: "script-src 'self'". The action has been blocked.
 Refused to execute a script because its hash, its nonce, or 'unsafe-inline' does not appear in the script-src directive of the Content Security Policy.`;
 
+/** A policy with addresses Piwik PRO's documentation no longer lists, and a long one of the site's own. */
+export const FORMER_POLICY =
+  "default-src 'self'; script-src 'self' https://acme-corporation-international.containers.piwik.pro; connect-src 'self' https://acme-corporation-international.piwik.pro https://*.containers.piwik.pro https://analytics.a-very-long-subdomain-name.example.com";
 export const POLICY = "default-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data:; object-src 'none'";
 
 /** Waits until the builder island is interactive. */

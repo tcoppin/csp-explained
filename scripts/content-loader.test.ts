@@ -79,6 +79,17 @@ describe('loadContent', () => {
     expect(report.pending.find((p) => p.keys.join('.') === 'script-src.simple')?.state).toBe('missing');
   });
 
+  it("translates the addresses a tool no longer documents like its features, under their own key", () => {
+    const vendor = `${VENDOR}former:\n  - id: old\n    label: Old addresses\n    description: Use the new ones.\n    requirements:\n      - type: script\n        sources: ["old.tool.example"]\n        reason: Loaded the tag.\n`;
+    const fr = `former:\n  old:\n    label: ${field('Old addresses', 'Anciennes adresses')}\n    description: ${field('Use the new ones.', 'Utilisez les nouvelles.')}\n  tag:\n    label: ${field('Tag', 'x')}\n`;
+    const { bundle, report } = loadContent({ ...files({ vendors: { tool: fr } }), vendors: { tool: vendor } }, 'fr');
+    const former = bundle.vendors[0]!.former![0]!;
+    expect([former.label, former.description, former.requirements[0]!.reason]).toEqual(['Anciennes adresses', 'Utilisez les nouvelles.', 'Loaded the tag.']);
+    expect(former.requirements[0]!.sources).toEqual(['old.tool.example']);
+    expect(report.pending.find((p) => p.keys.join('.') === 'former.old.reasons.script')?.state).toBe('missing');
+    expect(report.errors).toEqual(['catalogue/i18n/fr/tool.yaml › former.tag: no feature with this id']);
+  });
+
   it('shows English when the English text changed since it was translated', () => {
     const { bundle, report } = loadContent(files({ directives: `script-src:\n  title: ${field('Script files', 'Fichiers de script')}\n` }), 'fr');
     expect(bundle.directives['script-src']!.title).toBe('Scripts');

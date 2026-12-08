@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseVendor } from '@csp-explained/core/loader';
@@ -7,6 +8,37 @@ import { validateCatalogue } from './validate-catalogue';
 describe('vendor catalogue', () => {
   it('is valid', () => {
     expect(validateCatalogue()).toEqual([]);
+  });
+
+  it('refuses former lines with a field or a taken id', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'catalogue-'));
+    writeFileSync(
+      join(dir, 'tool.yaml'),
+      `id: tool
+name: Tool
+category: analytics
+website: https://tool.example
+sources: [https://tool.example/docs]
+lastVerified: 2026-12-08
+confidence: verified
+features:
+  - id: tag
+    label: Tag
+    default: true
+    requirements: [{ type: script, sources: [https://cdn.tool.example], reason: r }]
+former:
+  - id: tag
+    label: Old
+    requirements: [{ type: script, sources: ["https://{account}.tool.example"], reason: r }]
+`,
+    );
+    // The placeholder also fails the usual checks of a line; these say what is specific to former.
+    expect(validateCatalogue(dir)).toEqual(
+      expect.arrayContaining([
+        'catalogue/vendors/tool.yaml › former › tag: a feature already has this id',
+        'catalogue/vendors/tool.yaml › former › tag › https://{account}.tool.example: former addresses name no field',
+      ]),
+    );
   });
 
   it("lists the same Google country domains for each Google tool", () => {

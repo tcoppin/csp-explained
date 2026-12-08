@@ -1,7 +1,7 @@
 /** Every page: header, theme, links, metadata, our own CSP, phone widths and accessibility. */
 import type { Page } from '@playwright/test';
 import { violationRecord } from '../../src/own-violations';
-import { test, expect, watchErrors, openAnalyzer, openBuilder, openComparator, inEveryLanguage, CONSOLE, POLICY, accessibilityProblems, invisibleStates, splitWords, tooWide, COMPARE_EXAMPLE, openReader } from './helpers';
+import { test, expect, watchErrors, openAnalyzer, openBuilder, openComparator, inEveryLanguage, CONSOLE, POLICY, FORMER_POLICY, accessibilityProblems, invisibleStates, splitWords, tooWide, COMPARE_EXAMPLE, openReader } from './helpers';
 
 test('no word is glued to a link or inline code on any page', async ({ page }) => {
   // About 150 pages: more than the default 30 seconds on CI's two-core runners.
@@ -276,6 +276,16 @@ const everyView: Record<string, (page: Page, check: Check) => Promise<void>> = {
     await page.getByRole('searchbox', { name: 'Find a tool or an address' }).fill('google.com');
     await page.locator('.near').waitFor();
     await check('catalogue searched by address');
+    // An address a tool no longer documents, found in the catalogue, on the tool's page and in a pasted policy.
+    await page.getByRole('searchbox', { name: 'Find a tool or an address' }).fill('acme.containers.piwik.pro');
+    await page.locator('[data-uses] .former').first().waitFor();
+    await check('catalogue searched by a former address');
+    await page.goto('/vendors/piwik-pro');
+    await check('tool page with former addresses');
+    await openAnalyzer(page);
+    await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(FORMER_POLICY);
+    await page.locator('.former-address').waitFor();
+    await check('analyzer with a former address');
     // The directives and keywords searched: the guides about it, and the rows left.
     await page.goto('/directives');
     await page.getByRole('searchbox', { name: 'Find a directive, a keyword or a word' }).fill('report');

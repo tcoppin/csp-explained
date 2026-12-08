@@ -51,6 +51,7 @@ export const VendorSchema = z.object({
   fields: z.array(FieldSchema).optional(),
   warning: z.string().optional(),
   features: z.array(FeatureSchema).min(1),
+  former: z.array(FeatureSchema.omit({ default: true })).min(1).optional(),
 });
 
 /** True only when the types are the same, optional keys included (assignable both ways isn't enough for those). */
