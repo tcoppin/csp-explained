@@ -101,7 +101,7 @@ in the messages). A file that is none of these gives `undefined`: `parse()` read
 | `…/catalogue` | Working with tools: types, account addresses, search, categories (not the tools themselves) |
 | `…/reports` | Reports as text, CSV and JSON |
 | `…/i18n` | The translator for the reports (`en`, `fr`) |
-| `…/explanations` | Finding the explanation of a value |
+| `…/explanations` | Finding the explanation of a value, and searching the explanations |
 | `…/data/catalogue/en`, `…/fr` | The tools (CC BY 4.0) |
 | `…/data/explanations/en`, `…/fr` | The explanations of directives and values |
 
