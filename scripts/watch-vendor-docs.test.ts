@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractTokens, fetchTokens } from './watch-vendor-docs';
+import { extractTokens, fetchTokens, nextSnapshots, watchedPages } from './watch-vendor-docs';
 
 describe('fetchTokens', () => {
   it('asks for the English page, so a translation never reads as a documentation change', async () => {
@@ -36,5 +36,26 @@ describe('extractTokens', () => {
     const html = `<p>img-src https://www.example.com, sgtm.example.com, cdn.example.org, tag.shop.example
       and https://examples.vendor.com, notexample.com</p>`;
     expect(extractTokens(html)).toEqual(['https://examples.vendor.com', 'img-src', 'notexample.com']);
+  });
+});
+
+describe('watchedPages', () => {
+  it("reads a source where the entry's watch says, and the others as they are", () => {
+    const vendor = { sources: ['https://docs.example/a/', 'https://docs.example/b/'], watch: { 'https://docs.example/a/': 'https://docs.example/a.md' } };
+    expect(watchedPages(vendor)).toEqual([
+      { source: 'https://docs.example/a/', read: 'https://docs.example/a.md' },
+      { source: 'https://docs.example/b/', read: 'https://docs.example/b/' },
+    ]);
+    expect(watchedPages({ sources: ['https://docs.example/c/'] })).toEqual([{ source: 'https://docs.example/c/', read: 'https://docs.example/c/' }]);
+  });
+});
+
+describe('nextSnapshots', () => {
+  it('keeps what was read, the last snapshot of a page that failed, in place, and drops pages no longer watched', () => {
+    const previous = { 'https://old.example/': ['a'], 'https://kept.example/': ['b'], 'https://blocked.example/': ['c'] };
+    const read = { 'https://new.example/': ['d'], 'https://blocked.example/': new Error('HTTP 403'), 'https://kept.example/': ['b', 'e'], 'https://never.example/': new Error('HTTP 403') };
+    const next = nextSnapshots(previous, read);
+    expect(next).toEqual({ 'https://kept.example/': ['b', 'e'], 'https://blocked.example/': ['c'], 'https://new.example/': ['d'] });
+    expect(Object.keys(next)).toEqual(['https://kept.example/', 'https://blocked.example/', 'https://new.example/']);
   });
 });

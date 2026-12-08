@@ -25,6 +25,9 @@ export function validateCatalogue(dir = DIR): string[] {
     if (ids.has(vendor.id)) problems.push(`${where}: duplicate id "${vendor.id}"`);
     ids.add(vendor.id);
     if (!vendor.features.some((f) => f.default)) problems.push(`${where}: at least one feature must be default: true`);
+    for (const source of Object.keys(vendor.watch ?? {})) {
+      if (!vendor.sources.includes(source)) problems.push(`${where} › watch › ${source}: not one of the sources`);
+    }
     for (const former of vendor.former ?? []) {
       if (vendor.features.some((f) => f.id === former.id)) problems.push(`${where} › former › ${former.id}: a feature already has this id`);
       // What the tool no longer documents can't be the visitor's own address: a field fills in current lines only.

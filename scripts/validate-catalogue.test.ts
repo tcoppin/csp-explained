@@ -10,7 +10,7 @@ describe('vendor catalogue', () => {
     expect(validateCatalogue()).toEqual([]);
   });
 
-  it('refuses former lines with a field or a taken id', () => {
+  it('refuses a watched address for a page that is not one of the sources, and former lines with a field or a taken id', () => {
     const dir = mkdtempSync(join(tmpdir(), 'catalogue-'));
     writeFileSync(
       join(dir, 'tool.yaml'),
@@ -19,6 +19,8 @@ name: Tool
 category: analytics
 website: https://tool.example
 sources: [https://tool.example/docs]
+watch:
+  https://tool.example/other: https://tool.example/other.md
 lastVerified: 2026-12-08
 confidence: verified
 features:
@@ -32,9 +34,10 @@ former:
     requirements: [{ type: script, sources: ["https://{account}.tool.example"], reason: r }]
 `,
     );
-    // The placeholder also fails the usual checks of a line; these say what is specific to former.
+    // The placeholder also fails the usual checks of a line; these say what is specific to watch and former.
     expect(validateCatalogue(dir)).toEqual(
       expect.arrayContaining([
+        'catalogue/vendors/tool.yaml › watch › https://tool.example/other: not one of the sources',
         'catalogue/vendors/tool.yaml › former › tag: a feature already has this id',
         'catalogue/vendors/tool.yaml › former › tag › https://{account}.tool.example: former addresses name no field',
       ]),

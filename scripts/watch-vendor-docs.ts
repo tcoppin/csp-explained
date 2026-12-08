@@ -11,6 +11,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseVendor } from '@csp-explained/core/loader';
+import type { Vendor } from '@csp-explained/core/catalogue';
 
 const ROOT = join(import.meta.dirname, '..');
 const VENDORS = join(ROOT, 'catalogue', 'vendors');
@@ -53,6 +54,25 @@ export async function fetchTokens(url: string, get: typeof fetch = fetch): Promi
   }
 }
 
+/** The pages to read for a tool: each source, or the address its `watch` gives for it (snapshots are kept by that one). */
+export const watchedPages = (vendor: Pick<Vendor, 'sources' | 'watch'>) =>
+  vendor.sources.map((source) => ({ source, read: vendor.watch?.[source] ?? source }));
+
+/**
+ * The snapshots to keep: what was read this time, the last one for a page that couldn't be read, and nothing for an
+ * address no tool watches any more. Pages keep their place in the file, new ones go last, so a diff shows what changed.
+ */
+export function nextSnapshots(previous: Snapshots, read: Record<string, string[] | Error>): Snapshots {
+  const next: Snapshots = {};
+  for (const url of [...Object.keys(previous), ...Object.keys(read)]) {
+    if (!(url in read) || url in next) continue;
+    const tokens = read[url]!;
+    if (!(tokens instanceof Error)) next[url] = tokens;
+    else if (previous[url]) next[url] = previous[url];
+  }
+  return next;
+}
+
 async function main() {
   const update = process.argv.includes('--update');
   let previous: Snapshots = {};
@@ -62,25 +82,26 @@ async function main() {
     // First run: everything is new.
   }
 
-  const next: Snapshots = { ...previous };
+  const read: Record<string, string[] | Error> = {};
   const report: string[] = [];
 
   for (const file of readdirSync(VENDORS).filter((f) => f.endsWith('.yaml')).sort()) {
     const vendor = parseVendor(readFileSync(join(VENDORS, file), 'utf8'));
-    for (const url of vendor.sources) {
+    for (const { source, read: url } of watchedPages(vendor)) {
       const tokens = await fetchTokens(url);
+      read[url] = tokens;
+      const where = url === source ? url : `${source} (read from ${url})`;
       if (tokens instanceof Error) {
-        report.push(`- **${vendor.name}**: could not read ${url} (${tokens.message}). Check it by hand.`);
+        report.push(`- **${vendor.name}**: could not read ${where} (${tokens.message}). Check it by hand.`);
         continue;
       }
-      next[url] = tokens;
       const before = previous[url];
       if (!before) continue;
       const added = tokens.filter((t) => !before.includes(t));
       const removed = before.filter((t) => !tokens.includes(t));
       if (added.length || removed.length) {
         report.push(
-          `- **${vendor.name}** (\`catalogue/vendors/${file}\`): ${url}`,
+          `- **${vendor.name}** (\`catalogue/vendors/${file}\`): ${where}`,
           ...(added.length ? [`  - added: ${added.map((t) => `\`${t}\``).join(', ')}`] : []),
           ...(removed.length ? [`  - removed: ${removed.map((t) => `\`${t}\``).join(', ')}`] : []),
         );
@@ -88,7 +109,7 @@ async function main() {
     }
   }
 
-  if (update) writeFileSync(SNAPSHOTS, `${JSON.stringify(next, null, 2)}\n`);
+  if (update) writeFileSync(SNAPSHOTS, `${JSON.stringify(nextSnapshots(previous, read), null, 2)}\n`);
   console.log(report.length ? `Vendor documentation changed:\n\n${report.join('\n')}` : 'No vendor documentation change detected.');
 }
 
