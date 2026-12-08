@@ -4,14 +4,14 @@ category: experimentation
 website: https://www.kameleoon.com
 sources:
   - https://docs.kameleoon.com/developer-docs/web-experimentation/implementation-and-deployment/standard-implementation
-lastVerified: 2026-11-23
+lastVerified: 2026-12-08
 confidence: verified
 notes: >-
-  Checked by hand against Kameleoon's developer documentation, which automated reads couldn't open. Follows its
-  complete setup. Kameleoon also offers an easy setup that puts its domains in default-src with wildcards (any
+  Follows the complete setup in Kameleoon's developer documentation. Kameleoon also offers an easy setup that puts its domains in default-src with wildcards (any
   address under kameleoon.com, .io, .eu and .net, and experimentation.dev); a script-src line overrides it, so don't
-  mix both. Its policy lists 'unsafe-eval' in script-src and 'unsafe-inline' in style-src without saying which part
-  needs them. The same page names data.kameleoon.net, needed to QA experiments across subdomains with the
+  mix both. Its policy lists 'unsafe-inline' in style-src without saying which part needs it. Kameleoon offers
+  a script that avoids eval(), but says it doesn't lift a policy's restrictions and recommends allowing eval()
+  instead. The same page names data.kameleoon.net, needed to QA experiments across subdomains with the
   Simulation tool, without saying which directive it belongs to: add it where your console shows it blocked.
   Kameleoon adds features over time, which can bring new addresses.
 fields:
@@ -33,7 +33,7 @@ features:
         reason: Loads the application script (engine.js, formerly kameleoon.js).
       - type: eval
         sources: ["'unsafe-eval'"]
-        reason: Listed in Kameleoon's policy, without saying what needs it.
+        reason: Runs your custom code, custom data, JavaScript targeting and some acquisition channels.
       - type: connect
         sources:
           - "https://{sitecode}.kameleoon.eu"
