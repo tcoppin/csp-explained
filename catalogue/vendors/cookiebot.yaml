@@ -5,7 +5,7 @@ website: https://www.cookiebot.com
 sources:
   - https://support.cookiebot.com/hc/en-us/articles/360018907220
   - https://www.cookiebot.com/en/developer/
-lastVerified: 2026-11-23
+lastVerified: 2026-12-08
 confidence: verified
 nonce:
   supported: true
@@ -18,7 +18,9 @@ notes: >-
   use the same hosts ending in .eu. Its example meta tag has no semicolon after the img-src line, which would
   turn base-uri 'none' into an image source: end each directive with a semicolon. Cookiebot warns that its CSP
   support doesn't fully work with Automatic Cookie Blocking: inline scripts without a src run whatever the
-  policy says, so test your site before using both.
+  policy says, so test your site before using both. If your policy has script-src-elem, script-src-attr,
+  style-src-elem or style-src-attr, browsers read those instead of script-src and style-src: put Cookiebot's
+  addresses and nonce there too, or remove them.
 features:
   - id: banner
     label: Consent banner
