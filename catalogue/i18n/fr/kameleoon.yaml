@@ -2,8 +2,8 @@
 # en: hash of the English text this was translated from (yarn i18n:status fr --write adds it).
 
 notes:
-  # Checked by hand against Kameleoon's developer documentation, which automated reads couldn't open. Follows its complete setup. Kameleoon also offers an easy setup that puts its domains in default-src with wildcards (any address under kameleoon.com, .io, .eu and .net, and experimentation.dev); a script-src line overrides it, so don't mix both. Its policy lists 'unsafe-eval' in script-src and 'unsafe-inline' in style-src without saying which part needs them. The same page names data.kameleoon.net, needed to QA experiments across subdomains with the Simulation tool, without saying which directive it belongs to: add it where your console shows it blocked. Kameleoon adds features over time, which can bring new addresses.
-  { en: ca3cb8b2, text: "Vérifié à la main sur la documentation développeur de Kameleoon, que les lectures automatiques n'ont pas pu ouvrir. Suit sa configuration complète. Kameleoon propose aussi une configuration simple qui met ses domaines dans default-src avec des jokers (toute adresse sous kameleoon.com, .io, .eu et .net, et experimentation.dev) ; une ligne script-src prend le pas sur elle, donc ne mélangez pas les deux. Sa politique met 'unsafe-eval' dans script-src et 'unsafe-inline' dans style-src sans dire ce qui en a besoin. La même page cite data.kameleoon.net, nécessaire pour tester des expériences sur plusieurs sous-domaines avec l'outil Simulation, sans dire à quelle directive il appartient : ajoutez-le là où la console le montre bloqué. Kameleoon ajoute des fonctions au fil du temps, ce qui peut amener de nouvelles adresses." }
+  # Follows the complete setup in Kameleoon's developer documentation. Kameleoon also offers an easy setup that puts its domains in default-src with wildcards (any address under kameleoon.com, .io, .eu and .net, and experimentation.dev); a script-src line overrides it, so don't mix both. Its policy lists 'unsafe-inline' in style-src without saying which part needs it. Kameleoon offers a script that avoids eval(), but says it doesn't lift a policy's restrictions and recommends allowing eval() instead. The same page names data.kameleoon.net, needed to QA experiments across subdomains with the Simulation tool, without saying which directive it belongs to: add it where your console shows it blocked. Kameleoon adds features over time, which can bring new addresses.
+  { en: 3fd1e83e, text: "Suit la configuration complète de la documentation développeur de Kameleoon. Kameleoon propose aussi une configuration simple qui met ses domaines dans default-src avec des jokers (toute adresse sous kameleoon.com, .io, .eu et .net, et experimentation.dev) ; une ligne script-src prend le pas sur elle, donc ne mélangez pas les deux. Sa politique met 'unsafe-inline' dans style-src sans dire ce qui en a besoin. Kameleoon propose un script qui évite eval(), mais précise qu'il ne lève pas les restrictions d'une politique et recommande d'autoriser eval(). La même page cite data.kameleoon.net, nécessaire pour tester des expériences sur plusieurs sous-domaines avec l'outil Simulation, sans dire à quelle directive il appartient : ajoutez-le là où la console le montre bloqué. Kameleoon ajoute des fonctions au fil du temps, ce qui peut amener de nouvelles adresses." }
 fields:
   sitecode:
     description:
@@ -22,8 +22,8 @@ features:
         # Loads the application script (engine.js, formerly kameleoon.js).
         { en: 066eed23, text: "Charge le script de l'application (engine.js, anciennement kameleoon.js)." }
       eval:
-        # Listed in Kameleoon's policy, without saying what needs it.
-        { en: 91a37095, text: "Listé dans la politique de Kameleoon, sans dire ce qui en a besoin." }
+        # Runs your custom code, custom data, JavaScript targeting and some acquisition channels.
+        { en: 7b2f781c, text: "Exécute votre code personnalisé, vos données personnalisées, le ciblage JavaScript et certains canaux d'acquisition." }
       connect:
         # Sends tracking data.
         { en: 391c4845, text: "Envoie les données de suivi." }
