@@ -396,6 +396,36 @@ test('the reporting guide shows one report format at a time', async ({ page }) =
   await expect(page.locator('#current')).toBeHidden();
 });
 
+test('every keyword has its page, linked from the directives', async ({ page }) => {
+  await page.goto('/directives');
+  const keywords = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Keywords', exact: true }) });
+  await expect(keywords.getByRole('link', { name: "'unsafe-eval'" })).toHaveAttribute('href', '/keywords/unsafe-eval');
+  const addresses = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Kinds of address', exact: true }) });
+  await expect(addresses.getByRole('link', { name: 'https:', exact: true })).toHaveAttribute('href', '/keywords/https');
+  expect(await page.locator('main a[href^="/keywords/"]').count()).toBe(22);
+
+  await page.getByRole('link', { name: "'unsafe-eval'" }).click();
+  await expect(page.locator('h1')).toHaveText("'unsafe-eval'");
+  await expect(page.locator('.title')).toHaveText('Code from text');
+  await expect(page.getByRole('heading', { name: 'For developers' })).toBeVisible();
+  await expect(page.getByText('Allows eval(), new Function()')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'All directives and keywords' })).toHaveAttribute('href', '/directives');
+  // A keyword page belongs to the reference in the menu.
+  await page.getByRole('banner').getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('banner').getByRole('link', { name: /^Directives and keywords / }).last()).toHaveAttribute('aria-current', 'page');
+
+  await page.goto('/fr/keywords/unsafe-eval');
+  await expect(page.locator('h1')).toHaveText("'unsafe-eval'");
+  await expect(page.getByRole('heading', { name: 'Pour les développeurs' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Toutes les directives et tous les mots-clés' })).toHaveAttribute('href', '/fr/directives');
+
+  // Keywords a guide is about point to it; the glossary points to its keyword.
+  await page.goto('/fr/keywords/nonce');
+  await expect(page.getByRole('link', { name: 'passer aux nonces' })).toHaveAttribute('href', '/fr/nonces');
+  await page.goto('/learn');
+  await expect(page.getByRole('link', { name: 'What it allows' })).toHaveAttribute('href', '/keywords/unsafe-inline');
+});
+
 test('the reporting directives point to the reporting guide', async ({ page }) => {
   for (const name of ['report-to', 'report-uri']) {
     await page.goto(`/fr/directives/${name}`);

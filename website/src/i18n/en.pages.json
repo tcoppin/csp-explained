@@ -39,7 +39,7 @@
       },
       "unsafeInline": {
         "term": "`'unsafe-inline'`",
-        "definition": "Allows code written directly inside the page. Many marketing tools need it; it also weakens the protection the most."
+        "definition": "Allows code written directly inside the page. Many marketing tools need it; it also weakens the protection the most. [What it allows](/keywords/unsafe-inline)."
       },
       "nonce": {
         "term": "Nonce",
@@ -470,17 +470,19 @@
     }
   },
   "directives": {
-    "title": "All CSP directives",
-    "description": "Every Content-Security-Policy directive explained in plain language, for developers and for security teams.",
-    "heading": "Every directive, explained",
+    "title": "CSP directives and keywords",
+    "description": "Every Content-Security-Policy directive and keyword explained in plain language, for developers and for security teams.",
+    "heading": "Every directive and keyword, explained",
     "categories": {
       "fetch": "What the page can load",
       "document": "The page itself",
       "navigation": "Where the page can go, and who can embed it",
       "reporting": "Reporting",
-      "other": "Other protections"
+      "other": "Other protections",
+      "keyword": "Keywords",
+      "address": "Kinds of address"
     },
-    "all": "All directives",
+    "all": "All directives and keywords",
     "deprecated": "Deprecated or unsupported: browsers ignore it today.",
     "simpleTitle": "In plain words",
     "developerTitle": "For developers",

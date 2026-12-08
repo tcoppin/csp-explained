@@ -39,7 +39,7 @@
       },
       "unsafeInline": {
         "term": "`'unsafe-inline'`",
-        "definition": "Autorise le code écrit directement dans la page. Beaucoup d'outils marketing en ont besoin ; c'est aussi ce qui affaiblit le plus la protection."
+        "definition": "Autorise le code écrit directement dans la page. Beaucoup d'outils marketing en ont besoin ; c'est aussi ce qui affaiblit le plus la protection. [Ce qu'il autorise](/keywords/unsafe-inline)."
       },
       "nonce": {
         "term": "Nonce",
@@ -470,17 +470,19 @@
     }
   },
   "directives": {
-    "title": "Toutes les directives CSP",
-    "description": "Chaque directive de Content-Security-Policy expliquée en termes simples, pour les développeurs et pour les équipes sécurité.",
-    "heading": "Chaque directive, expliquée",
+    "title": "Directives et mots-clés CSP",
+    "description": "Chaque directive et chaque mot-clé de Content-Security-Policy expliqués en termes simples, pour les développeurs et pour les équipes sécurité.",
+    "heading": "Chaque directive et chaque mot-clé, expliqués",
     "categories": {
       "fetch": "Ce que la page peut charger",
       "document": "La page elle-même",
       "navigation": "Où la page peut aller, et qui peut l'intégrer",
       "reporting": "Signalement",
-      "other": "Autres protections"
+      "other": "Autres protections",
+      "keyword": "Mots-clés",
+      "address": "Types d'adresse"
     },
-    "all": "Toutes les directives",
+    "all": "Toutes les directives et tous les mots-clés",
     "deprecated": "Obsolète ou non prise en charge : les navigateurs l'ignorent aujourd'hui.",
     "simpleTitle": "En termes simples",
     "developerTitle": "Pour les développeurs",

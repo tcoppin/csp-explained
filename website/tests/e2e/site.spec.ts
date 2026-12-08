@@ -10,7 +10,7 @@ test('no word is glued to a link or inline code on any page', async ({ page }) =
   await page.goto('/vendors');
   const vendorPages = await page.locator('main a[href^="/vendors/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
   await page.goto('/directives');
-  const directivePages = await page.locator('main a[href^="/directives/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+  const directivePages = await page.locator('main a[href^="/directives/"], main a[href^="/keywords/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
   const paths = ['/404', ...inEveryLanguage(['/', '/build', '/compare', '/reports', '/find-my-csp', '/reporting', '/trusted-types', '/nonces', '/learn', '/vendors', '/directives', '/about', '/developers', '/cli', ...vendorPages, ...directivePages])];
 
   const glued: string[] = [];
@@ -70,7 +70,7 @@ test('the header leads to every page, Learn and Menu opening one at a time', asy
   }
   if (isMobile) await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  const pages = ['Analyzer', 'Build a policy', 'Find my CSP', 'What is a CSP?', 'Every directive', 'Moving to nonces', 'Violation reports', 'Trusted Types', 'Tool catalogue', 'About', 'For developers', 'The command line'];
+  const pages = ['Analyzer', 'Build a policy', 'Find my CSP', 'What is a CSP?', 'Directives and keywords', 'Moving to nonces', 'Violation reports', 'Trusted Types', 'Tool catalogue', 'About', 'For developers', 'The command line'];
   for (const name of pages) await expect(panel.getByRole('link', { name: new RegExp(`^${name.replace('?', '\\?')} `) })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
@@ -79,7 +79,7 @@ test('the header leads to every page, Learn and Menu opening one at a time', asy
   // In French, the page under a guide marks it current, and links stay in French.
   await page.goto('/fr/directives/script-src');
   await page.getByRole('banner').getByRole('button', { name: 'Menu' }).click();
-  await expect(panel.getByRole('link', { name: /^Toutes les directives / })).toHaveAttribute('aria-current', 'page');
+  await expect(panel.getByRole('link', { name: /^Directives et mots-clés / })).toHaveAttribute('aria-current', 'page');
   await expect(panel.getByRole('link', { name: /^Catalogue des outils / })).toHaveAttribute('href', '/fr/vendors');
   await panel.getByRole('link', { name: /^Passer aux nonces / }).click();
   await expect(page).toHaveURL(/\/fr\/nonces$/);
@@ -101,6 +101,7 @@ test('search engines get a sitemap of the pages, and robots.txt points to it', a
   const sitemap = await (await request.get('/sitemap-0.xml')).text();
   expect(sitemap).toContain('<loc>https://csp-explained.com/find-my-csp</loc>');
   expect(sitemap).toContain('<loc>https://csp-explained.com/directives/script-src</loc>');
+  expect(sitemap).toContain('<loc>https://csp-explained.com/keywords/unsafe-eval</loc>');
   expect(sitemap).not.toContain('404');
   // Each page lists its other language.
   expect(sitemap).toContain('<xhtml:link rel="alternate" hreflang="fr" href="https://csp-explained.com/fr/find-my-csp"/>');
@@ -126,7 +127,7 @@ test("the tools' pages stay light: their content is a cached file, not written i
 
 test('every page loads without errors under our own CSP', async ({ page, violations }) => {
   const errors = watchErrors(page);
-  for (const path of inEveryLanguage(['/', '/build', '/compare', '/reports', COMPARE_EXAMPLE, '/build#b=nonce&v=hotjar:tracking&step=review', '/find-my-csp', '/reporting', '/trusted-types', '/nonces', '/learn', '/vendors', '/vendors/ab-tasty', '/directives', '/directives/script-src', '/about', '/developers', '/cli'])) {
+  for (const path of inEveryLanguage(['/', '/build', '/compare', '/reports', COMPARE_EXAMPLE, '/build#b=nonce&v=hotjar:tracking&step=review', '/find-my-csp', '/reporting', '/trusted-types', '/nonces', '/learn', '/vendors', '/vendors/ab-tasty', '/directives', '/directives/script-src', '/keywords/unsafe-eval', '/about', '/developers', '/cli'])) {
     const res = await page.goto(path);
     expect(res?.ok(), path).toBe(true);
     await expect(page.locator('h1')).toBeVisible();
@@ -184,7 +185,7 @@ test('what our own policy blocks is sent, without code samples, query strings or
 test('text fits a 360px phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   // Optimizely has the longest tool name, the learn page a long host in its example policy.
-  for (const path of inEveryLanguage(['/', '/build', '/compare', '/reports', COMPARE_EXAMPLE, `${COMPARE_EXAMPLE}&t=tools`, '/build#b=allowlist&v=hotjar:tracking&step=tools', '/find-my-csp', '/reporting', '/trusted-types', '/nonces', '/learn', '/vendors', '/vendors/optimizely', '/directives', '/directives/script-src', '/about', '/developers', '/cli'])) {
+  for (const path of inEveryLanguage(['/', '/build', '/compare', '/reports', COMPARE_EXAMPLE, `${COMPARE_EXAMPLE}&t=tools`, '/build#b=allowlist&v=hotjar:tracking&step=tools', '/find-my-csp', '/reporting', '/trusted-types', '/nonces', '/learn', '/vendors', '/vendors/optimizely', '/directives', '/directives/script-src', '/keywords/unsafe-eval', '/about', '/developers', '/cli'])) {
     await page.goto(path);
     // Islands render their results once hydrated: check what the visitor ends up seeing, not the first paint.
     await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
@@ -212,7 +213,7 @@ test('text fits a 360px phone screen', async ({ page }) => {
 
 test('links to other websites open in a new tab and say so', async ({ page }) => {
   let checked = 0;
-  for (const path of inEveryLanguage(['/', '/build', '/compare', '/reports', '/find-my-csp', '/reporting', '/trusted-types', '/nonces', '/learn', '/about', '/developers', '/cli', '/vendors', '/vendors/ab-tasty', '/directives', '/directives/script-src'])) {
+  for (const path of inEveryLanguage(['/', '/build', '/compare', '/reports', '/find-my-csp', '/reporting', '/trusted-types', '/nonces', '/learn', '/about', '/developers', '/cli', '/vendors', '/vendors/ab-tasty', '/directives', '/directives/script-src', '/keywords/nonce'])) {
     await page.goto(path);
     const links = page.locator('a[href^="http"]:not([href^="http://localhost"])');
     for (const link of await links.all()) {
@@ -253,7 +254,7 @@ test('the footer reports an issue about the page, never about a shared policy', 
  * builder's last step and the open menu: `check` runs on each, named by `where`.
  */
 type Check = (where: string) => Promise<void>;
-const PAGES = ['/', '/build', '/compare', '/reports', '/find-my-csp', '/learn', '/directives', '/directives/script-src', '/nonces', '/reporting', '/trusted-types', '/vendors', '/vendors/hotjar', '/about', '/developers', '/cli'];
+const PAGES = ['/', '/build', '/compare', '/reports', '/find-my-csp', '/learn', '/directives', '/directives/script-src', '/keywords/unsafe-eval', '/nonces', '/reporting', '/trusted-types', '/vendors', '/vendors/hotjar', '/about', '/developers', '/cli'];
 
 async function eachPage(page: Page, paths: string[], check: Check) {
   for (const path of paths) {
@@ -424,7 +425,7 @@ test('no word is cut in two on phones and tablets', async ({ page, isMobile }) =
   test.skip(isMobile, 'It sets the width itself, phones included.');
   test.setTimeout(120_000);
   const analysis = `/#p=${b64(POLICY)}`;
-  const pages = ['/', analysis, '/build', '/build#b=allowlist&v=hotjar:tracking&step=review', '/compare', COMPARE_EXAMPLE, '/reports', '/find-my-csp', '/learn', '/directives', '/directives/script-src', '/nonces', '/reporting', '/trusted-types', '/vendors', '/vendors/optimizely', '/about', '/developers', '/cli'];
+  const pages = ['/', analysis, '/build', '/build#b=allowlist&v=hotjar:tracking&step=review', '/compare', COMPARE_EXAMPLE, '/reports', '/find-my-csp', '/learn', '/directives', '/directives/script-src', '/keywords/unsafe-webtransport-hashes', '/nonces', '/reporting', '/trusted-types', '/vendors', '/vendors/optimizely', '/about', '/developers', '/cli'];
   const found: string[] = [];
   for (const path of pages.flatMap((p) => [p, `/fr${p === '/' ? '' : p.replace(/^\/#/, '#')}`])) {
     // Another page first: a link to the same page with another fragment doesn't load it again.
@@ -440,13 +441,14 @@ test('no word is cut in two on phones and tablets', async ({ page, isMobile }) =
   expect(found).toEqual([]);
 });
 
-for (const [list, least] of [['/vendors', 50], ['/directives', 25]] as const) {
+// Each list, and the pages it links to under a path: the directives' list also links the keywords.
+for (const [list, under, least] of [['/vendors', '/vendors', 50], ['/directives', '/directives', 25], ['/directives', '/keywords', 20]] as const) {
   for (const lang of ['', '/fr']) {
-    test(`no page under ${list} scrolls sideways (${lang || '/en'})`, async ({ page, isMobile }) => {
+    test(`no page under ${under} scrolls sideways (${lang || '/en'})`, async ({ page, isMobile }) => {
       test.skip(isMobile, 'It sets the width itself, phones included.');
       test.setTimeout(90_000);
       await page.goto(`${lang}${list}`);
-      const paths = await page.locator(`main a[href^="${lang}${list}/"]`).evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')!))]);
+      const paths = await page.locator(`main a[href^="${lang}${under}/"]`).evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')!))]);
       expect(paths.length).toBeGreaterThan(least);
       const found: string[] = [];
       for (const path of paths) {

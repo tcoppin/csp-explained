@@ -3,6 +3,7 @@ import GuideLayout from '../../../layouts/GuideLayout.astro';
 import { localeOf, localeParams, localePath, translatorFor } from '../../../i18n';
 import { DIRECTIVES, type DirectiveCategory } from '@csp-explained/core/csp';
 import { contentFor } from '../../../lib/site-content';
+import { KEYWORD_PAGES, type Explanation, type KeywordGroup } from '@csp-explained/core/explanations';
 
 export function getStaticPaths() {
   return localeParams();
@@ -11,11 +12,29 @@ export function getStaticPaths() {
 const t = translatorFor(Astro);
 const content = contentFor(localeOf(Astro.currentLocale));
 const CATEGORIES: DirectiveCategory[] = ['fetch', 'document', 'navigation', 'reporting', 'other'];
+const KEYWORD_GROUPS: KeywordGroup[] = ['keyword', 'address'];
 
-const groups = CATEGORIES.map((c) => ({
-  label: t(`pages.directives.categories.${c}`),
-  items: [...DIRECTIVES.values()].filter((d) => d.category === c).sort((a, b) => Number(!!a.deprecated) - Number(!!b.deprecated)),
-}));
+interface Row {
+  name: string;
+  href: string;
+  deprecated?: boolean;
+  doc: Explanation | undefined;
+}
+
+/** Every row of the reference: directives by category, then the keywords and the kinds of address. */
+const groups: { label: string; items: Row[] }[] = [
+  ...CATEGORIES.map((c) => ({
+    label: t(`pages.directives.categories.${c}`),
+    items: [...DIRECTIVES.values()]
+      .filter((d) => d.category === c)
+      .sort((a, b) => Number(!!a.deprecated) - Number(!!b.deprecated))
+      .map((d) => ({ name: d.name, href: `/directives/${d.name}`, deprecated: d.deprecated, doc: content.directives[d.name] })),
+  })),
+  ...KEYWORD_GROUPS.map((g) => ({
+    label: t(`pages.directives.categories.${g}`),
+    items: KEYWORD_PAGES.filter((k) => k.group === g).map((k) => ({ name: k.label, href: `/keywords/${k.slug}`, doc: content.sources[k.id] })),
+  })),
+];
 ---
 
 <GuideLayout title={t('pages.directives.title')} description={t('pages.directives.description')} heading={t('pages.directives.heading')} next={{ key: 'nonces', href: '/nonces' }}>
@@ -27,12 +46,12 @@ const groups = CATEGORIES.map((c) => ({
             {g.items.map((d) => (
               <div class={d.deprecated ? 'deprecated' : undefined}>
                 <dt>
-                  <a href={localePath(t.locale, `/directives/${d.name}`)}>
+                  <a href={localePath(t.locale, d.href)}>
                     <code>{d.name}</code>
                   </a>
-                  <span class="muted"> {content.directives[d.name]?.title}</span>
+                  <span class="muted"> {d.doc?.title}</span>
                 </dt>
-                <dd>{content.directives[d.name]?.simple}</dd>
+                <dd>{d.doc?.simple}</dd>
               </div>
             ))}
           </dl>

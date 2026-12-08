@@ -1,0 +1,40 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ReferenceEntry from '../../../components/site/ReferenceEntry.astro';
+import { Rich } from '../../../components/ui/Rich';
+import { localeOf, localeParams, translatorFor } from '../../../i18n';
+import { contentFor } from '../../../lib/site-content';
+import { KEYWORD_PAGES, type KeywordPage } from '@csp-explained/core/explanations';
+
+export function getStaticPaths() {
+  return localeParams().flatMap(({ params }) =>
+    KEYWORD_PAGES.map((keyword) => ({
+      params: { ...params, slug: keyword.slug },
+      props: { keyword },
+    })),
+  );
+}
+
+const { keyword } = Astro.props as { keyword: KeywordPage };
+const doc = contentFor(localeOf(Astro.currentLocale)).sources[keyword.id]!;
+const t = translatorFor(Astro);
+const m = (key: string) => `pages.directives.${key}`;
+// MDN explains every value on the header's page, not one page each.
+const mdn = `https://developer.mozilla.org/${t(m('mdnLocale'))}/docs/Web/HTTP/Reference/Headers/Content-Security-Policy`;
+/** The guide that goes further, for the values one is about. */
+const GUIDES: Record<string, string> = {
+  "'unsafe-inline'": 'nonceGuide',
+  nonce: 'nonceGuide',
+  "'strict-dynamic'": 'nonceGuide',
+  "'trusted-types-eval'": 'trustedTypesGuide',
+  'report-hash': 'reportingGuide',
+  "'report-sample'": 'reportingGuide',
+};
+const guide = GUIDES[keyword.id];
+---
+
+<Base title={`${keyword.label}: ${doc.title}`} description={doc.simple}>
+  <ReferenceEntry name={keyword.label} doc={doc} mdn={mdn}>
+    {guide && <li><Rich t={t} msg={m(guide)} /></li>}
+  </ReferenceEntry>
+</Base>

@@ -13,17 +13,17 @@ interface Props {
 }
 const { t, locale, page } = Astro.props;
 
-const item = (key: string, href: string) => ({
+const item = (key: string, href: string, also: string[] = []) => ({
   label: t(`site.nav.${key}`),
   desc: t(`site.nav.desc.${key}`),
   href: localePath(locale, href),
-  // Current for its own page and the pages under it (a directive, a tool).
-  current: href === '/' ? page === '/' : page === href || page.startsWith(`${href}/`),
+  // Current for its own page and the pages under it (a directive, a tool), or under the others it stands for.
+  current: href === '/' ? page === '/' : [href, ...also].some((h) => page === h || page.startsWith(`${h}/`)),
 });
 const tasks = [item('analyzer', '/'), item('build', '/build'), item('compare', '/compare'), item('find', '/find-my-csp')];
 const learn = [
   item('whatIs', '/learn'),
-  item('directives', '/directives'),
+  item('directives', '/directives', ['/keywords']),
   item('nonces', '/nonces'),
   item('reporting', '/reporting'),
   item('trustedTypes', '/trusted-types'),

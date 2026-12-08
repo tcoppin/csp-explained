@@ -1,0 +1,73 @@
+---
+/**
+ * One entry of the reference, a directive or a keyword: its name, its title, its three explanations and, in the
+ * default slot, facts for developers. The page wraps it in its layout.
+ */
+import { Rich } from '../ui/Rich';
+import { localePath, translatorFor } from '../../i18n';
+import type { Explanation } from '@csp-explained/core/explanations';
+
+interface Props {
+  /** How it is written in a policy. */
+  name: string;
+  doc: Explanation;
+  deprecated?: boolean;
+  /** Its MDN page. */
+  mdn: string;
+}
+const { name, doc, deprecated, mdn } = Astro.props;
+const t = translatorFor(Astro);
+const m = (key: string) => `pages.directives.${key}`;
+// Rendered first, so a page with no facts gets no empty list.
+const facts = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
+---
+
+<article class="wrap prose page-column reference-entry">
+  <p class="crumb"><a href={localePath(t.locale, '/directives')}>{t(m('all'))}</a></p>
+  <h1><code>{name}</code></h1>
+  <p class="title">{doc.title}</p>
+  {deprecated && <p class="warn">{t(m('deprecated'))}</p>}
+
+  <section>
+    <h2>{t(m('simpleTitle'))}</h2>
+    <p>{doc.simple}</p>
+  </section>
+  <section>
+    <h2>{t(m('developerTitle'))}</h2>
+    <p>{doc.developer}</p>
+    {facts && <ul class="facts" set:html={facts} />}
+  </section>
+  <section>
+    <h2>{t(m('securityTitle'))}</h2>
+    <p>{doc.security}</p>
+  </section>
+  <p class="muted">
+    <Rich t={t} msg={m('reference')} vars={{ url: mdn }} />
+  </p>
+</article>
+
+<style>
+  .reference-entry section {
+    margin-top: 2rem;
+  }
+  .crumb {
+    margin-bottom: 0.25rem;
+  }
+  h1 {
+    margin-bottom: 0;
+  }
+  h1 code {
+    background: linear-gradient(transparent 55%, var(--hl-keyword) 55%);
+  }
+  .title {
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+  }
+  .warn {
+    border-left: 4px solid var(--warn);
+    padding-left: 0.75rem;
+  }
+  .facts :global(li) {
+    margin-bottom: 0.3rem;
+  }
+</style>
