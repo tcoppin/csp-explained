@@ -5,7 +5,7 @@ website: https://usercentrics.com
 sources:
   - https://support.usercentrics.com/hc/en-us/articles/17272941107996-Usercentrics-CMP-and-Content-Security-Policy-CSP
   - https://support.usercentrics.com/hc/en-us/articles/17328859437852-Which-Usercentrics-domains-do-I-need-to-define-if-I-use-Content-Security-Policy-CSP
-lastVerified: 2026-11-23
+lastVerified: 2026-12-08
 confidence: verified
 nonce:
   supported: true
