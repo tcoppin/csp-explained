@@ -53,20 +53,24 @@ export interface AddressLine {
   /** The feature's label. */
   feature: string;
   directives: string[];
+  /** An address the tool's documentation no longer lists (`former` in the catalogue). */
+  former?: true;
 }
 
 /**
  * Every address a tool lists, once per feature, with the directives it goes in: what a search by address can find.
+ * The addresses it no longer documents come last, marked, so that one copied from an old policy still finds the tool.
  * Keywords, schemes and hosts without a dot (`localhost`) aren't addresses to look up.
  */
 export function addressLines(v: Vendor): AddressLine[] {
   const lines = new Map<string, AddressLine>();
   const lists = (v.fields ?? []).filter((field) => field.values);
-  for (const f of v.features) {
+  const features = [...v.features.map((f) => ({ f, former: false })), ...(v.former ?? []).map((f) => ({ f, former: true }))];
+  for (const { f, former } of features) {
     for (const r of f.requirements) {
       const add = (name: string, sources: string[]) => {
         const key = `${f.id} ${name}`;
-        const line = lines.get(key) ?? { sources, feature: f.label, directives: [] };
+        const line = lines.get(key) ?? { sources, feature: f.label, directives: [], ...(former && { former: true as const }) };
         const directive = CANONICAL_DIRECTIVE[r.type];
         if (!line.directives.includes(directive)) line.directives.push(directive);
         lines.set(key, line);

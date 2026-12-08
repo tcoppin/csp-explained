@@ -1,7 +1,7 @@
 /** The analyzer (home page): reading a policy, its views, tools, reports, links and history. */
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { test, expect, said, literally, watchErrors, openAnalyzer, pickTool, policyAction, readAloud, announced, tooWide, paste, stubPrint, printed, CONSOLE, POLICY, HELLO, HELLO_HASH } from './helpers';
+import { test, expect, said, literally, watchErrors, openAnalyzer, pickTool, policyAction, readAloud, announced, tooWide, paste, stubPrint, printed, CONSOLE, POLICY, FORMER_POLICY, HELLO, HELLO_HASH } from './helpers';
 
 test('explains a policy, checks a tool and writes the IT request', async ({ page }) => {
   const errors = watchErrors(page);
@@ -327,14 +327,47 @@ test('a domain that changed hands is a high risk, said with what happened and wh
 
 test("a tool's account name fills in its lines, and every account is allowed while it is empty", async ({ page }) => {
   await openAnalyzer(page);
-  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("default-src 'self'; connect-src 'self' https://acme.piwik.pro");
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("default-src 'self'; script-src 'self' https://abc123def4.kameleoon.eu");
+  await page.getByRole('tab', { name: /Will my tools work/ }).click();
+  await pickTool(page, 'Kameleoon');
+  const card = page.getByRole('region', { name: 'Kameleoon' });
+  await expect(card).toContainText('https://*.kameleoon.eu');
+  await card.getByRole('textbox', { name: 'Your site code' }).fill('abc123def4.kameleoon.eu');
+  await expect(card).toContainText('https://abc123def4.kameleoon.eu');
+  await expect(card).not.toContainText('https://*.kameleoon.eu');
+});
+
+test('addresses a tool no longer documents are a thing to check, with its documentation and its page', async ({ page }) => {
+  await openAnalyzer(page);
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(FORMER_POLICY);
+  const item = page.locator('.issues .former-address');
+  await expect(item).toHaveCount(1);
+  // Read out in order: what to do, which addresses, and why, with both ways to go further.
+  const heard = (await readAloud(page, '.issues')).join(' ');
+  expect(heard).toContain(
+    'Check code https://acme-corporation-international.containers.piwik.pro https://acme-corporation-international.piwik.pro https://*.containers.piwik.pro end of code Piwik PRO no longer documents these addresses, and yours may have changed.',
+  );
+  expect(heard).toContain('then update the policy: link, the Piwik PRO page shows what to add.');
+  await expect(item.getByRole('link', { name: /Piwik PRO's documentation/ })).toHaveAttribute('href', 'https://developers.piwik.pro/docs/content-security-policy-csp');
+  await expect(item.getByRole('link', { name: /Piwik PRO's documentation/ })).toHaveAttribute('target', '_blank');
+  // The site's own address isn't one of them, and the count of things to check includes it.
+  await expect(item).not.toContainText('analytics.a-very-long-subdomain-name.example.com');
+  await expect(page.getByRole('tab', { name: /Read it/ })).toContainText(/to check/);
+  await item.getByRole('link', { name: 'the Piwik PRO page' }).click();
+  await expect(page).toHaveURL(/\/vendors\/piwik-pro$/);
+  await expect(page.getByRole('heading', { name: 'Addresses Piwik PRO no longer documents' })).toBeVisible();
+});
+
+test("addresses a tool no longer documents aren't offered to pick, in the analyzer or the builder", async ({ page }) => {
+  await openAnalyzer(page);
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill(FORMER_POLICY);
   await page.getByRole('tab', { name: /Will my tools work/ }).click();
   await pickTool(page, 'Piwik PRO');
   const card = page.getByRole('region', { name: 'Piwik PRO' });
-  await expect(card).toContainText('https://*.containers.piwik.pro');
-  await card.getByRole('textbox', { name: 'Your account name' }).fill('acme.containers.piwik.pro');
-  await expect(card).toContainText('https://acme.containers.piwik.pro');
-  await expect(card).not.toContainText('https://*.containers.piwik.pro');
+  await expect(card.getByRole('checkbox', { name: 'Tag Manager and tracking' })).toBeChecked();
+  await expect(card.getByRole('checkbox', { name: /piwik\.pro/ })).toHaveCount(0);
+  await expect(card.getByRole('textbox', { name: 'Your static resources domain' })).toBeVisible();
+  await expect(card).not.toContainText('piwik.pro');
 });
 
 test("Optimizely's account ID goes after its fixed letter, with a wildcard for the whole part while empty", async ({ page }) => {

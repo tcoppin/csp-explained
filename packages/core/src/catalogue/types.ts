@@ -21,6 +21,11 @@ export interface Vendor {
   /** A risk the tool brings to the site itself, in plain words: shown to everyone as a warning, wherever the tool appears. */
   warning?: string;
   features: Feature[];
+  /**
+   * Addresses the tool's documentation used to list and no longer does, kept so the tool's page can still show them.
+   * Never offered to pick: a policy that still names one is pointed to the documentation (`formerAddresses`).
+   */
+  former?: FormerFeature[];
 }
 
 export type VendorCategory =
@@ -47,6 +52,9 @@ export interface Feature {
   default: boolean;
   requirements: FeatureRequirement[];
 }
+
+/** Addresses a tool's documentation no longer lists, grouped like a feature; `description` says what replaced them. */
+export type FormerFeature = Omit<Feature, 'default'>;
 
 /** What a feature loads, as the catalogue lists it. `requirementsOf` makes one `Requirement` per source. */
 export interface FeatureRequirement {

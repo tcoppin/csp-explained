@@ -4,47 +4,109 @@ category: analytics
 website: https://piwik.pro
 sources:
   - https://developers.piwik.pro/docs/content-security-policy-csp
-lastVerified: 2026-11-23
+lastVerified: 2026-12-08
 confidence: verified
 nonce:
   supported: true
   how: >-
     Piwik PRO recommends a nonce with 'strict-dynamic' in script-src: put the nonce on the installation code's
     script tag, and Tag Manager adds it to the scripts of your custom tags. Its styles, debug mode and Consent
-    Manager forms take the nonce in style-src.
+    Manager forms take the nonce in style-src. Without 'strict-dynamic', give every script the nonce and list your
+    static resources domain in script-src.
 notes: >-
-  Tags fired by Tag Manager have their own requirements: check those tools too.
+  Piwik PRO's addresses are the domains of your account, found in Administration › Sites & apps › your site ›
+  Data collection › Domains setup: one for static resources (scripts and consent form files), one for tracking, one
+  for the interface and its APIs, often the same as the tracking one. Tags fired by Tag Manager have their own
+  requirements: check those tools too.
 fields:
-  - id: account
-    label: Your account name
+  - id: static
+    label: Your static resources domain
     description: >-
-      As in your Piwik PRO addresses: organization in organization.piwik.pro (Administration › Sites & apps › Data
-      collection › Domains setup). Left empty, every Piwik PRO account is allowed.
-    kind: subdomain
-    example: organization
+      Where Piwik PRO loads its tracking scripts and consent form files from, as shown in Domains setup. Until it is
+      typed, this address is left out.
+    kind: host
+    example: containers.example.com
+  - id: tracking
+    label: Your tracking domain
+    description: >-
+      Where Piwik PRO sends measurement and consents, as shown in Domains setup. Until it is typed, this address is
+      left out.
+    kind: host
+    example: analytics.example.com
+  - id: ui
+    label: Your UI and APIs domain
+    description: >-
+      Used by the debug mode and the site inspector, as shown in Domains setup; often the same as the tracking domain.
+      Until it is typed, this address is left out.
+    kind: host
+    example: analytics.example.com
 features:
   - id: tag-manager
     label: Tag Manager and tracking
     default: true
     requirements:
       - type: script
-        sources: ["https://{account}.containers.piwik.pro"]
+        sources: ["https://{static}"]
         reason: Loads the container (not needed with 'strict-dynamic' and a nonce).
       - type: connect
-        sources: ["https://{account}.containers.piwik.pro", "https://{account}.piwik.pro"]
+        sources: ["https://{static}", "https://{tracking}"]
         reason: Loads settings and sends measurement.
       - type: img
-        sources: ["https://{account}.piwik.pro"]
+        sources: ["https://{tracking}"]
         reason: Sends measurement as image pixels.
-  - id: debug
-    label: Tag Manager debug mode and site inspector
+  - id: consent-manager
+    label: Consent Manager
     requirements:
+      - type: connect
+        sources: ["https://{tracking}", "https://{static}"]
+        reason: Loads the consent form's files and records consents.
+  - id: debug
+    label: Tag Manager debug mode
+    requirements:
+      - type: font
+        sources: ["https://{ui}"]
+        reason: The debug panel's fonts.
+  - id: site-inspector
+    label: Site inspector
+    requirements:
+      - type: connect
+        sources: ["https://{ui}/api/"]
+        reason: The site inspector's requests.
+      - type: frame
+        sources: ["https://{ui}/site-inspector/"]
+        reason: Shows the site inspector.
+  - id: jstc
+    label: Tracking code without Tag Manager (JSTC)
+    requirements:
+      - type: script
+        sources: ["https://{static}/ppms.js"]
+        reason: Loads the tracking script.
+      - type: connect
+        sources: ["https://{tracking}/ppms.php"]
+        reason: Sends measurement.
+      - type: img
+        sources: ["https://{tracking}/ppms.php"]
+        reason: Sends measurement as image pixels.
+former:
+  - id: piwik-pro-domains
+    label: Addresses under piwik.pro
+    description: >-
+      Piwik PRO's documentation used to name addresses under piwik.pro (your account name, then containers.piwik.pro
+      or piwik.pro). It now asks for the domains shown in your account's Domains setup, which may be your own: check
+      them there, and replace these lines with those domains.
+    requirements:
+      - type: script
+        sources: [https://*.containers.piwik.pro]
+        reason: Loaded the container.
+      - type: connect
+        sources: [https://*.containers.piwik.pro, https://*.piwik.pro]
+        reason: Loaded settings, sent measurement, and the site inspector's requests.
+      - type: img
+        sources: [https://*.piwik.pro]
+        reason: Sent measurement as image pixels.
       - type: font
         sources: [https://*.piwik.pro]
         reason: The debug panel's fonts.
-      - type: connect
-        sources: [https://*.piwik.pro]
-        reason: The site inspector's requests.
       - type: frame
         sources: [https://*.piwik.pro]
-        reason: Shows the site inspector.
+        reason: Showed the site inspector.

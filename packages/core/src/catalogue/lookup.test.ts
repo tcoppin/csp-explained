@@ -82,6 +82,16 @@ describe('addressLines and matchAddress', () => {
     // Nothing loads from google.com itself in Hotjar: only Google's tools name hosts under it.
     expect(search(['hotjar', 'google-ads'], 'google.com').every((line) => line.startsWith('google-ads: '))).toBe(true);
   });
+
+  it('finds a tool by an address it no longer documents, after its current ones and marked', () => {
+    expect(search(['piwik-pro'], 'acme.containers.piwik.pro')).toEqual([
+      'piwik-pro: https://*.containers.piwik.pro in script-src, connect-src (Addresses under piwik.pro)',
+      'piwik-pro: https://*.piwik.pro in connect-src, img-src, font-src, frame-src (Addresses under piwik.pro)',
+    ]);
+    const lines = addressLines(entry('piwik-pro'));
+    expect(lines.filter((l) => l.former).map((l) => l.sources[0])).toEqual(['https://*.containers.piwik.pro', 'https://*.piwik.pro']);
+    expect(lines.findIndex((l) => l.former)).toBe(lines.length - 2);
+  });
 });
 
 describe('defaultNeeds', () => {

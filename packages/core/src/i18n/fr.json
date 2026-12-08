@@ -10,6 +10,7 @@
     "empty-input": "Nous n'avons trouvé aucune directive dans ce texte.",
     "violation-message": "C'est un message d'erreur, pas votre politique. Il ne montre que la règle qui a bloqué quelque chose ({directive}). Trouvez la politique complète, puis collez-la ici.",
     "violation-message-unnamed": "C'est un message d'erreur, pas votre politique. Il ne montre que la règle qui a bloqué quelque chose. Trouvez la politique complète, puis collez-la ici.",
+    "former": "{tool} ne documente plus ces adresses, et les vôtres ont peut-être changé. Trouvez les actuelles dans [la documentation de {tool}]({url}), puis mettez la politique à jour : [la page {tool}]({page}) montre quoi ajouter.",
     "unknown-directive": "« {directive} » n'est pas une directive CSP : les navigateurs l'ignorent. Une faute de frappe ?",
     "duplicate-directive": "« {directive} » apparaît plusieurs fois. Les navigateurs n'utilisent que la première et ignorent les autres.",
     "deprecated-directive": "« {directive} » est obsolète ou sans effet dans les navigateurs actuels.",

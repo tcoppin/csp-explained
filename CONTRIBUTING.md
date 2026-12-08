@@ -241,6 +241,10 @@ Each `catalogue/vendors/<id>.yaml` lists, per feature, what the tool needs (`typ
   their app or a customer portal): suggest those tools only with the vendor's written approval to publish the
   list, or once the vendor makes it public.
 - Use `confidence: partial` when the official page couldn't be fully captured, and explain what's missing in `notes`.
+- When the vendor's documentation stops listing addresses (it moved to new ones, or to each customer's own domains),
+  move their lines from `features` to `former`, with a `description` saying what replaced them. The tool's page shows
+  them apart, nothing offers them to pick, and the analyzer lists a pasted policy that still has them under "Things
+  to check", with a link to the vendor's documentation.
 - `yarn catalogue:validate` checks the schema and that every source is a valid CSP expression.
 
 The [roadmap](ROADMAP.md#2-vendor-catalogue) lists the tools in three groups: in the catalogue with known gaps, to

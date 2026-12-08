@@ -34,7 +34,12 @@ association for blind and partially sighted people, or a paid accessibility test
   same way in a browser.
 - **Public CDNs** (2026-11-23): in the tool picker, cdnjs is heard as "cdnjs risky" (not "cdnjsrisky"). Once
   picked, the warning is the first thing heard under the tool's name.
-- **Account fields** (2026-11-23): Piwik PRO's "Your account name", with its hint, and its error when invalid.
+- **Account fields** (2026-11-23): Kameleoon's "Your site code", with its hint, and its error when invalid.
+- **Addresses a tool no longer documents** (2026-12-08): paste
+  `connect-src https://acme.piwik.pro https://acme.containers.piwik.pro`. Under "Things to check", the item is
+  heard as "Check", then the two addresses, then "Piwik PRO no longer documents these addresses…". The link to
+  Piwik PRO's documentation says it opens in a new tab; "the Piwik PRO page" doesn't. In "Will my tools work?",
+  Piwik PRO's options name its three domains, and nothing under piwik.pro.
 
 ## Tools page (`/vendors`)
 
@@ -52,6 +57,10 @@ association for blind and partially sighted people, or a paid accessibility test
 - **Public CDNs** (2026-11-23): jsDelivr's line says "Risky for your site". On its page, "Risk:" and the warning are
   heard before "Check jsDelivr against my policy".
 
+- **Addresses a tool no longer documents** (2026-12-08): typing `acme.containers.piwik.pro`, Piwik PRO is found, and
+  each line ends with "an address the tool no longer documents". On Piwik PRO's page, "Addresses Piwik PRO no longer
+  documents" is heard as a heading after the lines to add, its box says "No longer documented" and offers nothing to
+  copy.
 - **Google's country domains** (2026-11-30): typing `www.google.co.uk`, the lines heard under Google Ads name that
   address. On the Google Ads page, "The 187 domains it can be" is heard as a collapsed control, and its list only
   once open.

@@ -21,6 +21,7 @@ const missingUrl = `${REPO_URL}/issues/new?labels=catalogue&title=Add%20a%20tool
 
 /** "{source} in {directives}, for {feature}." → its text and placeholders apart, so each placeholder can be an element. */
 const useParts = t(m('use')).split(/(\{\w+\})/).filter(Boolean);
+const formerParts = t(m('formerUse')).split(/(\{\w+\})/).filter(Boolean);
 /** The tools of a folded category, named in its summary so they can be read (and found) without opening it. */
 const names = (vendors: Vendor[]) => new Intl.ListFormat(t.locale, { type: 'conjunction' }).format(vendors.map((v) => v.name));
 const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type: 'conjunction' }).formatToParts(names);
@@ -79,18 +80,21 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
                   {lines.length > 0 && (
                     <ul class="uses" data-uses hidden>
                       {lines.map((line) => (
-                        <li data-source={line.sources.join(' ')} hidden>
-                          {useParts.map((part) =>
-                            part === '{source}' ? (
-                              <code class="host">{line.sources[0]}</code>
-                            ) : part === '{directives}' ? (
-                              directiveList(line.directives).map((p) => (p.type === 'element' ? <code class="chip">{p.value}</code> : p.value))
-                            ) : part === '{feature}' ? (
-                              line.feature
-                            ) : (
-                              part
-                            ),
-                          )}
+                        <li data-source={line.sources.join(' ')} class={line.former && 'former'} hidden>
+                          {/* Search engines don't quote addresses a tool no longer documents (data-nosnippet works on a span, not an li). */}
+                          <span data-nosnippet={line.former}>
+                            {(line.former ? formerParts : useParts).map((part) =>
+                              part === '{source}' ? (
+                                <code class="host">{line.sources[0]}</code>
+                              ) : part === '{directives}' ? (
+                                directiveList(line.directives).map((p) => (p.type === 'element' ? <code class="chip">{p.value}</code> : p.value))
+                              ) : part === '{feature}' ? (
+                                line.feature
+                              ) : (
+                                part
+                              ),
+                            )}
+                          </span>
                         </li>
                       ))}
                     </ul>

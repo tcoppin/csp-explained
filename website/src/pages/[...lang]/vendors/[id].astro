@@ -129,6 +129,47 @@ const checkLink = localePath(t.locale, `/#v=${vendor.id}:${vendor.features.filte
       ))
     }
 
+    {
+      vendor.former && (
+        <section class="former" data-nosnippet>
+          {/* Kept for people whose policy still has these lines, not to be quoted by search engines. */}
+          <h2>{t(m('formerTitle'), { name: vendor.name })}</h2>
+          <p>{t(m('formerIntro'))}</p>
+          {vendor.former.map((f) => (
+            <>
+              <h3>{f.label}</h3>
+              {f.description && <p>{f.description}</p>}
+              {/* Lines not to add: shown without the copy control. */}
+              <figure class="code-block">
+                <figcaption>
+                  <span>{t(m('formerCaption'))}</span>
+                </figcaption>
+                <ol class="annotated">
+                  {f.requirements.map((r) => (
+                    <li>
+                      <span class="note">{t(`resources.${r.type}`)}</span>
+                      <div>
+                        <code class="tokens">
+                          <span class="tok tok-directive">{CANONICAL_DIRECTIVE[r.type]}</span>
+                          {r.sources.map((src) => (
+                            <>
+                              {' '}
+                              <span class={`tok ${hl(src)}`}>{src}</span>
+                            </>
+                          ))}
+                        </code>
+                        <p class="why">{r.reason}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </figure>
+            </>
+          ))}
+        </section>
+      )
+    }
+
     <p class="muted">
       <Rich t={t} msg={m('outdated')} vars={{ url: outdatedIssueUrl(vendor.id, vendor.name) }} />
     </p>
@@ -147,6 +188,11 @@ const checkLink = localePath(t.locale, `/#v=${vendor.id}:${vendor.features.filte
   }
   .nonce {
     border-left: 4px solid var(--hl-nonce);
+    padding-left: 1rem;
+  }
+  /* Lines the tool no longer documents: quieter than the ones to add */
+  .former {
+    border-left: 4px solid var(--rule);
     padding-left: 1rem;
   }
   /* The highlighters, as in the analyzer */

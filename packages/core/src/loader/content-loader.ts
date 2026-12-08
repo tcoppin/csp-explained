@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { DEFAULT_LOCALE } from '../i18n/translator.ts';
 import { resolveVendor } from '../catalogue/fields.ts';
 import { VendorSchema } from './schema.ts';
-import type { Vendor } from '../catalogue/types.ts';
+import type { FormerFeature, Vendor } from '../catalogue/types.ts';
 import type { ContentBundle, DirectiveDoc, SourceDoc } from '../content.ts';
 
 /**
@@ -68,22 +68,22 @@ const ExplanationOverlay = z.strictObject({
   security: Field.optional(),
 });
 const ContentOverlay = z.record(z.string(), ExplanationOverlay);
+const FeatureOverlay = z.record(
+  z.string(),
+  z.strictObject({
+    label: Field.optional(),
+    description: Field.optional(),
+    /** By requirement type: a feature lists each type once. */
+    reasons: z.record(z.string(), Field).optional(),
+  }),
+);
 const VendorOverlay = z.strictObject({
   notes: Field.optional(),
   warning: Field.optional(),
   fields: z.record(z.string(), z.strictObject({ label: Field.optional(), description: Field.optional() })).optional(),
   nonce: z.strictObject({ how: Field.optional() }).optional(),
-  features: z
-    .record(
-      z.string(),
-      z.strictObject({
-        label: Field.optional(),
-        description: Field.optional(),
-        /** By requirement type: a feature lists each type once. */
-        reasons: z.record(z.string(), Field).optional(),
-      }),
-    )
-    .optional(),
+  features: FeatureOverlay.optional(),
+  former: FeatureOverlay.optional(),
 });
 
 const EXPLANATION_FIELDS = ['title', 'simple', 'developer', 'security'] as const;
@@ -140,8 +140,28 @@ class Translation {
       return this.text(file, keys, english, given);
     };
 
-    const features = new Map(vendor.features.map((f) => [f.id, f]));
-    for (const id of Object.keys(overlay.features ?? {})) if (!features.has(id)) this.orphan(file, ['features', id], 'no feature with this id');
+    for (const key of ['features', 'former'] as const) {
+      const ids = new Set((vendor[key] ?? []).map((f) => f.id));
+      for (const id of Object.keys(overlay[key] ?? {})) if (!ids.has(id)) this.orphan(file, [key, id], 'no feature with this id');
+    }
+    const translated = <F extends FormerFeature>(key: 'features' | 'former', list: F[]): F[] =>
+      list.map((f) => {
+        const given = overlay[key]?.[f.id];
+        const types = new Set(f.requirements.map((r) => r.type));
+        for (const type of Object.keys(given?.reasons ?? {})) {
+          if (!types.has(type as never)) this.orphan(file, [key, f.id, 'reasons', type], 'the feature has no requirement of this type');
+        }
+        const description = field([key, f.id, 'description'], f.description, given?.description);
+        return {
+          ...f,
+          label: this.text(file, [key, f.id, 'label'], f.label, given?.label),
+          ...(description !== undefined && { description }),
+          requirements: f.requirements.map((r) => ({
+            ...r,
+            reason: this.text(file, [key, f.id, 'reasons', r.type], r.reason, given?.reasons?.[r.type]),
+          })),
+        };
+      });
 
     const how = field(['nonce', 'how'], vendor.nonce?.how, overlay.nonce?.how);
     const notes = field(['notes'], vendor.notes, overlay.notes);
@@ -160,23 +180,8 @@ class Translation {
       ...(notes !== undefined && { notes }),
       ...(warning !== undefined && { warning }),
       ...(vendor.nonce && { nonce: { ...vendor.nonce, ...(how !== undefined && { how }) } }),
-      features: vendor.features.map((f) => {
-        const given = overlay.features?.[f.id];
-        const types = new Set(f.requirements.map((r) => r.type));
-        for (const type of Object.keys(given?.reasons ?? {})) {
-          if (!types.has(type as never)) this.orphan(file, ['features', f.id, 'reasons', type], 'the feature has no requirement of this type');
-        }
-        const description = field(['features', f.id, 'description'], f.description, given?.description);
-        return {
-          ...f,
-          label: this.text(file, ['features', f.id, 'label'], f.label, given?.label),
-          ...(description !== undefined && { description }),
-          requirements: f.requirements.map((r) => ({
-            ...r,
-            reason: this.text(file, ['features', f.id, 'reasons', r.type], r.reason, given?.reasons?.[r.type]),
-          })),
-        };
-      }),
+      features: translated('features', vendor.features),
+      ...(vendor.former && { former: translated('former', vendor.former) }),
     };
   }
 }

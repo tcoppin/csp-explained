@@ -3,11 +3,11 @@
 
 nonce:
   how:
-    # Piwik PRO recommends a nonce with 'strict-dynamic' in script-src: put the nonce on the installation code's script tag, and Tag Manager adds it to the scripts of your custom tags. Its styles, debug mode and Consent Manager forms take the nonce in style-src.
-    { en: a948630b, text: "Piwik PRO recommande un nonce avec 'strict-dynamic' dans script-src : mettez le nonce sur la balise script du code d'installation, et Tag Manager l'ajoute aux scripts de vos tags personnalisés. Ses styles, son mode débogage et les formulaires de Consent Manager prennent le nonce dans style-src." }
+    # Piwik PRO recommends a nonce with 'strict-dynamic' in script-src: put the nonce on the installation code's script tag, and Tag Manager adds it to the scripts of your custom tags. Its styles, debug mode and Consent Manager forms take the nonce in style-src. Without 'strict-dynamic', give every script the nonce and list your static resources domain in script-src.
+    { en: 6adbe8f5, text: "Piwik PRO recommande un nonce avec 'strict-dynamic' dans script-src : mettez le nonce sur la balise script du code d'installation, et Tag Manager l'ajoute aux scripts de vos tags personnalisés. Ses styles, son mode débogage et les formulaires de Consent Manager prennent le nonce dans style-src. Sans 'strict-dynamic', donnez le nonce à chaque script et ajoutez votre domaine de ressources statiques à script-src." }
 notes:
-  # Tags fired by Tag Manager have their own requirements: check those tools too.
-  { en: 3019f6df, text: "Les tags déclenchés par Tag Manager ont leurs propres besoins : vérifiez aussi ces outils." }
+  # Piwik PRO's addresses are the domains of your account, found in Administration › Sites & apps › your site › Data collection › Domains setup: one for static resources (scripts and consent form files), one for tracking, one for the interface and its APIs, often the same as the tracking one. Tags fired by Tag Manager have their own requirements: check those tools too.
+  { en: 54435f0c, text: "Les adresses de Piwik PRO sont les domaines de votre compte, indiqués dans Administration › Sites & apps › votre site › Data collection › Domains setup : un pour les ressources statiques (scripts et fichiers du formulaire de consentement), un pour le suivi, un pour l'interface et ses API, souvent le même que celui du suivi. Les tags déclenchés par Tag Manager ont leurs propres besoins : vérifiez aussi ces outils." }
 features:
   tag-manager:
     label:
@@ -23,25 +23,90 @@ features:
       img:
         # Sends measurement as image pixels.
         { en: 8bddfc37, text: "Envoie les mesures par des pixels." }
+  consent-manager:
+    label:
+      # Consent Manager
+      { en: 91c48a54, text: "Consent Manager" }
+    reasons:
+      connect:
+        # Loads the consent form's files and records consents.
+        { en: 0290b442, text: "Charge les fichiers du formulaire de consentement et enregistre les consentements." }
   debug:
     label:
-      # Tag Manager debug mode and site inspector
-      { en: 39d33615, text: "Mode débogage de Tag Manager et inspecteur de site" }
+      # Tag Manager debug mode
+      { en: 07f02e03, text: "Mode débogage de Tag Manager" }
     reasons:
       font:
         # The debug panel's fonts.
         { en: 5c7c428a, text: "Polices du panneau de débogage." }
+  site-inspector:
+    label:
+      # Site inspector
+      { en: "27429468", text: "Inspecteur de site" }
+    reasons:
       connect:
         # The site inspector's requests.
         { en: d751b7e3, text: "Requêtes de l'inspecteur de site." }
       frame:
         # Shows the site inspector.
         { en: 1a646d6c, text: "Affiche l'inspecteur de site." }
-fields:
-  account:
-    description:
-      # As in your Piwik PRO addresses: organization in organization.piwik.pro (Administration › Sites & apps › Data collection › Domains setup). Left empty, every Piwik PRO account is allowed.
-      { en: c66ba340, text: "Comme dans vos adresses Piwik PRO : organization dans organization.piwik.pro (Administration › Sites & apps › Data collection › Domains setup). Laissé vide, tout compte Piwik PRO est autorisé." }
+  jstc:
     label:
-      # Your account name
-      { en: d4b72dc7, text: "Le nom de votre compte" }
+      # Tracking code without Tag Manager (JSTC)
+      { en: 047899b0, text: "Code de suivi sans Tag Manager (JSTC)" }
+    reasons:
+      script:
+        # Loads the tracking script.
+        { en: c3c65a83, text: "Charge le script de suivi." }
+      connect:
+        # Sends measurement.
+        { en: 369e532a, text: "Envoie les mesures." }
+      img:
+        # Sends measurement as image pixels.
+        { en: 8bddfc37, text: "Envoie les mesures par des pixels." }
+former:
+  piwik-pro-domains:
+    label:
+      # Addresses under piwik.pro
+      { en: 7dbafd48, text: "Adresses sous piwik.pro" }
+    description:
+      # Piwik PRO's documentation used to name addresses under piwik.pro (your account name, then containers.piwik.pro or piwik.pro). It now asks for the domains shown in your account's Domains setup, which may be your own: check them there, and replace these lines with those domains.
+      { en: be6b43d6, text: "La documentation de Piwik PRO citait des adresses sous piwik.pro (le nom de votre compte, puis containers.piwik.pro ou piwik.pro). Elle demande désormais les domaines indiqués dans le Domains setup de votre compte, qui peuvent être les vôtres : vérifiez-les là, et remplacez ces lignes par ces domaines." }
+    reasons:
+      script:
+        # Loaded the container.
+        { en: 28b39d83, text: "Chargeait le conteneur." }
+      connect:
+        # Loaded settings, sent measurement, and the site inspector's requests.
+        { en: d8c7fde1, text: "Chargeait les réglages, envoyait les mesures et les requêtes de l'inspecteur de site." }
+      img:
+        # Sent measurement as image pixels.
+        { en: eca49a1e, text: "Envoyait les mesures par des pixels." }
+      font:
+        # The debug panel's fonts.
+        { en: 5c7c428a, text: "Polices du panneau de débogage." }
+      frame:
+        # Showed the site inspector.
+        { en: 99e27c99, text: "Affichait l'inspecteur de site." }
+fields:
+  static:
+    description:
+      # Where Piwik PRO loads its tracking scripts and consent form files from, as shown in Domains setup. Until it is typed, this address is left out.
+      { en: a9191545, text: "D'où Piwik PRO charge ses scripts de suivi et les fichiers du formulaire de consentement, comme indiqué dans Domains setup. Tant qu'il n'est pas saisi, cette adresse est laissée de côté." }
+    label:
+      # Your static resources domain
+      { en: 38b4b65e, text: "Votre domaine de ressources statiques" }
+  tracking:
+    description:
+      # Where Piwik PRO sends measurement and consents, as shown in Domains setup. Until it is typed, this address is left out.
+      { en: 7bdd4628, text: "Où Piwik PRO envoie les mesures et les consentements, comme indiqué dans Domains setup. Tant qu'il n'est pas saisi, cette adresse est laissée de côté." }
+    label:
+      # Your tracking domain
+      { en: 9564dcab, text: "Votre domaine de suivi" }
+  ui:
+    description:
+      # Used by the debug mode and the site inspector, as shown in Domains setup; often the same as the tracking domain. Until it is typed, this address is left out.
+      { en: 703f49be, text: "Utilisé par le mode débogage et l'inspecteur de site, comme indiqué dans Domains setup ; souvent le même que le domaine de suivi. Tant qu'il n'est pas saisi, cette adresse est laissée de côté." }
+    label:
+      # Your UI and APIs domain
+      { en: b0f48e65, text: "Votre domaine de l'interface et des API" }
