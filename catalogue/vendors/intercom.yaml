@@ -4,7 +4,7 @@ category: chat
 website: https://www.intercom.com
 sources:
   - https://www.intercom.com/help/en/articles/3894-using-intercom-with-content-security-policy
-lastVerified: 2026-11-27
+lastVerified: 2026-12-08
 confidence: verified
 nonce:
   supported: true
@@ -35,6 +35,8 @@ features:
           - https://api-ping.intercom.io
           - https://*.intercom-messenger.com
           - wss://*.intercom-messenger.com
+          - https://*.messenger.intercom-chat.com
+          - wss://*.nexus.intercom-chat.com
           - https://nexus-websocket-a.intercom.io
           - wss://nexus-websocket-a.intercom.io
           - https://nexus-websocket-b.intercom.io
@@ -45,7 +47,9 @@ features:
           - wss://nexus-australia-websocket.intercom.io
           - https://uploads.intercomcdn.com
           - https://uploads.intercomusercontent.com
-        reason: Real-time conversations and uploads.
+        reason: >-
+          Real-time conversations and uploads. The intercom-chat.com addresses are fallbacks, used when a network
+          blocks the usual ones.
       - type: frame
         sources:
           - https://intercom-sheets.com
@@ -58,7 +62,7 @@ features:
         sources: [https://js.intercomcdn.com, https://fonts.intercomcdn.com]
         reason: Messenger fonts.
       - type: form
-        sources: [https://intercom.help, https://api-iam.intercom.io, https://api-iam.eu.intercom.io, https://api-iam.au.intercom.io]
+        sources: [https://intercom.help, https://api-iam.intercom.io, https://api-iam.eu.intercom.io, https://api-iam.au.intercom.io, https://*.messenger.intercom-chat.com]
         reason: Forms inside the Messenger.
       - type: media
         sources: [https://js.intercomcdn.com, https://downloads.intercomcdn.com]
@@ -105,6 +109,8 @@ features:
           - https://api-ping.intercom.io
           - https://*.intercom-messenger.com
           - wss://*.intercom-messenger.com
+          - https://*.messenger.intercom-chat.com
+          - wss://*.nexus.intercom-chat.com
           - https://nexus-websocket-a.intercom.io
           - wss://nexus-websocket-a.intercom.io
           - https://nexus-websocket-b.intercom.io
@@ -116,7 +122,9 @@ features:
           - https://uploads.intercomcdn.eu
           - https://uploads.eu.intercomcdn.com
           - https://uploads.intercomusercontent.com
-        reason: Real-time conversations and uploads.
+        reason: >-
+          Real-time conversations and uploads. The intercom-chat.com addresses are fallbacks, used when a network
+          blocks the usual ones.
       - type: frame
         sources:
           - https://intercom-sheets.com
@@ -129,7 +137,7 @@ features:
         sources: [https://js.intercomcdn.com, https://fonts.intercomcdn.com]
         reason: Messenger fonts.
       - type: form
-        sources: [https://intercom.help, https://api-iam.intercom.io, https://api-iam.eu.intercom.io, https://api-iam.au.intercom.io]
+        sources: [https://intercom.help, https://api-iam.intercom.io, https://api-iam.eu.intercom.io, https://api-iam.au.intercom.io, https://*.messenger.intercom-chat.com]
         reason: Forms inside the Messenger.
       - type: media
         sources: [https://js.intercomcdn.com, https://downloads.intercomcdn.eu]
@@ -168,6 +176,8 @@ features:
           - https://api-ping.intercom.io
           - https://*.intercom-messenger.com
           - wss://*.intercom-messenger.com
+          - https://*.messenger.intercom-chat.com
+          - wss://*.nexus.intercom-chat.com
           - https://nexus-websocket-a.intercom.io
           - wss://nexus-websocket-a.intercom.io
           - https://nexus-websocket-b.intercom.io
@@ -178,7 +188,9 @@ features:
           - wss://nexus-australia-websocket.intercom.io
           - https://uploads.au.intercomcdn.com
           - https://uploads.intercomusercontent.com
-        reason: Real-time conversations and uploads.
+        reason: >-
+          Real-time conversations and uploads. The intercom-chat.com addresses are fallbacks, used when a network
+          blocks the usual ones.
       - type: frame
         sources:
           - https://intercom-sheets.com
@@ -191,7 +203,7 @@ features:
         sources: [https://js.intercomcdn.com, https://fonts.intercomcdn.com]
         reason: Messenger fonts.
       - type: form
-        sources: [https://intercom.help, https://api-iam.intercom.io, https://api-iam.eu.intercom.io, https://api-iam.au.intercom.io]
+        sources: [https://intercom.help, https://api-iam.intercom.io, https://api-iam.eu.intercom.io, https://api-iam.au.intercom.io, https://*.messenger.intercom-chat.com]
         reason: Forms inside the Messenger.
       - type: media
         sources: [https://js.intercomcdn.com, https://downloads.au.intercomcdn.com]

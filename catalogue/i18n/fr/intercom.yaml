@@ -18,8 +18,8 @@ features:
         # Loads the Messenger.
         { en: c108fc9d, text: "Charge le Messenger." }
       connect:
-        # Real-time conversations and uploads.
-        { en: d9c17614, text: "Conversations en temps réel et envois de fichiers." }
+        # Real-time conversations and uploads. The intercom-chat.com addresses are fallbacks, used when a network blocks the usual ones.
+        { en: 4dc4fa1d, text: "Conversations en temps réel et envois de fichiers. Les adresses intercom-chat.com sont des solutions de repli, utilisées quand un réseau bloque les adresses habituelles." }
       frame:
         # Embedded sheets and videos (Intercom documents these under child-src).
         { en: 05f94783, text: "Volets et vidéos intégrés (Intercom les documente sous child-src)." }
@@ -47,8 +47,8 @@ features:
         # Loads the Messenger.
         { en: c108fc9d, text: "Charge le Messenger." }
       connect:
-        # Real-time conversations and uploads.
-        { en: d9c17614, text: "Conversations en temps réel et envois de fichiers." }
+        # Real-time conversations and uploads. The intercom-chat.com addresses are fallbacks, used when a network blocks the usual ones.
+        { en: 4dc4fa1d, text: "Conversations en temps réel et envois de fichiers. Les adresses intercom-chat.com sont des solutions de repli, utilisées quand un réseau bloque les adresses habituelles." }
       frame:
         # Embedded sheets and videos (Intercom documents these under child-src).
         { en: 05f94783, text: "Volets et vidéos intégrés (Intercom les documente sous child-src)." }
@@ -76,8 +76,8 @@ features:
         # Loads the Messenger.
         { en: c108fc9d, text: "Charge le Messenger." }
       connect:
-        # Real-time conversations and uploads.
-        { en: d9c17614, text: "Conversations en temps réel et envois de fichiers." }
+        # Real-time conversations and uploads. The intercom-chat.com addresses are fallbacks, used when a network blocks the usual ones.
+        { en: 4dc4fa1d, text: "Conversations en temps réel et envois de fichiers. Les adresses intercom-chat.com sont des solutions de repli, utilisées quand un réseau bloque les adresses habituelles." }
       frame:
         # Embedded sheets and videos (Intercom documents these under child-src).
         { en: 05f94783, text: "Volets et vidéos intégrés (Intercom les documente sous child-src)." }
