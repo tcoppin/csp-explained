@@ -4,7 +4,7 @@ category: analytics
 website: https://amplitude.com
 sources:
   - https://amplitude.com/docs/sdks/analytics/browser/browser-sdk-2/get-started
-lastVerified: 2026-11-23
+lastVerified: 2026-12-08
 confidence: partial
 notes: >-
   Amplitude has no CSP page: its Browser SDK guide only mentions the policy in its troubleshooting table.

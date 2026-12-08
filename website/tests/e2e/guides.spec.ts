@@ -155,7 +155,8 @@ test('the catalogue finds a tool, and a tool page shows each line once with what
   const errors = watchErrors(page);
   await page.goto('/vendors');
   const hotjar = page.locator('[data-name="hotjar"]');
-  await expect(hotjar).toContainText('Checked Nov 23, 2026');
+  // The date the entry was last checked, written out (it changes with each check).
+  await expect(hotjar).toContainText(/Checked [A-Z][a-z]{2} \d{1,2}, \d{4}/);
   await expect(hotjar.locator('.chip.unsafe')).toHaveText("'unsafe-inline'");
 
   await page.getByRole('searchbox', { name: 'Find a tool or an address' }).fill('goo');

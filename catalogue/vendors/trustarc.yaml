@@ -4,7 +4,7 @@ category: consent
 website: https://trustarc.com
 sources:
   - https://trustarchelp.zendesk.com/hc/en-us/articles/34719133513747-Deploying-Script
-lastVerified: 2026-11-23
+lastVerified: 2026-12-08
 confidence: verified
 notes: >-
   Checked by hand against TrustArc's help article, which blocks automated reads. For CCM Pro. TrustArc writes a
