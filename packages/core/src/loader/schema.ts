@@ -39,6 +39,7 @@ export const VendorSchema = z.object({
   category: z.enum(['tag-management', 'analytics', 'advertising', 'experimentation', 'session-replay', 'consent', 'chat', 'payments', 'forms', 'monitoring', 'library', 'fonts', 'cdn', 'other']),
   website: z.url(),
   sources: z.array(z.url()).min(1),
+  watch: z.record(z.url(), z.url()).optional(),
   lastVerified: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   confidence: z.enum(['verified', 'partial']),
   nonce: z

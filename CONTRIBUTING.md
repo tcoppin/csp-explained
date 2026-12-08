@@ -251,7 +251,7 @@ The [roadmap](ROADMAP.md#2-vendor-catalogue) lists the tools in three groups: in
 add from public documentation (anyone can suggest one with a link to the vendor's page), and private
 documentation waiting for the vendor's approval.
 
-Keeping it current: `.github/workflows/vendor-watch.yml` runs weekly. It extracts the CSP-relevant tokens (directives, keywords, hosts) from every documentation page, compares them with `catalogue/doc-snapshots.json`, and opens a pull request listing added or removed tokens. Pages that block automated reads (Cookiebot, Hotjar, TrustArc and Usercentrics at the moment) are reported for a manual check.
+Keeping it current: `.github/workflows/vendor-watch.yml` runs weekly. It extracts the CSP-relevant tokens (directives, keywords, hosts) from every documentation page, compares them with `catalogue/doc-snapshots.json`, and opens a pull request listing added or removed tokens. Pages that block automated reads (Cookiebot, Hotjar, TrustArc and Usercentrics at the moment) are reported for a manual check. When a page writes its addresses with a script, so the watcher can't see them, give the same page in a form it can read under `watch` (Datadog's Markdown copies): the watcher reads that, and the site still links to the page itself.
 
 ## Translations
 

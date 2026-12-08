@@ -3,9 +3,13 @@ name: Datadog RUM
 category: monitoring
 website: https://www.datadoghq.com
 sources:
-  - https://docs.datadoghq.com/real_user_monitoring/faq/content_security_policy/
+  - https://docs.datadoghq.com/integrations/content_security_policy_logs/
   - https://docs.datadoghq.com/real_user_monitoring/
-lastVerified: 2026-11-23
+# These pages fill in the intake addresses with a script: Datadog's Markdown copies name them all.
+watch:
+  https://docs.datadoghq.com/integrations/content_security_policy_logs/: https://docs.datadoghq.com/integrations/content_security_policy_logs.md
+  https://docs.datadoghq.com/real_user_monitoring/: https://docs.datadoghq.com/real_user_monitoring.md
+lastVerified: 2026-12-08
 confidence: verified
 notes: >-
   The worker can also be hosted on your own site (workerUrl option) instead of allowing blob:. For a site in

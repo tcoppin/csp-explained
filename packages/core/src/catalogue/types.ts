@@ -11,6 +11,11 @@ export interface Vendor {
   website: string;
   /** Official documentation every requirement comes from. */
   sources: string[];
+  /**
+   * Where the documentation watcher reads a source instead, by source: the same page in a form it can read (Datadog's
+   * Markdown copy, when its page writes the addresses with a script). People are still sent to the source.
+   */
+  watch?: Record<string, string>;
   /** YYYY-MM-DD */
   lastVerified: string;
   /** `partial`: the official page could not be fully read; entries may be incomplete. */
