@@ -116,8 +116,7 @@
         "none": "No policy to explain. Give it as text (csp-explained explain \"default-src 'self'\" --tool hotjar), with --file, or through a pipe.",
         "noTools": "This report is about the tools your site uses: name them with --tool (csp-explained tools lists them). Only --audience security needs none.",
         "message": "--message is for the message to IT: use it with --audience simple.",
-        "deploy": "--deploy is for the change to make: use it with --audience developer.",
-        "places": "{file} sets {count} policies, for different parts of the site, and {command} reads one. Give it one part's policy, or check them all with csp-explained check --file {file}."
+        "deploy": "--deploy is for the change to make: use it with --audience developer."
       },
       "compare": {
         "two": "Give two policies, before and after: {count} given.",
@@ -152,6 +151,10 @@
           "one": "{count} tool held back ({tools})",
           "other": "{count} tools held back ({tools})"
         }
+      },
+      "only": {
+        "before": "Only in the before file: the after one sends no policy here.",
+        "after": "Only in the after file: the before one sent no policy here."
       }
     },
     "config": {

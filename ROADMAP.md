@@ -212,7 +212,8 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
   - [ ] More commands, one at a time: `build` (a policy from a list of tools).
   - [x] `compare` (2026-12-09): two policies, as the Compare page says it (each kind of content, findings added and
         fixed, the tools), each side a file, a page, `-` or text. Fails on a finding added at `--fail-on` or a tool held
-        back.
+        back. Server configurations part by part, as `check` reads them (`explain` too); a `compare` step in the
+        GitHub Actions example.
   - [x] `explain` (2026-12-09): the Report tab's three reports, as the site writes them (the change to make, with
         `--deploy` for a server or platform; the message to IT, with `--message`; the security review). Doesn't fail.
   - [x] `violations` (2026-12-09): the console's messages and violation reports, explained as on the site (the tool
@@ -221,6 +222,10 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
   - [x] Read the policy from a URL (2026-12-09): `--url` for `check` and `explain`, and `url` in the config file. One
         request from the user's machine; the headers and the `<meta>` tags of the HTML served (`pageInput` in the core).
         A `<meta>` tag added by JavaScript isn't seen: that would need a browser.
+    - [ ] Later, maybe: read the `<meta>` tags of the rendered page too, with an optional browser (`--browser`, using
+          Playwright when the user has it installed), for sites whose JavaScript adds the policy. Chosen against on
+          2026-12-09 for the first version: no dependency, fast, any CI. Until then, the CLI points to the Find my CSP
+          console snippet.
   - [x] **The CLI's documentation on the site** (2026-12-02, done 2026-12-04): `/cli` and `/fr/cli` on `GuideLayout`,
         with a page for both packages (`/developers`) and a "Developers" column in the menu, where `/mcp` will go. The
         commands and options come from the CLI itself (`@csp-explained/cli/reference`, not published), each with the

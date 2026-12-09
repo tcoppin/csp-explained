@@ -1,10 +1,11 @@
 import { analyze, selectionsOf, type Analysis } from '@csp-explained/core';
-import { distinctIssues, issueLevel, placeInput, readConfigFile } from '@csp-explained/core/csp';
+import { distinctIssues, issueLevel } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import { developerReport, issueText, itRequest, securityReport, TARGETS, type MessageFormat, type Target } from '@csp-explained/core/reports';
 import { AUDIENCES, noPolicyText, readOrigin, readPolicy } from './check.ts';
 import type { ContentSource } from './content.ts';
-import { choice, pageOrigin, type Outcome } from './input.ts';
+import { choice, pageOrigin } from './input.ts';
+import { partsOf } from './parts.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools, toolErrorText } from './selection.ts';
 import { sitePage } from './site.ts';
@@ -26,19 +27,6 @@ export interface ExplainOptions {
   audience?: string;
   message?: string;
   deploy?: string;
-}
-
-/**
- * The policy to explain: the text as it is, or the one policy a server's or a host's configuration sets. A file that
- * sets several, for different parts of the site, is for `check`, which reads each part on its own.
- */
-export function onePolicy(text: string, path: string | undefined, t: Translate, command = 'explain'): Outcome<string> {
-  const config = readConfigFile(text, path);
-  if (!config) return { ok: text };
-  const file = path ?? '-';
-  if (config.places.length === 0) return { error: t('cli.config.noPlaces', { file, format: t(`config.formats.${config.format}`) }) };
-  if (config.places.length > 1) return { error: t('cli.errors.explain.places', { file, count: config.places.length, command }) };
-  return { ok: placeInput(config.places[0]!) };
 }
 
 /** `csp-explained explain`: writes the report the site's Report tab shows, for one audience. */
@@ -82,28 +70,41 @@ export async function runExplain(o: ExplainOptions, io: Io, t: Translate, conten
     return EXIT.usage;
   }
   const { source } = input.ok;
-  const policy = source.kind === 'text' || source.kind === 'url' ? { ok: input.ok.text } : onePolicy(input.ok.text, source.kind === 'file' ? source.path : undefined, t);
-  if ('error' in policy) {
-    io.err(policy.error);
+  const read = partsOf(input.ok.text, source.kind === 'file' ? source.path : source.kind === 'stdin' ? '-' : undefined, t);
+  if ('error' in read) {
+    io.err(read.error);
     return EXIT.usage;
   }
-
+  const { parts, config } = read.ok;
+  const selections = selectionsOf(vendors, tools.picked);
   // A page's own address is what 'self' stands for there, and the site the message to IT is about.
-  const analysis: Analysis = analyze(policy.ok, selectionsOf(vendors, tools.picked), pageOrigin(source, o.origin) ?? origin.ok);
-  if (analysis.parsed.policies.length === 0) {
-    io.err(noPolicyText(t, analysis));
-    return EXIT.usage;
+  const self = pageOrigin(source, o.origin) ?? origin.ok;
+  const site = o.origin ?? (source.kind === 'url' ? source.url : undefined);
+  const out: string[] = config ? [config.title, ...config.notes.map((n) => `${MARK.warn} ${n}`)] : [];
+  for (const part of parts) {
+    // A configuration's parts each get their report, under the name `check` gives them.
+    if (part.title) out.push('', `━━ ${part.title}`, ...part.notes.map((n) => `${MARK.warn} ${n}`), '');
+    if (part.text === '') {
+      out.push(t('config.noPolicy'));
+      continue;
+    }
+    const analysis: Analysis = analyze(part.text, selections, self);
+    if (analysis.parsed.policies.length === 0) {
+      io.err(noPolicyText(t, analysis));
+      return EXIT.usage;
+    }
+    // Mistakes in how the policy is written (a typo in a directive's name) aren't in the reports: said beside them,
+    // on stderr, so that what is written stays the report alone.
+    const mistakes = distinctIssues(analysis.parsed.issues).filter((i) => issueLevel(i) === 'check');
+    if (mistakes.length > 0) {
+      const label = (text: string) => t('cli.check.label', { label: t('issues.level.check'), text });
+      io.err([...(part.title ? [part.title] : []), t('issues.title'), ...mistakes.map((i) => `  ${MARK.warn} ${label(issueText(t, i))}`), ''].join('\n'));
+    }
+    if (audience.ok === 'simple') out.push(itRequest(analysis, t, { format: message.ok, site, toolUrl: sitePage(t, '/') }));
+    else if (audience.ok === 'developer') out.push(developerReport(analysis, t, deploy.ok));
+    else out.push(securityReport(analysis, t));
   }
-  // Mistakes in how the policy is written (a typo in a directive's name) aren't in the reports: said beside them, on
-  // stderr, so that what is written stays the report alone.
-  const mistakes = distinctIssues(analysis.parsed.issues).filter((i) => issueLevel(i) === 'check');
-  if (mistakes.length > 0) {
-    const label = (text: string) => t('cli.check.label', { label: t('issues.level.check'), text });
-    io.err([t('issues.title'), ...mistakes.map((i) => `  ${MARK.warn} ${label(issueText(t, i))}`), ''].join('\n'));
-  }
-  if (audience.ok === 'simple') io.out(itRequest(analysis, t, { format: message.ok, site: o.origin ?? (source.kind === 'url' ? source.url : undefined), toolUrl: sitePage(t, '/') }));
-  else if (audience.ok === 'developer') io.out(developerReport(analysis, t, deploy.ok));
-  else io.out(securityReport(analysis, t));
+  io.out(out.join('\n'));
   // A report, not a check: `check` is what fails.
   return EXIT.ok;
 }

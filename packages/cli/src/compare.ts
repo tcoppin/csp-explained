@@ -5,7 +5,7 @@ import { findingPlace, findingText, riskText } from '@csp-explained/core/reports
 import { AUDIENCES, FAIL_LEVELS, noPolicyText, readOrigin, type FailOn } from './check.ts';
 import type { ContentSource } from './content.ts';
 import { docMarkdown, docText, type Block, type Doc } from './doc.ts';
-import { onePolicy } from './explain.ts';
+import { partsOf, type Part, type Parts } from './parts.ts';
 import { choice, pageNotes, readFile, readUrl, type Outcome, type Source } from './input.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools, toolErrorText } from './selection.ts';
@@ -36,7 +36,7 @@ interface Read {
 /** A value that names a file rather than a policy: one word, without the quotes and semicolons policies have. */
 const looksLikePath = (value: string) => !/[\s;'"]/.test(value.trim());
 
-/** One side: a page, what is piped in, a file (a server's configuration if it sets one policy), or the policy itself. */
+/** One side: a page, what is piped in, a file (a policy, headers, HTML or a server's configuration), or the policy itself. */
 async function readSide(side: Side, given: string, io: Io, t: Translate): Promise<Outcome<Read>> {
   const label = (text: string) => t('cli.check.label', { label: t(`cli.compare.${side}`), text });
   if (/^https?:\/\//i.test(given)) {
@@ -54,19 +54,28 @@ async function readSide(side: Side, given: string, io: Io, t: Translate): Promis
   }
   if (looksLikePath(given)) {
     const file = readFile(given, io, t);
-    if ('error' in file) return { error: label(file.error) };
-    const policy = onePolicy(file.ok.text, given, t, 'compare');
-    return 'error' in policy ? { error: label(policy.error) } : { ok: { text: policy.ok, source: file.ok.source } };
+    return 'error' in file ? { error: label(file.error) } : file;
   }
   return { ok: { text: given, source: { kind: 'text' } } };
 }
 
-/** What fails, for `--fail-on`: findings the change adds at that level or above, and tools it holds back. */
-export function failures(comparison: Comparison, failOn: FailOn) {
+/** Two policies compared: the whole of each side, or the same part of the site on both. */
+export interface Compared {
+  /** The part, when a side is a server's configuration. */
+  title?: string;
+  notes: string[];
+  /** A part only one of the two files has. */
+  only?: Side;
+  comparison: Comparison;
+}
+
+/** What fails, for `--fail-on`: findings the change adds at that level or above, and tools it holds back (once each). */
+export function failures(compared: Compared[], failOn: FailOn) {
   if (failOn === 'never') return { introduced: [], worse: [] };
   const rank = FAIL_LEVELS.indexOf(failOn);
-  const introduced = comparison.introduced.filter((f) => f.level !== 'info' && FAIL_LEVELS.indexOf(f.level) <= rank);
-  return { introduced, worse: comparison.vendors.filter((v) => v.trend === 'worse') };
+  const introduced = compared.flatMap(({ comparison }) => comparison.introduced.filter((f) => f.level !== 'info' && FAIL_LEVELS.indexOf(f.level) <= rank));
+  const worse = [...new Map(compared.flatMap(({ comparison }) => comparison.vendors.filter((v) => v.trend === 'worse')).map((v) => [v.vendor.id, v])).values()];
+  return { introduced, worse };
 }
 
 const code = (text: string) => `\`${text}\``;
@@ -158,9 +167,8 @@ function toolItem(t: Translate, v: VendorChange): Block {
   };
 }
 
-/** Everything `compare` says, before it is written as text or Markdown. */
-export function compareDoc(comparison: Comparison, t: Translate, audience: Audience, failOn: FailOn, version: string): Doc {
-  const failing = failures(comparison, failOn);
+/** What one comparison says: what changes, the findings added and fixed, the tools. */
+function comparisonBlocks(comparison: Comparison, t: Translate, audience: Audience, failing: ReturnType<typeof failures>): Block[] {
   const several = comparison.policies.length > 1;
   const blocks: Block[] = [{ kind: 'heading', text: t('cli.compare.changes') }];
   comparison.policies.forEach((pair, i) => {
@@ -181,7 +189,19 @@ export function compareDoc(comparison: Comparison, t: Translate, audience: Audie
   if (remaining > 0) blocks.push({ kind: 'text', text: t('compare.security.remaining', { count: remaining }) });
 
   if (comparison.vendors.length > 0) blocks.push({ kind: 'heading', text: t('cli.check.tools') }, ...comparison.vendors.map((v) => toolItem(t, v)));
+  return blocks;
+}
 
+/** Everything `compare` says, before it is written as text or Markdown: each part of the site on its own. */
+export function compareDoc(compared: Compared[], files: string[], t: Translate, audience: Audience, failOn: FailOn, version: string): Doc {
+  const failing = failures(compared, failOn);
+  const blocks: Block[] = files.map((text) => ({ kind: 'text', text }));
+  for (const c of compared) {
+    if (c.title) blocks.push({ kind: 'part', title: c.title });
+    if (c.only) blocks.push({ kind: 'text', text: t(`cli.compare.only.${c.only}`) });
+    blocks.push(...c.notes.map((text): Block => ({ kind: 'text', text })));
+    blocks.push(...comparisonBlocks(c.comparison, t, audience, failing));
+  }
   return { title: t('cli.compare.title'), blocks, result: resultOf(t, failing, failOn), footer: { text: t('cli.compare.footer', { version }), credit: t('report.security.attribution') } };
 }
 
@@ -200,8 +220,8 @@ const sourceJson = (source: Source) =>
   source.kind === 'url' ? { kind: 'url', url: source.url, final: source.final, status: source.status } : source.kind === 'file' ? { kind: 'file', path: source.path } : { kind: source.kind };
 
 /** For scripts: the core's facts (ids, levels, verdicts), with the text in the chosen language and voice beside them. */
-export function compareJson(comparison: Comparison, read: Record<Side, Read>, t: Translate, audience: Audience, failOn: FailOn): string {
-  const failing = failures(comparison, failOn);
+export function compareJson(compared: Compared[], read: Record<Side, Read>, t: Translate, audience: Audience, failOn: FailOn): string {
+  const failing = failures(compared, failOn);
   const finding = (f: SecurityFinding) => ({
     id: f.id,
     level: f.level,
@@ -210,15 +230,7 @@ export function compareJson(comparison: Comparison, read: Record<Side, Read>, t:
     policy: f.policyIndex + 1,
     text: audience === 'simple' ? riskText(t, f, 'simple') : findingText(t, f),
   });
-  const json = {
-    version: COMPARE_JSON_VERSION,
-    passed: failing.introduced.length === 0 && failing.worse.length === 0,
-    failOn,
-    language: t.locale,
-    audience,
-    origin: comparison.origin,
-    before: sourceJson(read.before.source),
-    after: sourceJson(read.after.source),
+  const comparisonJson = (comparison: Comparison) => ({
     policies: comparison.policies.map((pair) => {
       const { notices } = changeSummary(pair);
       return {
@@ -253,8 +265,52 @@ export function compareJson(comparison: Comparison, read: Record<Side, Read>, t:
         .filter((r) => r.trend !== 'same')
         .map((r) => ({ type: r.after.requirement.type, source: r.after.requirement.source, before: r.before.verdict, after: r.after.verdict, trend: r.trend })),
     })),
+  });
+  const json = {
+    version: COMPARE_JSON_VERSION,
+    passed: failing.introduced.length === 0 && failing.worse.length === 0,
+    failOn,
+    language: t.locale,
+    audience,
+    origin: compared[0]!.comparison.origin,
+    before: sourceJson(read.before.source),
+    after: sourceJson(read.after.source),
+    // A configuration's parts each have the fields two policies' comparison has at the top level.
+    ...(compared.length === 1 && !compared[0]!.title
+      ? comparisonJson(compared[0]!.comparison)
+      : { parts: compared.map((c) => ({ where: c.title, ...(c.only && { only: c.only }), notes: c.notes, ...comparisonJson(c.comparison) })) }),
   };
   return `${JSON.stringify(json, null, 2)}\n`;
+}
+
+/**
+ * The comparisons to make: the two sides as they are, each part of a configuration against the other side's
+ * policy, or, when both are configurations, the same part of the site in each (a part only one has is compared with
+ * no policy at all).
+ */
+function pairsOf(before: Parts, after: Parts): { title?: string; notes: string[]; only?: Side; before: string; after: string }[] {
+  if (!before.config && !after.config) return [{ notes: [], before: before.parts[0]!.text, after: after.parts[0]!.text }];
+  if (!before.config || !after.config) {
+    const [plain, config] = before.config ? [after, before] : [before, after];
+    const text = plain.parts[0]!.text;
+    return config.parts.map((p) => ({ title: p.title, notes: p.notes, before: before.config ? p.text : text, after: before.config ? text : p.text }));
+  }
+  const byKey = (parts: Part[]) => new Map(parts.map((p) => [p.key, p]));
+  const b = byKey(before.parts);
+  const a = byKey(after.parts);
+  const keys = [...new Set([...b.keys(), ...a.keys()])];
+  return keys.map((key) => {
+    const pb = b.get(key);
+    const pa = a.get(key);
+    return {
+      title: (pa ?? pb)!.title,
+      notes: [...new Set([...(pb?.notes ?? []), ...(pa?.notes ?? [])])],
+      ...(!pb && { only: 'after' as const }),
+      ...(!pa && { only: 'before' as const }),
+      before: pb?.text ?? '',
+      after: pa?.text ?? '',
+    };
+  });
 }
 
 /** Why a side has no policy to compare, with its name. */
@@ -299,21 +355,40 @@ export async function runCompare(o: CompareOptions, io: Io, t: Translate, conten
     read[side] = outcome.ok;
   }
 
+  const parts = {} as Record<Side, Parts>;
+  for (const side of SIDES) {
+    const { source, text } = read[side];
+    const outcome = partsOf(text, source.kind === 'file' ? source.path : source.kind === 'stdin' ? '-' : undefined, t);
+    if ('error' in outcome) {
+      io.err(t('cli.check.label', { label: t(`cli.compare.${side}`), text: outcome.error }));
+      return EXIT.usage;
+    }
+    parts[side] = outcome.ok;
+  }
+
   // Without --origin, 'self' is the page's origin when a side is one: the after one first, as the policy to come.
   const page = [read.after.source, read.before.source].find((s) => s.kind === 'url');
   const self = origin?.ok ?? (page?.kind === 'url' ? new URL(page.final).origin : DEFAULT_ORIGIN);
-  const comparison = compare(read.before.text, read.after.text, selectionsOf(vendors, tools.picked), self);
+  const selections = selectionsOf(vendors, tools.picked);
+  const compared: Compared[] = pairsOf(parts.before, parts.after).map(({ before, after, ...rest }) => ({ ...rest, comparison: compare(before, after, selections, self) }));
+  // A side given as a policy must hold one: a configuration's part may send none, which is a change to say.
   for (const side of SIDES) {
-    if (comparison[side].policies.length === 0) {
-      io.err(noPolicy(t, side, comparison[side]));
+    const plain = !parts[side].config;
+    const parsed = compared[0]!.comparison[side];
+    if (plain && parsed.policies.length === 0) {
+      io.err(noPolicy(t, side, parsed));
       return EXIT.usage;
     }
   }
 
-  const failing = failures(comparison, failOn.ok);
-  if (format.ok === 'json') io.out(compareJson(comparison, read, t, audience.ok, failOn.ok));
+  const failing = failures(compared, failOn.ok);
+  if (format.ok === 'json') io.out(compareJson(compared, read, t, audience.ok, failOn.ok));
   else {
-    const doc = compareDoc(comparison, t, audience.ok, failOn.ok, version);
+    const files = SIDES.flatMap((side) => {
+      const config = parts[side].config;
+      return config ? [t('cli.check.label', { label: t(`cli.compare.${side}`), text: config.title }), ...config.notes] : [];
+    });
+    const doc = compareDoc(compared, files, t, audience.ok, failOn.ok, version);
     io.out(format.ok === 'markdown' ? docMarkdown(doc, t) : docText(doc, t, io.colour));
   }
   return failing.introduced.length === 0 && failing.worse.length === 0 ? EXIT.ok : EXIT.failed;

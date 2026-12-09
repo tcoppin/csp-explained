@@ -169,6 +169,8 @@ export function plainLines(blocks: Block[], t: Translate): string[] {
         return b.items.map((i) => terminalText(t, i));
       case 'item':
         return [terminalText(t, b.title), ...plainLines(b.body, t)];
+      case 'part':
+        return [terminalText(t, b.title)];
       default:
         return [terminalText(t, b.text)];
     }

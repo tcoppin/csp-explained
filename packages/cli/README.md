@@ -125,8 +125,9 @@ csp-explained explain --file headers.txt --audience security
 ```
 
 The developer report and the security review are Markdown. It reads the policy as `check` does, with the options of
-`csp-explained.json` that apply, but from a server's configuration only when it sets one policy. Mistakes in how the
-policy is written go to stderr, so that what it writes is the report alone. It doesn't fail: `check` is what fails.
+`csp-explained.json` that apply; from a server's configuration, it writes a report for each part of the site. Mistakes
+in how the policy is written go to stderr, so that what it writes is the report alone. It doesn't fail: `check` is what
+fails.
 
 ## Compare two policies
 
@@ -139,6 +140,9 @@ or the policy itself in quotes:
 csp-explained compare https://your-site.example deploy/headers.txt --tool hotjar
 git show main:deploy/headers.txt | csp-explained compare - deploy/headers.txt --format markdown
 ```
+
+A server's configuration is compared part by part, as `check` reads it: two files, the same part of the site in each
+(a part only one of them has is compared with no policy); a file and a policy, each part with that policy.
 
 It fails (exit code 1) when the change adds a finding at `--fail-on` or above (`high` by default), or holds back one of
 your tools; `--fail-on never` fails on nothing. It reads the tools and settings of `csp-explained.json`, not its
@@ -189,6 +193,11 @@ jobs:
         if: always()
         with:
           sarif_file: csp.sarif
+      # What the pull request changes in the policy, compared with the branch it goes into.
+      - if: always()
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          git show FETCH_HEAD:deploy/headers.txt | npx @csp-explained/cli compare - deploy/headers.txt --format markdown >> "$GITHUB_STEP_SUMMARY"
 ```
 
 With a `csp-explained.json` at the root of the repository, as above. Pin the version (`@csp-explained/cli@0.2.0`) to

@@ -89,17 +89,20 @@ describe('csp-explained explain', () => {
     expect((await explain(['--audience', 'developer'], { files })).stdout).toBe(expected);
   });
 
-  it("reads a server's configuration that sets one policy, and sends one that sets several to check", async () => {
-    const one = `server {\n    add_header Content-Security-Policy "${POLICY}" always;\n}\n`;
-    const read = await explain(['--file', 'site.conf', '-t', 'hotjar', '--deploy', 'nginx'], { files: { '/project/site.conf': one } });
-    expect(read.code).toBe(0);
-    expect(read.stdout).toContain('+ connect-src');
-
-    const two = `server {\n    add_header Content-Security-Policy "${POLICY}" always;\n    location /admin/ {\n        add_header Content-Security-Policy "default-src 'none'" always;\n    }\n}\n`;
-    const several = await explain(['--file', 'site.conf', '-t', 'hotjar'], { files: { '/project/site.conf': two } });
-    expect(several.code).toBe(2);
-    expect(several.stdout).toBe('');
-    expect(several.stderr).toBe(`${cli('cli.errors.explain.places', { file: 'site.conf', count: 2, command: 'explain' })}\n`);
+  it("writes a report for each part of a server's configuration, under the name check gives it", async () => {
+    const two = `server {\n    add_header Content-Security-Policy "${POLICY}" always;\n    location /admin/ {\n        add_header X-Frame-Options DENY;\n    }\n    location /api/ {\n        add_header Content-Security-Policy "default-src 'none'" always;\n    }\n}\n`;
+    const { code, stdout, stderr } = await explain(['--file', 'site.conf', '-t', 'hotjar', '--deploy', 'nginx'], { files: { '/project/site.conf': two } });
+    expect([code, stderr]).toEqual([0, '']);
+    const parts = stdout.split('\n━━ ');
+    expect(parts[0]).toBe(`${cli('cli.config.title', { file: 'site.conf', format: 'nginx', count: 3 })}\n`);
+    expect(parts[1]).toMatch(/^server \(line 1\)\n/);
+    expect(parts[1]).toContain('+ connect-src');
+    // nginx drops the server's policy where a location adds its own headers: that part sends none.
+    expect(parts[2]).toContain('location /admin/');
+    expect(parts[2]).toContain(core('config.notes.not-inherited'));
+    expect(parts[2]).toContain(core('config.noPolicy'));
+    expect(parts[3]).toContain('location /api/');
+    expect(parts[3]).toContain('add_header Content-Security-Policy "default-src');
   });
 
   it('says what is wrong in how the policy is written on stderr, leaving the report alone on stdout', async () => {

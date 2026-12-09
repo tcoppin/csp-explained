@@ -243,6 +243,17 @@ await step('compare: what changes from one policy to the other, and what fails',
   } catch (e) {
     check(false, `not JSON: ${e instanceof Error ? e.message : e}\n${json.stdout}${json.stderr}`);
   }
+  // Two nginx files: the same part of the site in each.
+  const nginx = (admin: string) => `server {\n  add_header Content-Security-Policy "${before}" always;\n  location /admin/ {\n    add_header Content-Security-Policy "${admin}" always;\n  }\n}\n`;
+  writeFileSync(join(project, 'old.conf'), nginx(before));
+  writeFileSync(join(project, 'new.conf'), nginx(after));
+  const parts = run('compare', 'old.conf', 'new.conf', '--format', 'json');
+  try {
+    const data = JSON.parse(parts.stdout) as { parts: { where: string; findings: { introduced: unknown[] } }[] };
+    check(parts.status === 1 && data.parts.map((p) => p.findings.introduced.length > 0).join() === 'false,true', `two configurations: ${parts.stdout.slice(0, 300)}`);
+  } catch (e) {
+    check(false, `not JSON: ${e instanceof Error ? e.message : e}\n${parts.stdout}${parts.stderr}`);
+  }
 });
 
 await step('--url: a page\'s headers and <meta> tags, read with Node\'s fetch', async () => {

@@ -792,7 +792,7 @@
     },
     "explain": {
       "title": "Écrire le rapport pour votre équipe",
-      "intro": "`csp-explained explain` écrit ce que montre l'onglet Rapport de l'analyseur, pour la même politique et les mêmes outils : le changement à faire, pour les développeurs ; le message à envoyer à votre équipe informatique, avec `--audience simple` ; ou la revue de sécurité, avec `--audience security`. Elle lit la politique comme `check`.",
+      "intro": "`csp-explained explain` écrit ce que montre l'onglet Rapport de l'analyseur, pour la même politique et les mêmes outils : le changement à faire, pour les développeurs ; le message à envoyer à votre équipe informatique, avec `--audience simple` ; ou la revue de sécurité, avec `--audience security`. Elle lit la politique comme `check` : depuis la configuration d'un serveur, elle écrit un rapport pour chaque partie du site.",
       "caption": "Les trois rapports",
       "result": "Le rapport pour les développeurs et la revue de sécurité sont en Markdown, prêts pour une pull request ou un ticket. `--deploy` ajoute où définir la politique sur votre serveur ou votre plateforme, et `--message` écrit le message à l'équipe informatique en e-mail, en message de chat ou en ticket. Les erreurs d'écriture de la politique vont sur stderr, pour que ce qu'elle écrit soit le rapport seul. Elle n'échoue pas : c'est `check` qui échoue."
     },
@@ -800,7 +800,7 @@
       "title": "Comparer deux politiques",
       "intro": "`csp-explained compare` dit ce qui change d'une politique à l'autre, comme la page [Comparer](/compare). Donnez chaque politique en fichier, en adresse de page, en `-` pour ce qui arrive par un tube, ou en texte entre guillemets : la production face à votre dépôt, ou la branche face à `main`.",
       "caption": "Avant, puis après",
-      "result": "Pour chaque type de contenu, elle dit ce qui devient autorisé ou ne l'est plus, et quelle règle décide ; puis les constats que le changement ajoute ou corrige et, avec `--tool`, ce qu'il fait à chacun de vos outils. Elle échoue quand le changement ajoute un constat à `--fail-on` ou plus, ou retient l'un de vos outils : dans une pull request, elle repère un changement qui affaiblit la politique."
+      "result": "Pour chaque type de contenu, elle dit ce qui devient autorisé ou ne l'est plus, et quelle règle décide ; puis les constats que le changement ajoute ou corrige et, avec `--tool`, ce qu'il fait à chacun de vos outils. Elle échoue quand le changement ajoute un constat à `--fail-on` ou plus, ou retient l'un de vos outils : dans une pull request, elle repère un changement qui affaiblit la politique. La configuration d'un serveur est comparée partie par partie, comme `check` la lit : la même partie du site dans deux fichiers, ou chaque partie avec une politique."
     },
     "violations": {
       "title": "Expliquer ce que le navigateur a bloqué",
@@ -841,7 +841,7 @@
     },
     "ci": {
       "title": "Dans GitHub Actions",
-      "intro": "Un résumé sur la page de l'exécution, puis le résultat qui fait échouer le job, envoyé au code scanning. Les options viennent d'un `csp-explained.json` à la racine du dépôt.",
+      "intro": "Un résumé sur la page de l'exécution, puis le résultat qui fait échouer le job, envoyé au code scanning. Enfin, ce que la pull request change dans la politique, comparé à la branche qu'elle rejoint : le job échoue aussi si le changement ajoute un constat élevé ou retient un outil. Les options viennent d'un `csp-explained.json` à la racine du dépôt.",
       "caption": ".github/workflows/csp.yml",
       "pin": "Fixez la version que vous avez testée (`npx @csp-explained/cli@0.3.0`) pour obtenir les mêmes résultats jusqu'à ce que vous choisissiez de mettre à jour : les corrections du catalogue des outils peuvent les changer."
     },

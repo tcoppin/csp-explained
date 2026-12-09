@@ -116,8 +116,7 @@
         "none": "Pas de politique à expliquer. Donnez-la en texte (csp-explained explain \"default-src 'self'\" --tool hotjar), avec --file, ou par un tube.",
         "noTools": "Ce rapport parle des outils de votre site : nommez-les avec --tool (csp-explained tools les liste). Seule --audience security n'en a pas besoin.",
         "message": "--message sert au message à l'équipe informatique : utilisez-le avec --audience simple.",
-        "deploy": "--deploy sert au changement à faire : utilisez-le avec --audience developer.",
-        "places": "{file} définit {count} politiques, pour différentes parties du site, et {command} en lit une. Donnez-lui la politique d'une partie, ou vérifiez-les toutes avec csp-explained check --file {file}."
+        "deploy": "--deploy sert au changement à faire : utilisez-le avec --audience developer."
       },
       "compare": {
         "two": "Donnez deux politiques, avant et après : {count} données.",
@@ -152,6 +151,10 @@
           "one": "{count} outil retenu ({tools})",
           "other": "{count} outils retenus ({tools})"
         }
+      },
+      "only": {
+        "before": "Seulement dans le fichier d'avant : celui d'après n'envoie pas de politique ici.",
+        "after": "Seulement dans le fichier d'après : celui d'avant n'envoyait pas de politique ici."
       }
     },
     "config": {
