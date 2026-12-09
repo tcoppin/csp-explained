@@ -182,6 +182,27 @@ describe('developer report', () => {
     expect(developerReport(a, t)).toContain('```diff');
   });
 
+  it('says where to set the policy only when given a server or platform', () => {
+    expect(developerReport(a, t)).not.toContain(t('report.developer.deploy'));
+    const nginx = developerReport(a, t, 'nginx');
+    expect(nginx).toContain(`### ${t('report.developer.deploy')}\n\nnginx: ${t('report.developer.targetCaptions.nginx')}\n\n\`\`\`\n${deploySnippet(a, 'nginx')}\n\`\`\``);
+    // It comes with the change, before what the tools need from the page.
+    expect(nginx.indexOf(t('report.developer.deploy'))).toBeGreaterThan(nginx.indexOf(t('report.developer.full')));
+    // Nothing to change, nothing to set.
+    const allowed = analyze("script-src 'self' *.abtasty.com 'unsafe-inline'", [{ vendor: abTasty, features: tag }]);
+    expect(developerReport(allowed, t, 'nginx')).not.toContain(t('report.developer.deploy'));
+  });
+
+  it('keeps the headers a <meta> tag cannot carry, and the <meta> tags beside a server snippet', () => {
+    const both = analyze(`Content-Security-Policy: frame-ancestors 'none'; script-src 'self'`, [{ vendor: abTasty, features: tag }]);
+    expect(developerReport(both, t, 'meta')).toContain(`${t('report.developer.metaHeaders')}\n\n\`\`\`\n${headersBesideMeta(both)}\n\`\`\``);
+    const html = `<meta http-equiv="Content-Security-Policy" content="script-src 'self'">`;
+    const mixed = analyze(`Content-Security-Policy: img-src 'self'\n${html}`, [{ vendor: abTasty, features: tag }]);
+    const kept = metaBesideHeaders(mixed, 'nginx');
+    expect(kept.count).toBe(1);
+    expect(developerReport(mixed, t, 'nginx')).toContain(`${t('report.developer.metaKept', { count: 1 })}\n\n\`\`\`\n${kept.tags}\n\`\`\``);
+  });
+
   it('says where to look when a tool needing a nonce documents no how-to', () => {
     const quiet = { ...abTasty, nonce: undefined };
     const strict = analyze("script-src 'nonce-abc' 'strict-dynamic'", [{ vendor: quiet, features: tag }]);

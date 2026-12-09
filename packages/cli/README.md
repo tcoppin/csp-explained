@@ -1,7 +1,7 @@
 # @csp-explained/cli
 
-Check a Content-Security-Policy and the tools a site uses, and explain what the browser blocked, in the terminal or
-in CI: the engine of [CSP Explained](https://csp-explained.com), with its catalogue of third-party tools and its
+Check a Content-Security-Policy and the tools a site uses, write the report for your team, and explain what the
+browser blocked, in the terminal or in CI: the engine of [CSP Explained](https://csp-explained.com), with its catalogue of third-party tools and its
 plain-language explanations, in English and French.
 
 It makes no network requests and collects nothing: the policies you check stay on your machine.
@@ -98,6 +98,25 @@ with `--file` or piped in.
 ```
 
 `file` is read from the config file's folder.
+
+## Write the report for your team
+
+`explain` writes what the site's Report tab shows, for the same policy and tools, ready to paste where it goes:
+
+```sh
+# The change to make, for developers (the default), and where to set it on your server or platform
+csp-explained explain --file headers.txt --tool hotjar --deploy nginx
+
+# The message to send your IT team: email (the default), chat or ticket
+csp-explained explain --file headers.txt --tool hotjar --audience simple --message ticket --origin https://your-site.example
+
+# The security review: the findings of the policy, and those the change for your tools would add
+csp-explained explain --file headers.txt --audience security
+```
+
+The developer report and the security review are Markdown. It reads the policy as `check` does, with the options of
+`csp-explained.json` that apply, but from a server's configuration only when it sets one policy. Mistakes in how the
+policy is written go to stderr, so that what it writes is the report alone. It doesn't fail: `check` is what fails.
 
 ## Explain what the browser blocked
 

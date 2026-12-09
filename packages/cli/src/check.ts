@@ -5,7 +5,7 @@ import type { Translate } from '@csp-explained/core/i18n';
 import type { ContentSource } from './content.ts';
 import { choice, readInput, type Outcome, type Source } from './input.ts';
 import { EXIT, type Io } from './io.ts';
-import { pickTools } from './selection.ts';
+import { pickTools, toolErrorText } from './selection.ts';
 import { jsonReport, placesJson } from './json.ts';
 import { markdownReport } from './markdown.ts';
 import { fileCheck, placesMarkdown, placesText } from './places.ts';
@@ -52,7 +52,7 @@ export interface CheckOptions {
 }
 
 /** `--origin`: the site's own address, for `'self'`. */
-function readOrigin(t: Translate, typed: string | undefined): Outcome<string> {
+export function readOrigin(t: Translate, typed: string | undefined): Outcome<string> {
   if (typed === undefined) return { ok: DEFAULT_ORIGIN };
   try {
     const url = new URL(typed);
@@ -64,7 +64,7 @@ function readOrigin(t: Translate, typed: string | undefined): Outcome<string> {
 }
 
 /** Why there is nothing to check: an error message pasted instead of the policy, or no directive at all. */
-function noPolicyText(t: Translate, analysis: Analysis): string {
+export function noPolicyText(t: Translate, analysis: Analysis): string {
   if (analysis.parsed.issues.some((i) => i.code === 'no-policy-found')) {
     // A redirect usually sends no policy: the page it leads to does.
     const redirect = /^\s*HTTP\/[\d.]+\s+3\d\d\b/i.test(analysis.parsed.input) && /^\s*location\s*:/im.test(analysis.parsed.input);
@@ -90,8 +90,7 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
     }
   }
   if ('error' in tools) {
-    const { code, vars } = tools.error;
-    io.err(t(`cli.errors.tool.${code}${code === 'unknown' && !vars.close ? 'Alone' : ''}`, vars));
+    io.err(toolErrorText(t, tools.error));
     return EXIT.usage;
   }
   const policy = await readInput({ text: o.policy, file: o.file, fallbackFile: o.configFile }, io, t, { twice: t('cli.errors.twoPolicies'), none: t('cli.errors.noPolicy') });

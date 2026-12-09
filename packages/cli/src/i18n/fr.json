@@ -3,6 +3,7 @@
     "usage": {
       "main": "Utilisation : csp-explained <commande> [options]",
       "check": "Utilisation : csp-explained check [politique] [options]",
+      "explain": "Utilisation : csp-explained explain [politique] [options]",
       "tools": "Utilisation : csp-explained tools [recherche]",
       "violations": "Utilisation : csp-explained violations [messages] [options]"
     },
@@ -14,6 +15,7 @@
     },
     "commands": {
       "check": "Vérifie une politique : les outils indiqués fonctionneront-ils, et quels risques laisse-t-elle. Donnez la politique en texte, avec --file ou par un tube (curl -sI https://votre-site | csp-explained check). Échoue quand un outil est bloqué, ou sur un constat de niveau --fail-on ou plus.",
+      "explain": "Écrire le rapport que montre l'onglet Rapport du site, pour votre politique et vos outils : le changement à faire, pour les développeurs (par défaut), le message à envoyer à votre équipe informatique (--audience simple), ou la revue de sécurité (--audience security). Donnez la politique comme pour check. Elle écrit et n'échoue pas : c'est check qui échoue.",
       "tools": "Lister les outils que csp-explained connaît, par catégorie, ou ceux qu'une recherche trouve (par nom, identifiant, initiales ou catégorie). Donnez l'identifiant d'un outil pour voir ses fonctions et adresses, pour écrire --tool.",
       "violations": "Expliquer ce que le navigateur a bloqué : ce qu'est chaque élément, l'outil derrière lui et la ligne qui l'autorise. Donnez les messages de la console, ou les rapports de violation reçus par votre collecteur (JSON, un par ligne, ou CSV), en texte, avec --file ou par un tube. Échoue quand quelque chose de votre site a été bloqué ou signalé ; ce qui ne vient pas de votre site, comme une extension du navigateur, ne fait pas échouer."
     },
@@ -32,8 +34,14 @@
         "file": "Lire les messages dans ce fichier : ceux de la console du navigateur tels que copiés, ou des rapports de violation tels que votre collecteur les a gardés ou exportés",
         "format": "Comment écrire le résultat : text (par défaut), json pour les scripts, ou markdown pour un résumé de CI ou un commentaire de pull request"
       },
+      "explain": {
+        "file": "Lire la politique dans ce fichier : la politique seule, des en-têtes HTTP, du HTML avec une balise <meta>, ou la configuration d'un serveur qui définit une politique",
+        "origin": "L'adresse de votre site, que 'self' désigne (par défaut, une adresse d'exemple). Le message à l'équipe informatique la cite comme votre site"
+      },
       "own": "Avec des rapports : un domaine de votre site (cdn-shop.net), pour que ses adresses comptent comme les vôtres. À répéter pour chaque domaine",
-      "since": "Avec des rapports : ne lire que ceux reçus à partir de ce jour, comme après un changement de la politique"
+      "since": "Avec des rapports : ne lire que ceux reçus à partir de ce jour, comme après un changement de la politique",
+      "message": "Avec --audience simple : comment écrire le message : email (par défaut), chat pour Slack ou Teams, ou ticket pour Jira ou Linear",
+      "deploy": "Avec --audience developer : dire aussi où définir la politique, écrit pour ce serveur ou cette plateforme (meta : une balise <meta>)"
     },
     "values": {
       "lang": "en|fr",
@@ -48,7 +56,9 @@
         "format": "text|json|markdown"
       },
       "own": "domaine",
-      "since": "AAAA-MM-JJ"
+      "since": "AAAA-MM-JJ",
+      "message": "email|chat|ticket",
+      "deploy": "nginx|apache|cloudfront|netlify|vercel|express|meta"
     },
     "errors": {
       "usage": "{detail}\nVoir csp-explained{command} --help.",
@@ -90,6 +100,13 @@
         "own": "« {value} » n'est pas un domaine. Écrivez-le comme cdn-shop.net.",
         "since": "« {value} » n'est pas un jour. Écrivez-le comme 2026-11-13.",
         "reportsOnly": "--own et --since servent aux rapports de violation, et ce texte n'en contient aucun."
+      },
+      "explain": {
+        "none": "Pas de politique à expliquer. Donnez-la en texte (csp-explained explain \"default-src 'self'\" --tool hotjar), avec --file, ou par un tube.",
+        "noTools": "Ce rapport parle des outils de votre site : nommez-les avec --tool (csp-explained tools les liste). Seule --audience security n'en a pas besoin.",
+        "message": "--message sert au message à l'équipe informatique : utilisez-le avec --audience simple.",
+        "deploy": "--deploy sert au changement à faire : utilisez-le avec --audience developer.",
+        "places": "{file} définit {count} politiques, pour différentes parties du site, et explain en lit une. Donnez-lui la politique d'une partie, ou vérifiez-les toutes avec csp-explained check --file {file}."
       }
     },
     "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)",

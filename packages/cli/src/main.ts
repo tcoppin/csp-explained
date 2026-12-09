@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { runCheck } from './check.ts';
+import { runExplain } from './explain.ts';
 import { readConfig, type Config } from './config.ts';
 import { packagedContent, type ContentSource } from './content.ts';
 import { runTools } from './tools.ts';
@@ -32,11 +33,11 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
   const { values, positionals } = parsed;
 
   const system = cliTranslator(localeOf(undefined, io.env)!);
-  const v = values as typeof values & { config?: string; file?: string; tool?: string[]; origin?: string; 'fail-on'?: string; audience?: string; format?: string; own?: string[]; since?: string };
+  const v = values as typeof values & { config?: string; file?: string; tool?: string[]; origin?: string; 'fail-on'?: string; audience?: string; format?: string; own?: string[]; since?: string; message?: string; deploy?: string };
 
   // The config file is read before anything else, since it may set the language. Options given here win over it.
   let c: Config = {};
-  if (known === 'check' && !values.help && !values.version) {
+  if ((known === 'check' || known === 'explain') && !values.help && !values.version) {
     const read = readConfig(io, system, v.config);
     if ('error' in read) {
       io.err(read.error);
@@ -81,6 +82,23 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
       t,
       content,
       VERSION,
+    );
+  }
+  if (known === 'explain') {
+    return runExplain(
+      {
+        policy: positionals.length > 0 ? positionals.join(' ') : undefined,
+        file: v.file,
+        configFile: c.file,
+        tool: v.tool ?? c.tools ?? [],
+        origin: v.origin ?? c.origin,
+        audience: v.audience ?? c.audience,
+        message: v.message,
+        deploy: v.deploy,
+      },
+      io,
+      t,
+      content,
     );
   }
   if (known === 'tools') {

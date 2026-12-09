@@ -768,7 +768,7 @@
     "title": "La commande csp-explained : vérifier une CSP dans votre terminal et en CI",
     "description": "Vérifiez une Content-Security-Policy et les outils de votre site en ligne de commande, et faites échouer un job de CI quand un outil serait bloqué : premiers pas, codes de sortie, fichier de configuration, GitHub Actions et toutes les options.",
     "heading": "La ligne de commande",
-    "lead": "`csp-explained` vérifie une politique et les outils de votre site : chacun fonctionnera-t-il, et quels risques la politique laisse-t-elle ? Elle explique aussi ce que le navigateur a bloqué. Elle tourne sur votre machine et en CI, et n'envoie rien nulle part.",
+    "lead": "`csp-explained` vérifie une politique et les outils de votre site : chacun fonctionnera-t-il, et quels risques la politique laisse-t-elle ? Elle écrit aussi les rapports que le site écrit pour votre équipe, et explique ce que le navigateur a bloqué. Elle tourne sur votre machine et en CI, et n'envoie rien nulle part.",
     "start": {
       "title": "Premiers pas",
       "intro": "Elle demande Node 22 ou plus récent. Essayez-la avec `npx`, ou ajoutez-la à votre projet.",
@@ -788,6 +788,12 @@
       "intro": "Nommez chaque outil avec `--tool`, par son identifiant dans le [catalogue des outils](/vendors). Après deux-points, ajoutez les fonctionnalités que vous utilisez ; après une virgule, les adresses de votre compte sous la forme `champ=valeur`. Sans elles, les lignes d'un outil autorisent plus que nécessaire, ou laissent de côté ce qui ne se devine pas.",
       "caption": "Trouver un outil, voir ce qu'il demande, puis vérifier avec",
       "search": "`csp-explained tools` cherche dans le catalogue (par nom, identifiant, initiales ou catégorie), et `csp-explained tools <id>` montre les fonctionnalités d'un outil et les champs de votre compte qu'il peut utiliser."
+    },
+    "explain": {
+      "title": "Écrire le rapport pour votre équipe",
+      "intro": "`csp-explained explain` écrit ce que montre l'onglet Rapport de l'analyseur, pour la même politique et les mêmes outils : le changement à faire, pour les développeurs ; le message à envoyer à votre équipe informatique, avec `--audience simple` ; ou la revue de sécurité, avec `--audience security`. Elle lit la politique comme `check`.",
+      "caption": "Les trois rapports",
+      "result": "Le rapport pour les développeurs et la revue de sécurité sont en Markdown, prêts pour une pull request ou un ticket. `--deploy` ajoute où définir la politique sur votre serveur ou votre plateforme, et `--message` écrit le message à l'équipe informatique en e-mail, en message de chat ou en ticket. Les erreurs d'écriture de la politique vont sur stderr, pour que ce qu'elle écrit soit le rapport seul. Elle n'échoue pas : c'est `check` qui échoue."
     },
     "violations": {
       "title": "Expliquer ce que le navigateur a bloqué",
