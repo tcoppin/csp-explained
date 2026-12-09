@@ -510,7 +510,7 @@
         "trustedTypes": "trusted-types, require-trusted-types-for, innerHTML, XSS DOM, nettoyer, eval, unsafe-eval, trusted-types-eval",
         "find": "DevTools, console, réseau, en-têtes de réponse, où est ma politique, balise meta",
         "developers": "npm, bibliothèque, paquet, API, JavaScript, TypeScript, core",
-        "cli": "ligne de commande, terminal, intégration continue, CI, nginx, Apache, Vercel, Netlify, _headers, messages de la console, violations, rapports de violation"
+        "cli": "ligne de commande, terminal, intégration continue, CI, nginx, Apache, Vercel, Netlify, _headers, messages de la console, violations, rapports de violation, URL, rapports pour l'informatique"
       }
     }
   },
@@ -702,10 +702,10 @@
     "title": "CSP Explained pour les développeurs : les paquets npm",
     "description": "Vérifiez des Content-Security-Policies dans votre terminal, votre CI ou votre propre code : la ligne de commande et la bibliothèque derrière ce site, sur npm, sous licence MIT.",
     "heading": "Pour les développeurs",
-    "lead": "Ce que ce site fait d'une politique fonctionne aussi dans votre terminal, votre CI et votre propre code, sous forme de deux paquets npm sous licence MIT. Comme le site, ils n'envoient aucune requête réseau : les politiques que vous vérifiez restent sur votre machine.",
+    "lead": "Ce que ce site fait d'une politique fonctionne aussi dans votre terminal, votre CI et votre propre code, sous forme de deux paquets npm sous licence MIT. Comme le site, ils n'envoient nulle part les politiques que vous vérifiez : le cœur ne fait aucune requête réseau, et la CLI n'en fait une que si vous lui donnez l'adresse d'une page avec `--url`, depuis votre machine.",
     "cli": {
       "title": "La ligne de commande",
-      "intro": "`@csp-explained/cli` vérifie une politique et les outils de votre site, et fait échouer un job de CI quand un outil serait bloqué ou qu'un risque est trop élevé. Elle explique aussi ce que le navigateur a bloqué, à partir des messages de la console ou des rapports de violation. Elle écrit du texte, du Markdown pour une pull request, du JSON pour des scripts, ou du SARIF pour le code scanning de GitHub.",
+      "intro": "`@csp-explained/cli` vérifie une politique et les outils de votre site, depuis un fichier ou l'adresse de votre site, et fait échouer un job de CI quand un outil serait bloqué ou qu'un risque est trop élevé. Elle écrit les rapports de l'analyseur (le changement à faire, le message à l'équipe informatique, la revue de sécurité), et explique ce que le navigateur a bloqué, à partir des messages de la console ou des rapports de violation. Elle écrit du texte, du Markdown pour une pull request, du JSON pour des scripts, ou du SARIF pour le code scanning de GitHub.",
       "caption": "Dans un terminal, avec Node 22 ou plus récent",
       "more": "[Comment l'utiliser, et toutes ses options](/cli)"
     },
@@ -766,9 +766,9 @@
   },
   "cli": {
     "title": "La commande csp-explained : vérifier une CSP dans votre terminal et en CI",
-    "description": "Vérifiez une Content-Security-Policy et les outils de votre site en ligne de commande, et faites échouer un job de CI quand un outil serait bloqué : premiers pas, codes de sortie, fichier de configuration, GitHub Actions et toutes les options.",
+    "description": "Vérifiez une Content-Security-Policy et les outils de votre site en ligne de commande, depuis un fichier ou l'adresse de votre site, et faites échouer un job de CI quand un outil serait bloqué. Écrivez les rapports pour votre équipe, et expliquez ce que le navigateur a bloqué : premiers pas, codes de sortie, fichier de configuration, GitHub Actions et toutes les options.",
     "heading": "La ligne de commande",
-    "lead": "`csp-explained` vérifie une politique et les outils de votre site : chacun fonctionnera-t-il, et quels risques la politique laisse-t-elle ? Elle écrit aussi les rapports que le site écrit pour votre équipe, et explique ce que le navigateur a bloqué. Elle tourne sur votre machine et en CI, et n'envoie rien nulle part.",
+    "lead": "`csp-explained` vérifie une politique et les outils de votre site : chacun fonctionnera-t-il, et quels risques la politique laisse-t-elle ? Elle écrit aussi les rapports que le site écrit pour votre équipe, et explique ce que le navigateur a bloqué. Elle tourne sur votre machine et en CI, et n'envoie vos politiques nulle part.",
     "start": {
       "title": "Premiers pas",
       "intro": "Elle demande Node 22 ou plus récent. Essayez-la avec `npx`, ou ajoutez-la à votre projet.",
@@ -778,7 +778,8 @@
     },
     "check": {
       "title": "Vérifier une politique",
-      "intro": "Donnez la politique en texte, dans un fichier avec `--file` (la politique seule, des en-têtes HTTP, du HTML avec une balise `<meta>`, ou la configuration de votre serveur), ou par un tube.",
+      "intro": "Donnez la politique en texte, dans un fichier avec `--file` (la politique seule, des en-têtes HTTP, du HTML avec une balise `<meta>`, ou la configuration de votre serveur), par un tube, ou par l'adresse de votre site avec `--url`.",
+      "url": "Avec `--url`, elle fait une requête, depuis votre machine, et lit la politique comme un navigateur la reçoit : les en-têtes `Content-Security-Policy` et les balises `<meta>` du `<head>` du HTML servi, après les redirections. `'self'` désigne alors l'origine de cette page, sauf si vous donnez `--origin`. Une balise `<meta>` ajoutée par le JavaScript de la page n'est pas dans le HTML servi : le code pour la console de [Trouver ma CSP](/find-my-csp) la trouve.",
       "configFiles": "Avec une configuration nginx ou Apache (`.htaccess` compris), un fichier `_headers` (Netlify, Cloudflare Pages) ou `vercel.json`, elle vérifie à part chaque partie du site qui reçoit sa propre politique, et signale ce que le fichier fait qu'une seule politique ne montre pas : un `location` nginx dont les propres lignes `add_header` retirent la politique du serveur, une politique supprimée, une condition, un fichier inclus qu'elle n'a pas pu lire.",
       "caption": "Les façons de lui donner la politique",
       "result": "Pour chaque outil, elle dit s'il fonctionne, et quelle règle bloque ce qu'il charge. Viennent ensuite les erreurs d'écriture de la politique, les points de sécurité en langage clair (issus du CSP Evaluator de Google), et la politique avec ce dont vos outils ont besoin."
@@ -808,7 +809,7 @@
       "codes": [
         {
           "term": "`0`",
-          "definition": "Réussi."
+          "definition": "Réussi. `explain` finit toujours par `0` une fois son rapport écrit : c'est `check` qui échoue."
         },
         {
           "term": "`1`",
@@ -823,14 +824,14 @@
     },
     "output": {
       "title": "Formats, lecteurs et langues",
-      "text": "Elle écrit du texte par défaut, ou du Markdown, du JSON ou du SARIF avec `--format`. Elle écrit pour les développeurs par défaut, ou pour tout le monde ou les équipes sécurité avec `--audience`, en anglais ou en français avec `--lang`. [Toutes les options](#reference) sont listées plus bas.",
+      "text": "`check` écrit du texte par défaut, ou du Markdown, du JSON ou du SARIF avec `--format` ; `violations` écrit du texte, du Markdown ou du JSON ; `explain` écrit son rapport comme le site (en Markdown, ou le message à l'équipe informatique au format que demande `--message`). `check` et `explain` écrivent pour les développeurs par défaut, ou pour tout le monde ou les équipes sécurité avec `--audience`. Chaque commande écrit en anglais ou en français avec `--lang`. [Toutes les options](#reference) sont listées plus bas.",
       "json": "Le JSON a un champ `version` : il change quand un champ est renommé, retiré, ou change de sens."
     },
     "config": {
       "title": "Un fichier de configuration",
-      "intro": "`csp-explained.json`, dans le dossier où la commande s'exécute (ou le fichier donné avec `--config`), contient les options : la commande reste courte en CI.",
+      "intro": "`csp-explained.json`, dans le dossier où la commande s'exécute (ou le fichier donné avec `--config`), contient les options de `check` : la commande reste courte en CI. `explain` lit aussi celles qu'elle a.",
       "caption": "csp-explained.json",
-      "rules": "`file` est lu depuis le dossier du fichier de configuration. Les options données en ligne de commande l'emportent sur lui, tout comme une politique donnée en texte, avec `--file`, ou par un tube."
+      "rules": "`file` est lu depuis le dossier du fichier de configuration. Pour vérifier plutôt le site tel qu'il est en ligne, donnez son adresse dans `url`. Les options données en ligne de commande l'emportent sur lui, tout comme une politique donnée en texte, avec `--file` ou `--url`, ou par un tube."
     },
     "ci": {
       "title": "Dans GitHub Actions",

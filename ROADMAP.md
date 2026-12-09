@@ -215,8 +215,9 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
   - [x] `violations` (2026-12-09): the console's messages and violation reports, explained as on the site (the tool
         behind each, the lines to copy, reports ranked, whether a report-only policy can be enforced); `--own`,
         `--since`. Fails when something from the site was blocked or reported.
-  - [ ] Read the policy from a URL. The request comes from the user's machine, not our server, but the README says it
-        makes no network requests: change that sentence when it ships.
+  - [x] Read the policy from a URL (2026-12-09): `--url` for `check` and `explain`, and `url` in the config file. One
+        request from the user's machine; the headers and the `<meta>` tags of the HTML served (`pageInput` in the core).
+        A `<meta>` tag added by JavaScript isn't seen: that would need a browser.
   - [x] **The CLI's documentation on the site** (2026-12-02, done 2026-12-04): `/cli` and `/fr/cli` on `GuideLayout`,
         with a page for both packages (`/developers`) and a "Developers" column in the menu, where `/mcp` will go. The
         commands and options come from the CLI itself (`@csp-explained/cli/reference`, not published), each with the

@@ -2,9 +2,9 @@ import { analyze, selectionsOf, type Analysis } from '@csp-explained/core';
 import { distinctIssues, issueLevel, placeInput, readConfigFile } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import { developerReport, issueText, itRequest, securityReport, TARGETS, type MessageFormat, type Target } from '@csp-explained/core/reports';
-import { AUDIENCES, noPolicyText, readOrigin } from './check.ts';
+import { AUDIENCES, noPolicyText, readOrigin, readPolicy } from './check.ts';
 import type { ContentSource } from './content.ts';
-import { choice, readInput, type Outcome } from './input.ts';
+import { choice, pageOrigin, type Outcome } from './input.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools, toolErrorText } from './selection.ts';
 import { sitePage } from './site.ts';
@@ -18,6 +18,9 @@ export interface ExplainOptions {
   file?: string;
   /** The config file's `file`: used when nothing is given on the command line or piped in. */
   configFile?: string;
+  /** `--url`, and the config file's `url`, used like its `file`. */
+  url?: string;
+  configUrl?: string;
   tool: string[];
   origin?: string;
   audience?: string;
@@ -73,19 +76,20 @@ export async function runExplain(o: ExplainOptions, io: Io, t: Translate, conten
     return EXIT.usage;
   }
 
-  const input = await readInput({ text: o.policy, file: o.file, fallbackFile: o.configFile }, io, t, { twice: t('cli.errors.twoPolicies'), none: t('cli.errors.explain.none') });
+  const input = await readPolicy({ text: o.policy, file: o.file, url: o.url, fallbackFile: o.configFile, fallbackUrl: o.configUrl }, io, t, t('cli.errors.explain.none'));
   if ('error' in input) {
     io.err(input.error);
     return EXIT.usage;
   }
   const { source } = input.ok;
-  const policy = source.kind === 'text' ? { ok: input.ok.text } : onePolicy(input.ok.text, source.kind === 'file' ? source.path : undefined, t);
+  const policy = source.kind === 'text' || source.kind === 'url' ? { ok: input.ok.text } : onePolicy(input.ok.text, source.kind === 'file' ? source.path : undefined, t);
   if ('error' in policy) {
     io.err(policy.error);
     return EXIT.usage;
   }
 
-  const analysis: Analysis = analyze(policy.ok, selectionsOf(vendors, tools.picked), origin.ok);
+  // A page's own address is what 'self' stands for there, and the site the message to IT is about.
+  const analysis: Analysis = analyze(policy.ok, selectionsOf(vendors, tools.picked), pageOrigin(source, o.origin) ?? origin.ok);
   if (analysis.parsed.policies.length === 0) {
     io.err(noPolicyText(t, analysis));
     return EXIT.usage;
@@ -97,7 +101,7 @@ export async function runExplain(o: ExplainOptions, io: Io, t: Translate, conten
     const label = (text: string) => t('cli.check.label', { label: t('issues.level.check'), text });
     io.err([t('issues.title'), ...mistakes.map((i) => `  ${MARK.warn} ${label(issueText(t, i))}`), ''].join('\n'));
   }
-  if (audience.ok === 'simple') io.out(itRequest(analysis, t, { format: message.ok, site: o.origin, toolUrl: sitePage(t, '/') }));
+  if (audience.ok === 'simple') io.out(itRequest(analysis, t, { format: message.ok, site: o.origin ?? (source.kind === 'url' ? source.url : undefined), toolUrl: sitePage(t, '/') }));
   else if (audience.ok === 'developer') io.out(developerReport(analysis, t, deploy.ok));
   else io.out(securityReport(analysis, t));
   // A report, not a check: `check` is what fails.

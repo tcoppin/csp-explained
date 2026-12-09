@@ -174,7 +174,7 @@ describe('csp-explained.json', () => {
     ['a --config file that is missing', ['--config', 'nope.json'], {}, 'There is no file nope.json.'],
     ['broken JSON', [], { '/project/csp-explained.json': '{ tools: [] }' }, "csp-explained.json isn't valid JSON"],
     ['a list instead of an object', [], { '/project/csp-explained.json': '[]' }, 'csp-explained.json should hold an object'],
-    ['an option that doesn\'t exist', [], config({ fail_on: 'low' }), 'csp-explained.json has a "fail_on" option, which doesn\'t exist. Options: file, origin, failOn, audience, format, lang, tools.'],
+    ['an option that doesn\'t exist', [], config({ fail_on: 'low' }), 'csp-explained.json has a "fail_on" option, which doesn\'t exist. Options: file, url, origin, failOn, audience, format, lang, tools.'],
     ['a number for a text', [], config({ origin: 42 }), 'In csp-explained.json, "origin" should be text.'],
     ['tools as an object', [], config({ tools: { hotjar: ['tracking'] } }), '"tools" should be a list of tools written as for --tool'],
   ])('stops with code 2 on %s', async (_, args, files, message) => {

@@ -15,6 +15,7 @@ export const GLOBAL_OPTIONS = {
 export const COMMANDS = {
   check: {
     file: { type: 'string', short: 'f' },
+    url: { type: 'string', short: 'u' },
     tool: { type: 'string', short: 't', multiple: true },
     origin: { type: 'string' },
     'fail-on': { type: 'string' },
@@ -24,6 +25,7 @@ export const COMMANDS = {
   },
   explain: {
     file: { type: 'string', short: 'f' },
+    url: { type: 'string', short: 'u' },
     tool: { type: 'string', short: 't', multiple: true },
     origin: { type: 'string' },
     audience: { type: 'string' },
@@ -58,8 +60,8 @@ export const SINCE: {
   commands: { check: '0.2.0', explain: '0.7.0', tools: '0.2.0', violations: '0.7.0' },
   global: { help: '0.2.0', version: '0.2.0', lang: '0.2.0' },
   options: {
-    check: { file: '0.2.0', tool: '0.2.0', origin: '0.2.0', 'fail-on': '0.2.0', audience: '0.2.0', format: '0.2.0', config: '0.2.0' },
-    explain: { file: '0.7.0', tool: '0.7.0', origin: '0.7.0', audience: '0.7.0', message: '0.7.0', deploy: '0.7.0', config: '0.7.0' },
+    check: { file: '0.2.0', url: '0.7.0', tool: '0.2.0', origin: '0.2.0', 'fail-on': '0.2.0', audience: '0.2.0', format: '0.2.0', config: '0.2.0' },
+    explain: { file: '0.7.0', url: '0.7.0', tool: '0.7.0', origin: '0.7.0', audience: '0.7.0', message: '0.7.0', deploy: '0.7.0', config: '0.7.0' },
     tools: {},
     violations: { file: '0.7.0', own: '0.7.0', since: '0.7.0', format: '0.7.0' },
   },
