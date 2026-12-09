@@ -60,7 +60,11 @@ jobs:
       - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
-          sarif_file: csp.sarif`;
+          sarif_file: csp.sarif
+      - if: always()
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          git show FETCH_HEAD:deploy/headers.txt | npx @csp-explained/cli compare - deploy/headers.txt --format markdown >> "$GITHUB_STEP_SUMMARY"`;
 
 const since = (version: string) => t(m('reference.since'), { version });
 /** `<developer|simple|security>` may wrap after each `|`, `,` or `]`, never inside a word. */

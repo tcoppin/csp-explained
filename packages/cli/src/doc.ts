@@ -5,7 +5,7 @@ import { MARK, painter } from './text.ts';
 import type { Tone } from './view.ts';
 
 /**
- * What `violations` says, before it is written as text or Markdown. Text is in the messages' inline syntax (`code`,
+ * What `violations` and `compare` say, before it is written as text or Markdown. Text is in the messages' inline syntax (`code`,
  * **strong**, [label](/path)), which each writer turns into its own.
  */
 export type Block =
@@ -15,7 +15,9 @@ export type Block =
   /** A line to copy, with what to do with it. */
   | { kind: 'code'; caption: string; code: string }
   /** One thing found: its mark and name, then what it means. */
-  | { kind: 'item'; tone: Tone; title: string; body: Block[] };
+  | { kind: 'item'; tone: Tone; title: string; body: Block[] }
+  /** Where what follows applies: a part of the site in a server's configuration. */
+  | { kind: 'part'; title: string };
 
 export interface Doc {
   /** The Markdown's title. */
@@ -54,6 +56,9 @@ export function docText(doc: Doc, t: Translate, colour: boolean): string {
           out.push('', paint(b.tone, `${MARK[b.tone]} ${say(b.title)}`));
           write(b.body, '    ');
           break;
+        case 'part':
+          out.push('', paint('bold', `━━ ${say(b.title)}`));
+          break;
       }
     }
   };
@@ -85,6 +90,9 @@ export function docMarkdown(doc: Doc, t: Translate): string {
         case 'item':
           out.push('', `### ${MARK[b.tone]} ${say(b.title)}`);
           write(b.body);
+          break;
+        case 'part':
+          out.push('', '---', '', `**${markdownPlain(b.title)}**`);
           break;
       }
     }

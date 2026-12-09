@@ -792,7 +792,7 @@
     },
     "explain": {
       "title": "Write the report for your team",
-      "intro": "`csp-explained explain` writes what the analyzer's Report tab shows, for the same policy and tools: the change to make, for developers; the message to send your IT team, with `--audience simple`; or the security review, with `--audience security`. It reads the policy as `check` does.",
+      "intro": "`csp-explained explain` writes what the analyzer's Report tab shows, for the same policy and tools: the change to make, for developers; the message to send your IT team, with `--audience simple`; or the security review, with `--audience security`. It reads the policy as `check` does: from a server's configuration, it writes a report for each part of the site.",
       "caption": "The three reports",
       "result": "The developer report and the security review are Markdown, ready for a pull request or a ticket. `--deploy` adds where to set the policy on your server or platform, and `--message` writes the message to IT as an email, a chat message or a ticket. Mistakes in how the policy is written go to stderr, so that what it writes is the report alone. It doesn't fail: `check` is what fails."
     },
@@ -800,7 +800,7 @@
       "title": "Compare two policies",
       "intro": "`csp-explained compare` says what changes from one policy to the other, as the [Compare page](/compare) does. Give each policy as a file, a page's address, `-` for what is piped in, or the policy itself in quotes: production against your repository, or the branch against `main`.",
       "caption": "Before, then after",
-      "result": "For each kind of content, it says what is newly allowed or no longer allowed, and which rule decides; then the findings the change adds or fixes, and, with `--tool`, what it does to each of your tools. It fails when the change adds a finding at `--fail-on` or above, or holds back one of your tools: in a pull request, it catches a change that weakens the policy."
+      "result": "For each kind of content, it says what is newly allowed or no longer allowed, and which rule decides; then the findings the change adds or fixes, and, with `--tool`, what it does to each of your tools. It fails when the change adds a finding at `--fail-on` or above, or holds back one of your tools: in a pull request, it catches a change that weakens the policy. A server's configuration is compared part by part, as `check` reads it: the same part of the site in two files, or each part with a policy."
     },
     "violations": {
       "title": "Explain what the browser blocked",
@@ -841,7 +841,7 @@
     },
     "ci": {
       "title": "In GitHub Actions",
-      "intro": "A summary on the run's page, then the result that fails the job, uploaded to code scanning. It reads the options from a `csp-explained.json` at the root of the repository.",
+      "intro": "A summary on the run's page, then the result that fails the job, uploaded to code scanning. Last, what the pull request changes in the policy, compared with the branch it goes into: it also fails the job when the change adds a high finding or holds back a tool. It reads the options from a `csp-explained.json` at the root of the repository.",
       "caption": ".github/workflows/csp.yml",
       "pin": "Pin the version you tested (`npx @csp-explained/cli@0.3.0`) to get the same results until you choose to update: corrections to the tools catalogue can change them."
     },

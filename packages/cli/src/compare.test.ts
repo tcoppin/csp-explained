@@ -64,18 +64,51 @@ describe('csp-explained compare', () => {
     expect(better.stdout).toContain(`✓ Hotjar: ${cli('cli.verdict.allowed')}\n    ${core('compare.tools.was', { verdict: cli('cli.verdict.blocked') })}`);
   });
 
-  it('reads each side from a file, a page, a pipe or a server configuration', async () => {
-    const files = { '/project/prod.txt': `content-security-policy: ${BEFORE}\n`, '/project/site.conf': `server {\n  add_header Content-Security-Policy "${AFTER}" always;\n}\n` };
+  it('reads each side from a file, a page or a pipe', async () => {
+    const files = { '/project/prod.txt': `content-security-policy: ${BEFORE}\n`, '/project/staging.html': `<html><head><meta http-equiv="Content-Security-Policy" content="${AFTER}"></head></html>` };
     const pages = { 'https://staging.shop.example/': { headers: [['content-type', 'text/html'], ['content-security-policy', AFTER]] as [string, string][], html: '<html><head></head></html>' } };
-    const fromFiles = await compare(['prod.txt', 'site.conf', '--format', 'json'], { files });
+    const fromFiles = await compare(['prod.txt', 'staging.html', '--format', 'json'], { files });
     expect(fromFiles.code).toBe(1);
     const json = JSON.parse(fromFiles.stdout) as { before: object; after: object; passed: boolean; findings: { introduced: { id: string; fails: boolean }[] } };
-    expect(json).toMatchObject({ before: { kind: 'file', path: 'prod.txt' }, after: { kind: 'file', path: 'site.conf' }, passed: false });
+    expect(json).toMatchObject({ before: { kind: 'file', path: 'prod.txt' }, after: { kind: 'file', path: 'staging.html' }, passed: false });
     expect(json.findings.introduced.some((f) => f.id === 'script-unsafe-inline' && f.fails)).toBe(true);
 
     const fromPage = await compare(['-', 'https://staging.shop.example', '--format', 'json'], { stdin: BEFORE, pages });
     expect(JSON.parse(fromPage.stdout)).toMatchObject({ before: { kind: 'stdin' }, after: { kind: 'url', final: 'https://staging.shop.example/' }, origin: 'https://staging.shop.example' });
   });
+
+  it("compares the same part of the site in two server configurations, and each part with a policy", async () => {
+    const nginx = (server: string, admin: string, extra = '') =>
+      `server {\n  add_header Content-Security-Policy "${server}" always;\n  location /admin/ {\n    add_header Content-Security-Policy "${admin}" always;\n  }\n${extra}}\n`;
+    const files = {
+      '/project/old.conf': nginx(BEFORE, BEFORE, `  location /legacy/ {\n    add_header Content-Security-Policy "${BEFORE}" always;\n  }\n`),
+      '/project/new.conf': nginx(BEFORE, AFTER),
+    };
+    const { code, stdout } = await compare(['old.conf', 'new.conf'], { files });
+    expect(code).toBe(1);
+    const parts = stdout.split('\n━━ ');
+    expect(parts[0]).toBe(`  ${cli('cli.compare.before')}: ${cli('cli.config.title', { file: 'old.conf', format: 'nginx', count: 3 })}\n  ${cli('cli.compare.after')}: ${cli('cli.config.title', { file: 'new.conf', format: 'nginx', count: 2 })}\n`);
+    expect(parts[1]).toMatch(/^server \(line 1\)\n/);
+    expect(parts[1]).toContain(core('compare.changes.nothing'));
+    expect(parts[2]).toMatch(/^server › location \/admin\/ \(line 3\)\n/);
+    expect(parts[2]).toContain("✗ High: script-src 'unsafe-inline'");
+    // A part the after file no longer has: its policy is gone.
+    expect(parts[3]).toContain(cli('cli.compare.only.before'));
+    expect(parts[3]).toContain(core('compare.notice.removed'));
+
+    const json = JSON.parse((await compare(['old.conf', 'new.conf', '--format', 'json'], { files })).stdout) as { parts: { where: string; only?: string; findings: { introduced: unknown[] } }[] };
+    expect(json.parts.map((p) => [p.where, p.only, p.findings.introduced.length > 0])).toEqual([
+      ['server (line 1)', undefined, false],
+      ['server › location /admin/ (line 3)', undefined, true],
+      ['server › location /legacy/ (line 6)', 'before', false],
+    ]);
+
+    // A policy against each part of a configuration: production's headers against the new file.
+    const mixed = await compare(['-', 'new.conf'], { files, stdin: `content-security-policy: ${BEFORE}` });
+    expect(mixed.code).toBe(1);
+    expect(mixed.stdout.split('\n━━ ')).toHaveLength(3);
+  });
+
 
   it('writes Markdown and JSON, in French too', async () => {
     const markdown = await compare([BEFORE, AFTER, '--format', 'markdown']);
