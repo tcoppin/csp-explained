@@ -3,6 +3,7 @@
     "usage": {
       "main": "Usage: csp-explained <command> [options]",
       "check": "Usage: csp-explained check [policy] [options]",
+      "explain": "Usage: csp-explained explain [policy] [options]",
       "tools": "Usage: csp-explained tools [search]",
       "violations": "Usage: csp-explained violations [messages] [options]"
     },
@@ -14,6 +15,7 @@
     },
     "commands": {
       "check": "Check a policy: will the tools you list work, and what risks it leaves. Give the policy as text, with --file, or through a pipe (curl -sI https://your-site | csp-explained check). It fails when a tool is blocked, or on a finding at --fail-on or above.",
+      "explain": "Write the report the site's Report tab shows, for your policy and tools: the change to make, for developers (the default), the message to send your IT team (--audience simple), or the security review (--audience security). Give the policy as with check. It writes and doesn't fail: check is what fails.",
       "tools": "List the tools csp-explained knows, by category, or those a search finds (by name, id, initials or category). Give a tool's id to see its features and addresses, to write --tool.",
       "violations": "Explain what the browser blocked: what each thing is, the tool behind it and the line that allows it. Give the console's messages, or the violation reports your collector received (JSON, one per line, or CSV), as text, with --file, or through a pipe. It fails when something from your site was blocked or reported; what isn't your site's doing, like a browser extension, doesn't fail."
     },
@@ -32,8 +34,14 @@
         "file": "Read the messages from this file: the browser console's messages as copied, or violation reports as your collector stored or exported them",
         "format": "How to write the result: text (the default), json for scripts, or markdown for a CI summary or a pull request comment"
       },
+      "explain": {
+        "file": "Read the policy from this file: the policy itself, HTTP headers, HTML with a <meta> tag, or a server's configuration that sets one policy",
+        "origin": "Your site's address, which 'self' stands for (by default, a placeholder). The message to IT names it as your site"
+      },
       "own": "With reports: a domain of your site's (cdn-shop.net), so that its addresses count as yours. Repeat it for each domain",
-      "since": "With reports: read only those received from this day on, as after a change to the policy"
+      "since": "With reports: read only those received from this day on, as after a change to the policy",
+      "message": "With --audience simple: how to write the message: email (the default), chat for Slack or Teams, or ticket for Jira or Linear",
+      "deploy": "With --audience developer: also say where to set the policy, written for this server or platform (meta: a <meta> tag)"
     },
     "values": {
       "lang": "en|fr",
@@ -48,7 +56,9 @@
         "format": "text|json|markdown"
       },
       "own": "domain",
-      "since": "YYYY-MM-DD"
+      "since": "YYYY-MM-DD",
+      "message": "email|chat|ticket",
+      "deploy": "nginx|apache|cloudfront|netlify|vercel|express|meta"
     },
     "errors": {
       "usage": "{detail}\nSee csp-explained{command} --help.",
@@ -90,6 +100,13 @@
         "own": "\"{value}\" isn't a domain. Write it like cdn-shop.net.",
         "since": "\"{value}\" isn't a day. Write it like 2026-11-13.",
         "reportsOnly": "--own and --since are for violation reports, and there are none in this text."
+      },
+      "explain": {
+        "none": "No policy to explain. Give it as text (csp-explained explain \"default-src 'self'\" --tool hotjar), with --file, or through a pipe.",
+        "noTools": "This report is about the tools your site uses: name them with --tool (csp-explained tools lists them). Only --audience security needs none.",
+        "message": "--message is for the message to IT: use it with --audience simple.",
+        "deploy": "--deploy is for the change to make: use it with --audience developer.",
+        "places": "{file} sets {count} policies, for different parts of the site, and explain reads one. Give it one part's policy, or check them all with csp-explained check --file {file}."
       }
     },
     "credit": "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",

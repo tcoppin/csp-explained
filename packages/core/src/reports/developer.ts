@@ -220,8 +220,23 @@ export function reportOnlyNote(a: Analysis, t: Translate): string {
   return tools.length === 0 ? '' : t('report.developer.reportOnly', { vendors: new Intl.ListFormat(t.locale, { type: 'conjunction' }).format(tools) });
 }
 
-/** Markdown summary for developers: diff, full policies, nonce notes. */
-export function developerReport(a: Analysis, t: Translate): string {
+/** Where to set the policies on this server or platform, as Markdown: the snippet, and the headers or tags beside it. */
+function deploySection(a: Analysis, t: Translate, target: Target): string[] {
+  const code = (caption: string, text: string) => [caption, '', '```', text, '```', ''];
+  const snippet = deploySnippet(a, target);
+  const metaHeaders = target === 'meta' ? headersBesideMeta(a) : '';
+  const kept = metaBesideHeaders(a, target);
+  return [
+    `### ${t('report.developer.deploy')}`,
+    '',
+    ...(snippet ? code(`${t(`report.developer.targets.${target}`)}: ${t(`report.developer.targetCaptions.${target}`)}`, snippet) : []),
+    ...(metaHeaders ? code(t('report.developer.metaHeaders'), metaHeaders) : []),
+    ...(kept.tags ? code(t('report.developer.metaKept', { count: kept.count }), kept.tags) : []),
+  ];
+}
+
+/** Markdown summary for developers: diff, full policies, where to set them (with a target), nonce notes. */
+export function developerReport(a: Analysis, t: Translate, target?: Target): string {
   const out: string[] = [`## ${t('report.developer.title')}`, ''];
   const reportOnly = allReportOnly(a);
   if (reportOnly) out.push(`> ${t('report.reportOnly')}`, '');
@@ -232,6 +247,7 @@ export function developerReport(a: Analysis, t: Translate): string {
     if (note) out.push(note, '');
     out.push(`### ${t('report.developer.full')}`, '');
     for (const p of patchedPolicies(a)) out.push('```', `${headerName(p.reportOnly)}: ${p.text}`, '```', '');
+    if (target) out.push(...deploySection(a, t, target));
   }
   const nonce = a.vendors.filter((v) => v.verdict === 'needs-nonce');
   if (nonce.length > 0) {

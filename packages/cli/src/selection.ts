@@ -1,3 +1,4 @@
+import type { Translate } from '@csp-explained/core/i18n';
 import { readField, readHosts, matchesTool, type Vendor } from '@csp-explained/core/catalogue';
 
 /** A `--tool` that can't be used as written, with what to say (`cli.errors.tool.<code>`). */
@@ -5,6 +6,9 @@ export interface ToolError {
   code: 'unknown' | 'feature' | 'field' | 'value' | 'empty';
   vars: Record<string, string>;
 }
+
+/** What to say about a `--tool` that can't be used as written. */
+export const toolErrorText = (t: Translate, { code, vars }: ToolError) => t(`cli.errors.tool.${code}${code === 'unknown' && !vars.close ? 'Alone' : ''}`, vars);
 
 /** How many letters to add, remove or change to go from one word to the other. */
 function distance(a: string, b: string): number {

@@ -25,6 +25,9 @@ curl -sI https://your-site.example | csp-explained check`;
 const TOOLS = `csp-explained tools analytics
 csp-explained tools google-ads
 csp-explained check --file headers.txt --tool google-ads:conversions,country-domain=google.fr`;
+const EXPLAIN = `csp-explained explain --file headers.txt --tool hotjar --deploy nginx
+csp-explained explain --file headers.txt --tool hotjar --audience simple --message ticket
+csp-explained explain --file headers.txt --audience security`;
 const VIOLATIONS = `csp-explained violations --file console.txt
 csp-explained violations --file reports.ndjson --own cdn-shop.net --since 2026-11-13`;
 const CONFIG = `{
@@ -84,6 +87,11 @@ const sections: { id: string; command?: (typeof commands)[number]; options: Opti
     <p><Rich t={t} msg={m('tools.intro')} /></p>
     <CodeBlock caption={t(m('tools.caption'))} code={TOOLS} />
     <p><Rich t={t} msg={m('tools.search')} /></p>
+
+    <h2>{t(m('explain.title'))}</h2>
+    <p><Rich t={t} msg={m('explain.intro')} /></p>
+    <CodeBlock caption={t(m('explain.caption'))} code={EXPLAIN} />
+    <p><Rich t={t} msg={m('explain.result')} /></p>
 
     <h2>{t(m('violations.title'))}</h2>
     <p><Rich t={t} msg={m('violations.intro')} /></p>

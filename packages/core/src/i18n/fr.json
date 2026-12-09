@@ -93,7 +93,31 @@
       "full": "Politique mise à jour",
       "needsNonce": "Propagation du nonce nécessaire",
       "reportOnly": "La politique en mode rapport seul change aussi : en l'état, elle signalerait {vendors} à chaque chargement de page.",
-      "verify": "Testez-la d'abord avec Content-Security-Policy-Report-Only, puis surveillez la console du navigateur pour les messages « Refused to load »."
+      "verify": "Testez-la d'abord avec Content-Security-Policy-Report-Only, puis surveillez la console du navigateur pour les messages « Refused to load ».",
+      "deploy": "Où la définir",
+      "targets": {
+        "nginx": "nginx",
+        "apache": "Apache",
+        "cloudfront": "AWS CloudFront",
+        "netlify": "Netlify",
+        "vercel": "Vercel",
+        "express": "Express (helmet)",
+        "meta": "Balise <meta>"
+      },
+      "targetCaptions": {
+        "nginx": "À ajouter dans le bloc server nginx",
+        "apache": "À ajouter dans la configuration Apache ou le .htaccess",
+        "cloudfront": "Response headers policy (CloudFormation)",
+        "netlify": "À ajouter dans le fichier _headers",
+        "vercel": "À ajouter dans vercel.json",
+        "express": "À ajouter dans votre application Express",
+        "meta": "À ajouter dans le <head> de chaque page"
+      },
+      "metaHeaders": "Les navigateurs les ignorent dans une balise <meta> : envoyez-les en en-têtes HTTP depuis votre serveur",
+      "metaKept": {
+        "one": "Cette politique vient d'une balise <meta> : remplacez cette balise dans le <head> de vos pages",
+        "other": "Ces politiques viennent de balises <meta> : remplacez ces balises dans le <head> de vos pages"
+      }
     },
     "security": {
       "title": "Examen de sécurité",

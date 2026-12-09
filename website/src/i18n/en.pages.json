@@ -768,7 +768,7 @@
     "title": "The csp-explained command: check a CSP in your terminal and in CI",
     "description": "Check a Content-Security-Policy and the tools your site uses from the command line, and fail a CI job when a tool would be blocked: getting started, exit codes, a config file, GitHub Actions and every option.",
     "heading": "The command line",
-    "lead": "`csp-explained` checks a policy and the tools your site uses: will each one work, and what risks does the policy leave? It also explains what the browser blocked. It runs on your machine and in CI, and sends nothing anywhere.",
+    "lead": "`csp-explained` checks a policy and the tools your site uses: will each one work, and what risks does the policy leave? It also writes the reports the site writes for your team, and explains what the browser blocked. It runs on your machine and in CI, and sends nothing anywhere.",
     "start": {
       "title": "Get started",
       "intro": "It needs Node 22 or later. Try it with `npx`, or add it to your project.",
@@ -788,6 +788,12 @@
       "intro": "Name each tool with `--tool`, by its id in the [tool catalogue](/vendors). After a colon, add the features you use; after a comma, your account's addresses as `field=value`. Without them, a tool's lines allow more than it needs, or leave out what can't be guessed.",
       "caption": "Find a tool, see what it needs, then check with it",
       "search": "`csp-explained tools` searches the catalogue (by name, id, initials or category), and `csp-explained tools <id>` shows one tool's features and the fields of your account it can use."
+    },
+    "explain": {
+      "title": "Write the report for your team",
+      "intro": "`csp-explained explain` writes what the analyzer's Report tab shows, for the same policy and tools: the change to make, for developers; the message to send your IT team, with `--audience simple`; or the security review, with `--audience security`. It reads the policy as `check` does.",
+      "caption": "The three reports",
+      "result": "The developer report and the security review are Markdown, ready for a pull request or a ticket. `--deploy` adds where to set the policy on your server or platform, and `--message` writes the message to IT as an email, a chat message or a ticket. Mistakes in how the policy is written go to stderr, so that what it writes is the report alone. It doesn't fail: `check` is what fails."
     },
     "violations": {
       "title": "Explain what the browser blocked",

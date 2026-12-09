@@ -4,7 +4,10 @@ import type { Io } from './io.ts';
 
 export const CONFIG_FILE = 'csp-explained.json';
 
-/** What `csp-explained.json` may hold: the options of `check`, written once next to the code. */
+/**
+ * What `csp-explained.json` may hold: the options of `check`, written once next to the code. `explain` reads the ones it
+ * has too (all but `failOn` and `format`).
+ */
 export interface Config {
   file?: string;
   tools?: string[];

@@ -217,6 +217,18 @@ await step('tools: the catalogue, listed and in full', () => {
   check(one.status === 0 && one.stdout.includes('country-domain=…'), `one tool: ${JSON.stringify(one)}`);
 });
 
+await step("explain: the site's three reports, as they are", () => {
+  const policy = "default-src 'self'; script-src 'self'";
+  const developer = run('explain', policy, '--tool', 'hotjar', '--deploy', 'netlify');
+  check(developer.status === 0 && developer.stdout.startsWith('## ') && developer.stdout.includes('```diff') && developer.stdout.includes('  Content-Security-Policy: '), `developer: ${JSON.stringify(developer)}`);
+  const message = run('explain', policy, '-t', 'hotjar', '--audience', 'simple', '--message', 'ticket', '--lang', 'fr');
+  check(message.status === 0 && message.stdout.includes('Hotjar') && message.stdout.includes('https://csp-explained.com/fr/'), `the message to IT: ${JSON.stringify(message)}`);
+  const security = run('explain', policy, '--audience', 'security');
+  check(security.status === 0 && security.stdout.includes('CSP Evaluator'), `security: ${JSON.stringify(security)}`);
+  const none = run('explain', policy);
+  check(none.status === 2 && none.stdout === '' && none.stderr.includes('--tool'), `no tool: ${JSON.stringify(none)}`);
+});
+
 await step("violations: the console's messages, with the tool behind each and the lines to copy", () => {
   const hotjar = `Refused to load the script 'https://static.hotjar.com/c/hotjar-1.js' because it violates the following Content Security Policy directive: "script-src 'self'".`;
   const extension = `Loading the script 'chrome-extension://abcdefghijklmnop/content.js' violates the following Content Security Policy directive: "script-src 'self'". The action has been blocked.`;
