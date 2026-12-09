@@ -1,8 +1,9 @@
 import type { ParseArgsOptionsConfig } from 'node:util';
 
 /**
- * Every option, by command. Help is written from these lists (each option's text is `cli.options.<name>`), and so will
- * the documentation be: an option exists here or nowhere.
+ * Every option, by command. Help is written from these lists, and so is the documentation: an option exists here or
+ * nowhere. Each option's text is `cli.options.<name>`, and the value it takes `cli.values.<name>`; a command whose
+ * option means something else words it in `cli.options.<command>.<name>` (and `cli.values.<command>.<name>`).
  */
 export const GLOBAL_OPTIONS = {
   help: { type: 'boolean', short: 'h' },
@@ -22,28 +23,33 @@ export const COMMANDS = {
     config: { type: 'string', short: 'c' },
   },
   tools: {},
+  violations: {
+    file: { type: 'string', short: 'f' },
+    format: { type: 'string' },
+  },
 } as const satisfies Record<string, ParseArgsOptionsConfig>;
 
 export type Command = keyof typeof COMMANDS;
 export type OptionName = keyof typeof GLOBAL_OPTIONS | { [C in Command]: keyof (typeof COMMANDS)[C] }[Command];
+type Versions<T> = Record<keyof T, string>;
 
 /**
  * The version that added each command and option, which the site's documentation shows ("since 0.2.0"). A new one gets
  * the version its release will have: the next minor one while we're at 0.x (see CONTRIBUTING.md › The packages' versions).
  */
-export const SINCE: { commands: Record<Command, string>; options: Record<OptionName, string> } = {
-  commands: { check: '0.2.0', tools: '0.2.0' },
+export const SINCE: {
+  commands: Record<Command, string>;
+  /** Options every command takes. */
+  global: Versions<typeof GLOBAL_OPTIONS>;
+  /** Each command's own, which may have come after it. */
+  options: { [C in Command]: Versions<(typeof COMMANDS)[C]> };
+} = {
+  commands: { check: '0.2.0', tools: '0.2.0', violations: '0.7.0' },
+  global: { help: '0.2.0', version: '0.2.0', lang: '0.2.0' },
   options: {
-    help: '0.2.0',
-    version: '0.2.0',
-    lang: '0.2.0',
-    file: '0.2.0',
-    tool: '0.2.0',
-    origin: '0.2.0',
-    'fail-on': '0.2.0',
-    audience: '0.2.0',
-    format: '0.2.0',
-    config: '0.2.0',
+    check: { file: '0.2.0', tool: '0.2.0', origin: '0.2.0', 'fail-on': '0.2.0', audience: '0.2.0', format: '0.2.0', config: '0.2.0' },
+    tools: {},
+    violations: { file: '0.7.0', format: '0.7.0' },
   },
 };
 export const isCommand = (name: string): name is Command => Object.hasOwn(COMMANDS, name);

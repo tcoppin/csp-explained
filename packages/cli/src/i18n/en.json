@@ -3,7 +3,8 @@
     "usage": {
       "main": "Usage: csp-explained <command> [options]",
       "check": "Usage: csp-explained check [policy] [options]",
-      "tools": "Usage: csp-explained tools [search]"
+      "tools": "Usage: csp-explained tools [search]",
+      "violations": "Usage: csp-explained violations [messages] [options]"
     },
     "help": {
       "intro": "Check a Content-Security-Policy and the tools a site uses, in plain language. Nothing you check leaves your machine.",
@@ -13,7 +14,8 @@
     },
     "commands": {
       "check": "Check a policy: will the tools you list work, and what risks it leaves. Give the policy as text, with --file, or through a pipe (curl -sI https://your-site | csp-explained check). It fails when a tool is blocked, or on a finding at --fail-on or above.",
-      "tools": "List the tools csp-explained knows, by category, or those a search finds (by name, id, initials or category). Give a tool's id to see its features and addresses, to write --tool."
+      "tools": "List the tools csp-explained knows, by category, or those a search finds (by name, id, initials or category). Give a tool's id to see its features and addresses, to write --tool.",
+      "violations": "Explain what the browser blocked: what each thing is, the tool behind it and the line that allows it. Give the console's messages as text (in quotes), with --file, or through a pipe. It fails when something from your site was blocked or reported; what isn't your site's doing, like a browser extension, doesn't fail."
     },
     "options": {
       "help": "Show this help",
@@ -25,7 +27,11 @@
       "fail-on": "Fail on findings at this level or above: high (the default), medium, low, or never to fail on nothing, blocked tools included",
       "audience": "Who the text is for: developer (the default), simple (everyone) or security",
       "config": "Read the options from this file (by default, csp-explained.json in the current folder, when there is one). Options given here win over it",
-      "format": "How to write the result: text (the default), json for scripts, markdown for a CI summary or a pull request comment, or sarif for GitHub code scanning (with --file)"
+      "format": "How to write the result: text (the default), json for scripts, markdown for a CI summary or a pull request comment, or sarif for GitHub code scanning (with --file)",
+      "violations": {
+        "file": "Read the messages from this file, as copied from the browser console",
+        "format": "How to write the result: text (the default), json for scripts, or markdown for a CI summary or a pull request comment"
+      }
     },
     "values": {
       "lang": "en|fr",
@@ -35,7 +41,10 @@
       "fail-on": "high|medium|low|never",
       "audience": "developer|simple|security",
       "config": "path",
-      "format": "text|json|markdown|sarif"
+      "format": "text|json|markdown|sarif",
+      "violations": {
+        "format": "text|json|markdown"
+      }
     },
     "errors": {
       "usage": "{detail}\nSee csp-explained{command} --help.",
@@ -68,7 +77,13 @@
         "tools": "In {path}, \"tools\" should be a list of tools written as for --tool, like [\"hotjar:tracking\", \"stripe\"]."
       },
       "sarifFile": "SARIF points at the policy in its file: give it with --file, or as file in csp-explained.json.",
-      "oneSearch": "Search for one thing at a time, in quotes if it has spaces."
+      "oneSearch": "Search for one thing at a time, in quotes if it has spaces.",
+      "violations": {
+        "twice": "Give the messages once: as text or with --file, not both.",
+        "none": "No messages to explain. Copy them from the browser console, and give them as text (in quotes), with --file, or through a pipe.",
+        "notFound": "There is no Content-Security-Policy message in this text. Copy the messages from the browser console as they are, whole.",
+        "policy": "This is a policy, not a message from the browser console: check it with csp-explained check."
+      }
     },
     "credit": "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
     "check": {
@@ -133,6 +148,18 @@
       "partial": "the documentation couldn't be read in full",
       "page": "Page",
       "more": "Features and addresses of a tool: csp-explained tools <id>."
+    },
+    "violations": {
+      "title": "What the browser blocked",
+      "noHash": "This browser doesn't give the code's hash. Chrome and Firefox write it in their message: copy the message from one of them, or [use a nonce](/nonces).",
+      "footer": "Explained with csp-explained {version} (https://csp-explained.com).",
+      "result": {
+        "passed": "Passed: nothing from your site was blocked, so there is nothing to change in your policy.",
+        "failed": {
+          "one": "Failed: {count} thing from your site was blocked or reported.",
+          "other": "Failed: {count} things from your site were blocked or reported."
+        }
+      }
     }
   }
 }

@@ -3,11 +3,10 @@ import type { SecurityFinding, VendorCheck } from '@csp-explained/core';
 import { decidingCheck, directiveInfo, reportingCheck, shownVerdict, issueLevel, type Audience, type ParseIssue, type Policy, type Span } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import type { CheckResult } from './check.ts';
+import { SITE, sitePage } from './site.ts';
 import { findingViewer, toolDirective, type CheckView } from './view.ts';
 
 /** The site's pages in the report's language: `https://csp-explained.com/fr/directives/script-src`. */
-const SITE = 'https://csp-explained.com';
-const page = (t: Translate, path: string) => `${SITE}${t.locale === 'en' ? '' : `/${t.locale}`}${path}`;
 
 interface Region {
   startLine: number;
@@ -138,7 +137,7 @@ function unitResults(
     }
     return [...rules.keys()].indexOf(id);
   };
-  const directivePage = (name: string | undefined) => (name && directiveInfo(name) ? page(t, `/directives/${name}`) : page(t, '/directives'));
+  const directivePage = (name: string | undefined) => (name && directiveInfo(name) ? sitePage(t, `/directives/${name}`) : sitePage(t, '/directives'));
 
   const failing = new Set(result.failing);
   const findingResult = (f: SecurityFinding, text: string) => {
@@ -163,7 +162,7 @@ function unitResults(
     const message = [`${v.vendor.name}: ${text}.`, ...lines].join('\n');
     return {
       ruleId: id,
-      ruleIndex: rule(id, t(`cli.sarif.tool.${shown}`), t(`cli.sarif.tool.${shown}`), page(t, `/vendors/${v.vendor.id}`)),
+      ruleIndex: rule(id, t(`cli.sarif.tool.${shown}`), t(`cli.sarif.tool.${shown}`), sitePage(t, `/vendors/${v.vendor.id}`)),
       level,
       message: { text: message },
       locations: locate(policyIndex, first && spanOf(a.parsed.policies[policyIndex]!, toolDirective(first))),

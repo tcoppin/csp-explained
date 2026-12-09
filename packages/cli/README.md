@@ -1,8 +1,8 @@
 # @csp-explained/cli
 
-Check a Content-Security-Policy and the tools a site uses, in the terminal or in CI: the engine of
-[CSP Explained](https://csp-explained.com), with its catalogue of third-party tools and its plain-language
-explanations, in English and French.
+Check a Content-Security-Policy and the tools a site uses, and explain what the browser blocked, in the terminal or
+in CI: the engine of [CSP Explained](https://csp-explained.com), with its catalogue of third-party tools and its
+plain-language explanations, in English and French.
 
 It makes no network requests and collects nothing: the policies you check stay on your machine.
 
@@ -64,7 +64,7 @@ it needs (a wildcard), or leave out what can't be guessed.
 | Exit code | Meaning |
 |---|---|
 | 0 | Passed |
-| 1 | A tool is blocked, or a finding is at `--fail-on` or above |
+| 1 | `check`: a tool is blocked, or a finding is at `--fail-on` or above. `violations`: something from the site was blocked or reported |
 | 2 | The command couldn't run as written: the message says why |
 
 `--fail-on` is `high` by default: `medium` and `low` are stricter, and `never` fails on nothing, blocked tools
@@ -98,6 +98,21 @@ with `--file` or piped in.
 ```
 
 `file` is read from the config file's folder.
+
+## Explain what the browser blocked
+
+Copy the messages the browser console shows when the policy blocks something (Chrome, Firefox or Safari, several at
+once), and give them as text, with `--file`, or piped in:
+
+```sh
+csp-explained violations --file console.txt
+csp-explained violations --format json --file console.txt
+```
+
+For each thing blocked, it says what it is, which tool in the catalogue uses it, and the safe way to allow it, then the
+lines to copy into the policy, which allow what was blocked and nothing else. It fails (exit code 1) when something
+from the site was blocked or reported; a browser extension, or another site that refuses to be shown in a frame,
+doesn't fail. `--format` is `text`, `json` or `markdown`; its JSON has its own `version`.
 
 ## In GitHub Actions
 
