@@ -21,6 +21,21 @@ const EXTENSION = `Loading the script 'chrome-extension://abcdefghijklmnop/conte
 const FIREFOX_REPORTED = `Content-Security-Policy: The page’s settings observed the loading of a resource (img-src) at https://img.blocked.test/p.gif because it violates the following directive: “default-src 'self'”. A CSP report is being sent.`;
 const EVAL = `Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: "script-src 'self'". The action has been blocked.`;
 
+
+// Violation reports as a collector exports them (CSV, with dates and browsers): the core's tests read every format.
+const REPORT_ONLY = "default-src 'self'; script-src 'self'; report-uri /csp";
+const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const BOT_UA = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+const row = (date: string, blocked: string, page: string, ua = CHROME_UA) => `${date},${blocked},script-src-elem,${page},"${REPORT_ONLY}",report,"${ua}"`;
+const REPORTS = [
+  'Date,Blocked URI,Effective Directive,Document URI,Original Policy,Disposition,User Agent',
+  row('2026-11-01T10:00:00Z', 'https://static.hotjar.com/c/hotjar-1.js', 'https://shop.example/checkout'),
+  row('2026-11-02T10:00:00Z', 'https://static.hotjar.com/c/hotjar-1.js', 'https://shop.example/'),
+  row('2026-11-10T10:00:00Z', 'https://cdn.shop-assets.net/app.js', 'https://shop.example/'),
+  row('2026-11-12T10:00:00Z', 'chrome-extension://abcdefghijklmnop/content.js', 'https://shop.example/'),
+  row('2026-11-14T10:00:00Z', 'https://other.test/x.js', 'https://shop.example/', BOT_UA),
+].join('\n');
+
 describe('csp-explained violations', () => {
   it('names the tool behind a blocked address, gives the line that allows it, and fails', async () => {
     const { code, stdout, stderr } = await violations([CHROME_HOTJAR], { env: {} });
@@ -63,7 +78,7 @@ describe('csp-explained violations', () => {
     expect(piped.stdout).toContain('! An image from img.blocked.test\n    Not blocked: your report-only policy reported it under default-src.');
     expect(piped.stdout).toContain(`${core('violations.lines.addReportOnly')}:\n    img-src 'self' https://img.blocked.test`);
     expect(piped.stdout).toContain('Blocked by script-src. Seen 2 times.');
-    expect(piped.stdout).toContain("If you accept that, replace your script-src rule with:\n        script-src 'self' 'unsafe-eval'");
+    expect(piped.stdout).toContain("    If you accept that, replace your script-src rule with:\n      script-src 'self' 'unsafe-eval'");
     expect(piped.stdout).toContain('✗ Failed: 3 things from your site were blocked or reported.');
   });
 
@@ -124,5 +139,74 @@ describe('csp-explained violations', () => {
     expect(stdout).toContain('Usage: csp-explained violations [messages] [options]');
     expect(stdout).toMatch(/-f, --file <path> +Read the messages from this file/);
     expect(stdout).toContain('--format <text|json|markdown>');
+  });
+});
+
+describe('csp-explained violations, with violation reports', () => {
+  const files = { '/project/reports.csv': REPORTS };
+
+  it('ranks the problems, says whether the report-only policy can be enforced, and sets apart what the site didn’t cause', async () => {
+    const { code, stdout, stderr } = await violations(['--file', 'reports.csv'], { files });
+    expect(code).toBe(1);
+    expect(stderr).toBe('');
+    expect(stdout).toContain('Received ');
+    expect(stdout).toContain(`${core('reportsReader.enforce.title')}\n  Not yet.`);
+    expect(stdout).toContain(core('reportsReader.problems', { count: 2 }));
+    // The tool, its counts, and its line under the policy that sent the reports.
+    expect(stdout).toContain('Then: A script from static.hotjar.com\n    Not blocked: your report-only policy reported it under script-src.');
+    expect(stdout).toContain('    2 reports on 2 pages from Chrome. First on ');
+    expect(stdout).toContain("In your report-only policy, replace your script-src rule with:\n    script-src 'self' https://static.hotjar.com\n");
+    // An address no tool uses stays out of the lines, with how to say it is the site's.
+    expect(stdout).toContain(core('reportsReader.unknown', { host: 'cdn.shop-assets.net' }).replace(/`/g, ''));
+    expect(stdout).toContain('add --own shop-assets.net');
+    expect(stdout).not.toContain('https://cdn.shop-assets.net\n');
+    expect(stdout).toContain(`${core('reportsReader.noiseTitle', { count: 2 })}\n  - Browser extensions (1 report): abcdefghijklmnop.\n  - Bots (1 report): A script from other.test.`);
+    expect(stdout).toMatch(/✗ Failed: 2 problems from your site in these reports\.\n$/);
+  });
+
+  it('counts the domains given with --own as the site’s', async () => {
+    const { stdout } = await violations(['--file', 'reports.csv', '--own', 'https://shop-assets.net', '--own', 'SHOP-ASSETS.NET'], { files });
+    expect(stdout).not.toContain('add --own');
+    expect(stdout).toContain('https://static.hotjar.com https://cdn.shop-assets.net');
+  });
+
+  it('reads only the reports since a day, and passes when none left is the site’s', async () => {
+    const { code, stdout } = await violations(['--file', 'reports.csv', '--since', '2026-11-11'], { files });
+    expect(code).toBe(0);
+    expect(stdout).toContain(core('reportsReader.since.left', { count: 3 }));
+    expect(stdout).not.toContain('hotjar');
+    expect(stdout).toMatch(/✓ Passed: nothing in these reports that comes from your site is left to change\.\n$/);
+  });
+
+  it('gives the reports reader’s own JSON, and Markdown', async () => {
+    const json = await violations(['--file', 'reports.csv', '--format', 'json', '--lang', 'fr'], { files });
+    const data = JSON.parse(json.stdout);
+    expect(data).toMatchObject({ version: 1, input: 'reports', passed: false, language: 'fr', source: 'reports.csv', reports: { read: 5 } });
+    expect(data.problems.map((p: { status: string; host?: string }) => [p.status, p.host])).toEqual([
+      ['high', 'cdn.shop-assets.net'],
+      ['medium', 'static.hotjar.com'],
+      ['set-apart', 'abcdefghijklmnop'],
+      ['set-apart', 'other.test'],
+    ]);
+    expect(data.readiness).toEqual([expect.objectContaining({ policy: 1, verdict: 'not-yet' })]);
+
+    const md = await violations(['--file', 'reports.csv', '--format', 'markdown'], { files });
+    expect(md.stdout).toMatch(/^## What the 5 reports say\n\n\*\*✗ Failed: 2 problems/);
+    expect(md.stdout).toContain('[Hotjar](https://csp-explained.com/vendors/hotjar)');
+  });
+
+  it.each([
+    ['a domain that isn’t one', ['--own', 'not a domain'], '"not a domain" isn\'t a domain.'],
+    ['a day that doesn’t exist', ['--since', '2026-02-31'], '"2026-02-31" isn\'t a day.'],
+  ])('stops with code 2 on %s', async (_, args, message) => {
+    const { code, stderr } = await violations(['--file', 'reports.csv', ...args], { files });
+    expect(code).toBe(2);
+    expect(stderr).toContain(message);
+  });
+
+  it('refuses the reports’ options for console messages, rather than ignore them', async () => {
+    const { code, stderr } = await violations([CHROME_HOTJAR, '--since', '2026-11-11']);
+    expect(code).toBe(2);
+    expect(stderr).toContain('--own and --since are for violation reports');
   });
 });

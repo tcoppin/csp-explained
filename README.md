@@ -100,8 +100,9 @@ check, explain, build and compare policies in your own tools, with the vendor ca
 ## The CLI
 
 [`@csp-explained/cli`](https://www.npmjs.com/package/@csp-explained/cli) checks a policy and the tools a site uses in
-the terminal or in CI, and fails the job when a tool is blocked or a risk is too high. It also explains the browser
-console's messages about what the policy blocked. It writes text, Markdown, JSON or SARIF for GitHub code scanning. See [its documentation](https://csp-explained.com/cli), and
+the terminal or in CI, and fails the job when a tool is blocked or a risk is too high. It also explains what the policy
+blocked, from the browser console's messages or violation reports. It writes text, Markdown, JSON or SARIF for GitHub
+code scanning. See [its documentation](https://csp-explained.com/cli), and
 [the page for developers](https://csp-explained.com/developers) for both packages.
 
 ```sh

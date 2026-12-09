@@ -230,6 +230,22 @@ await step("violations: the console's messages, with the tool behind each and th
   check(policy.status === 2 && policy.stdout === '' && policy.stderr.includes('csp-explained check'), `a policy instead: ${JSON.stringify(policy)}`);
 });
 
+await step('violations: reports as browsers send them, read together', () => {
+  // The core's samples from real browsers: each one fails, with problems ranked and the lines for each policy.
+  const samples = join(CORE, 'src/csp/violation-reports');
+  for (const file of readdirSync(samples)) {
+    const read = run('violations', '--file', join(samples, file), '--format', 'json');
+    try {
+      const data = JSON.parse(read.stdout) as { input: string; passed: boolean; problems: unknown[]; lines: unknown[] };
+      check(read.status === 1 && data.input === 'reports' && data.problems.length > 0 && data.lines.length > 0, `${file}: ${read.stdout.slice(0, 300)}`);
+    } catch (e) {
+      check(false, `${file}: not JSON: ${e instanceof Error ? e.message : e}\n${read.stdout}${read.stderr}`);
+    }
+  }
+  const since = run('violations', '--file', join(samples, readdirSync(samples)[0]!), '--since', '2999-01-01');
+  check(since.status === 0 && since.stdout.includes('Passed'), `none since a day: ${JSON.stringify(since)}`);
+});
+
 rmSync(work, { recursive: true, force: true });
 if (problems.length > 0) process.exit(1);
 console.log(`✓ the CLI is ready${out ? `: ${tarball}` : ''}`);

@@ -510,7 +510,7 @@
         "trustedTypes": "trusted-types, require-trusted-types-for, innerHTML, XSS DOM, nettoyer, eval, unsafe-eval, trusted-types-eval",
         "find": "DevTools, console, réseau, en-têtes de réponse, où est ma politique, balise meta",
         "developers": "npm, bibliothèque, paquet, API, JavaScript, TypeScript, core",
-        "cli": "ligne de commande, terminal, intégration continue, CI, nginx, Apache, Vercel, Netlify, _headers, messages de la console, violations"
+        "cli": "ligne de commande, terminal, intégration continue, CI, nginx, Apache, Vercel, Netlify, _headers, messages de la console, violations, rapports de violation"
       }
     }
   },
@@ -705,7 +705,7 @@
     "lead": "Ce que ce site fait d'une politique fonctionne aussi dans votre terminal, votre CI et votre propre code, sous forme de deux paquets npm sous licence MIT. Comme le site, ils n'envoient aucune requête réseau : les politiques que vous vérifiez restent sur votre machine.",
     "cli": {
       "title": "La ligne de commande",
-      "intro": "`@csp-explained/cli` vérifie une politique et les outils de votre site, et fait échouer un job de CI quand un outil serait bloqué ou qu'un risque est trop élevé. Elle explique aussi ce que le navigateur a bloqué, à partir des messages de la console. Elle écrit du texte, du Markdown pour une pull request, du JSON pour des scripts, ou du SARIF pour le code scanning de GitHub.",
+      "intro": "`@csp-explained/cli` vérifie une politique et les outils de votre site, et fait échouer un job de CI quand un outil serait bloqué ou qu'un risque est trop élevé. Elle explique aussi ce que le navigateur a bloqué, à partir des messages de la console ou des rapports de violation. Elle écrit du texte, du Markdown pour une pull request, du JSON pour des scripts, ou du SARIF pour le code scanning de GitHub.",
       "caption": "Dans un terminal, avec Node 22 ou plus récent",
       "more": "[Comment l'utiliser, et toutes ses options](/cli)"
     },
@@ -791,9 +791,10 @@
     },
     "violations": {
       "title": "Expliquer ce que le navigateur a bloqué",
-      "intro": "Quand votre politique bloque quelque chose, la console du navigateur le dit. Copiez ses messages, de Chrome, Firefox ou Safari, plusieurs à la fois, et donnez-les à `csp-explained violations` en texte, dans un fichier avec `--file`, ou par un tube.",
-      "caption": "Expliquer les messages de la console",
-      "result": "Pour chaque élément bloqué, elle dit ce que c'est, quel outil du catalogue l'utilise, et la façon sûre de l'autoriser. Viennent ensuite les lignes à copier dans votre politique : elles autorisent ce qui a été bloqué, et rien d'autre. Ce qui ne vient pas de votre site, comme une extension du navigateur ou un autre site qui refuse d'être affiché dans un cadre, est mis à part : il n'y a rien à y changer."
+      "intro": "Quand votre politique bloque quelque chose, la console du navigateur le dit, tout comme les rapports de violation que reçoit votre collecteur. Donnez à `csp-explained violations` les messages de la console (de Chrome, Firefox ou Safari, plusieurs à la fois) ou les rapports (du JSON tel que les navigateurs l'envoient, un par ligne depuis vos journaux, ou l'export de votre collecteur en JSON ou CSV), en texte, dans un fichier avec `--file`, ou par un tube.",
+      "caption": "Expliquer les messages de la console, ou vos rapports",
+      "result": "Pour chaque élément bloqué, elle dit ce que c'est, quel outil du catalogue l'utilise, et la façon sûre de l'autoriser. Viennent ensuite les lignes à copier dans votre politique : elles autorisent ce qui a été bloqué, et rien d'autre. Ce qui ne vient pas de votre site, comme une extension du navigateur ou un autre site qui refuse d'être affiché dans un cadre, est mis à part : il n'y a rien à y changer.",
+      "reports": "Les rapports sont lus ensemble, comme dans le [lecteur de rapports](/reports) : chaque problème avec ses rapports, ses pages et ses navigateurs, les plus risqués d'abord, et si une politique en mode rapport seul peut déjà être appliquée. Une adresse qu'aucun outil n'utilise, hors du domaine de votre site, reste hors des lignes tant que vous ne dites pas qu'elle est à vous avec `--own`. `--since` ne lit que les rapports reçus à partir d'un jour, comme après un changement de la politique."
     },
     "fails": {
       "title": "Quand elle échoue",

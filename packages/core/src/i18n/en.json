@@ -294,7 +294,11 @@
     "inLinesBelow": {
       "one": "The `{directive}` line below allows it.",
       "other": "The `{directive}` line below allows them."
-    }
+    },
+    "noToolReport": "No tool in the catalogue uses this address, and it isn't on your site's domain.",
+    "extensionReport": "`{host}` is a browser extension installed by one of your visitors, not part of your site. Nothing to change in your policy.",
+    "noHashPaper": "Reports don't carry the code's hash, and their sample is cut at 40 characters: get the hash from the code itself (the [reports reader](/reports) has a tool for it), or [use a nonce](/nonces).",
+    "blockedUntil": "Blocked by `{directive}` until {date}."
   },
   "reportsReader": {
     "noise": {
@@ -325,6 +329,19 @@
         "high": "Check first",
         "medium": "Then",
         "low": "Less urgent"
+      },
+      "unknown": "an address no known tool uses",
+      "sensitive": "on {page}, where visitors pay or sign in",
+      "enforced": "blocked for your visitors",
+      "reported": "only reported, nothing is blocked yet",
+      "code": "it runs code or sends data",
+      "look": "it only changes how the page looks",
+      "new": "new since {date}",
+      "stopped": "not seen since {date}, maybe already fixed",
+      "why": "Why it ranks here: {reasons}.",
+      "unknownWide": {
+        "one": "an address no known tool uses, but on 1 page since the reports start",
+        "other": "an address no known tool uses, but on {count} pages since the reports start: more likely a tool someone added than code slipped in"
       }
     },
     "fixed": "Allowed",
@@ -347,7 +364,119 @@
         "samples": "Quoted code",
         "sources": "Running script",
         "setApart": "Set apart"
+      },
+      "document": {
+        "pages": "Pages: {pages}."
       }
+    },
+    "title": { "one": "What the report says", "other": "What the {count} reports say" },
+    "noiseLead": {
+      "one": "1 report wasn't caused by your site: it is set apart at the end, with why.",
+      "other": "{count} reports weren't caused by your site: they are set apart at the end, by cause."
+    },
+    "skipped": { "one": "1 line held something other than a report and was left out.", "other": "{count} lines held something other than a report and were left out." },
+    "linesFor": "What to change in policy {n}",
+    "linesIntro": "Each line replaces the rule of the same name in the policy that sent the reports. Together they allow the problems above that point to them, and nothing else.",
+    "unknown": "It could be a tool someone added without telling you, or code slipped into your pages: a hacked plugin or tool, or malware on a visitor's device. So it isn't in the lines. Before allowing it, find what loads it: search your site's code and your tag manager for `{host}`.",
+    "guessed": "Safari's older reports don't say whether a policy was enforced or report-only: these are taken as enforced.",
+    "problems": { "one": "1 problem, from your site", "other": "{count} problems, from your site" },
+    "period": "Received {range}.",
+    "since": {
+      "left": { "one": "1 older report left out.", "other": "{count} older reports left out." },
+      "undated": { "one": "1 report without a date left out.", "other": "{count} reports without a date left out." },
+      "none": "No report since that day.",
+      "announce": { "one": "1 report since {date}.", "other": "{count} reports since {date}." }
+    },
+    "names": {
+      "title": "Trusted Types policies your rule refuses",
+      "text": "Code tried to create Trusted Types policies named {names}, which your `trusted-types` rule doesn't list. If they are yours or a tool's you trust, add their names to that rule ([how Trusted Types work](/trusted-types))."
+    },
+    "stats": {
+      "reports": { "one": "1 report", "other": "{count} reports" },
+      "onePage": "on `{page}`",
+      "pages": { "one": "on 1 page", "other": "on {count} pages" },
+      "browsers": "from {browsers}",
+      "end": ".",
+      "policy": "(policy {n})",
+      "seen": "First on {first}, last on {last}.",
+      "seenOnce": "On {date}.",
+      "more": { "one": "and 1 more page", "other": "and {count} more pages" },
+      "pageItem": {
+        "one": "{page} (1 report)",
+        "other": "{page} ({count} reports)"
+      }
+    },
+    "enforce": {
+      "title": "Can you enforce it?",
+      "titleN": "Can you enforce policy {n}?",
+      "notYet": {
+        "one": "**Not yet.** Once enforced, this report-only policy would block 1 thing your site uses: the problem below.",
+        "other": "**Not yet.** Once enforced, this report-only policy would block {count} things your site uses: the problems below."
+      },
+      "inLines": {
+        "one": "The lines below allow 1 of them.",
+        "other": "The lines below allow {count} of them."
+      },
+      "allInLines": "The lines below allow all of them.",
+      "needsWork": {
+        "one": "1 needs a change in your code or a check first: it says how.",
+        "other": "{count} need a change in your code or a check first: each one says how."
+      },
+      "notYetNext": "Put the lines in your report-only policy, deal with the rest, then collect reports again for a week. When only what's set apart comes in, it's ready.",
+      "tooSoon": "**Nothing your site uses would be blocked, but it's too soon to say.**",
+      "tooSoonDays": "These reports cover {days}. Collect them for at least a week: pages people open less often (account pages, campaigns, a monthly email) may not have spoken yet.",
+      "tooSoonUndated": "These reports have no dates, so there's no telling how long they cover. Collect them for at least a week: pages people open less often (account pages, campaigns, a monthly email) may not have spoken yet.",
+      "ready": "**It looks ready.** Over {days}, its reports show nothing your site uses that it would block.",
+      "readyNoise": {
+        "one": "The 1 report left is set apart below: not your site's doing.",
+        "other": "The {count} reports left are set apart below: not your site's doing."
+      },
+      "readySteps": {
+        "header": "Send it as `Content-Security-Policy` instead of `Content-Security-Policy-Report-Only`, with the same `report-to`, so you still hear about anything missed.",
+        "unseen": "Check by hand what reports can't speak for: pages nobody opened in these days, like an admin area or a rare form.",
+        "next": "Keep a report-only copy for your next change, and try it there first."
+      },
+      "days": {
+        "one": "1 day",
+        "other": "{count} days"
+      },
+      "lessThanDay": "less than a day"
+    },
+    "levels": {
+      "high": {
+        "one": "1 to check first",
+        "other": "{count} to check first"
+      },
+      "medium": {
+        "one": "1 to look at next",
+        "other": "{count} to look at next"
+      },
+      "low": {
+        "one": "1 less urgent",
+        "other": "{count} less urgent"
+      },
+      "fixed": {
+        "one": "1 allowed since a policy change",
+        "other": "{count} allowed since a policy change"
+      }
+    },
+    "fixedIntro": "The policy your pages sent from {date} allows it, and no report about it came after that. If it's still the policy your site sends, there's nothing to do. If more reports come, some pages or browsers still get the older one.",
+    "linesFrom": "What to change in the policy sent from {date}",
+    "linesForFrom": "What to change in policy {n}, sent from {date}",
+    "summaryLead": "From your site:",
+    "noiseTitle": {
+      "one": "Set apart: 1 report your site didn't cause",
+      "other": "Set apart: {count} reports your site didn't cause"
+    },
+    "noiseCount": {
+      "one": "(1 report)",
+      "other": "({count} reports)"
+    },
+    "quotes": {
+      "samples": "The start of the blocked code, as browsers quoted it:",
+      "note": "Browsers quote at most the first 40 characters: enough to recognise your own code, or code you didn't write.",
+      "sources": "The script that was running when it happened:",
+      "none": "These reports don't quote the blocked code: add `'report-sample'` to your `{directive}` rule, and the next ones will show its first 40 characters, enough to tell your own code from code slipped in."
     }
   },
   "config": {

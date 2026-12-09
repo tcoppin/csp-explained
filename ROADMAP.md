@@ -211,8 +211,9 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
         minutes with what to do.
   - [ ] More commands, one at a time: `explain` (the three reports), `compare` (two policies), `build` (a policy from a
         list of tools).
-  - [ ] `violations` (2026-12-09): console messages done (the tool behind each, the lines to copy; fails when
-        something from the site was blocked). Next, violation reports (JSON, NDJSON, CSV), with `--own` and `--since`.
+  - [x] `violations` (2026-12-09): the console's messages and violation reports, explained as on the site (the tool
+        behind each, the lines to copy, reports ranked, whether a report-only policy can be enforced); `--own`,
+        `--since`. Fails when something from the site was blocked or reported.
   - [ ] Read the policy from a URL. The request comes from the user's machine, not our server, but the README says it
         makes no network requests: change that sentence when it ships.
   - [x] **The CLI's documentation on the site** (2026-12-02, done 2026-12-04): `/cli` and `/fr/cli` on `GuideLayout`,

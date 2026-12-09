@@ -15,7 +15,7 @@
     "commands": {
       "check": "Vérifie une politique : les outils indiqués fonctionneront-ils, et quels risques laisse-t-elle. Donnez la politique en texte, avec --file ou par un tube (curl -sI https://votre-site | csp-explained check). Échoue quand un outil est bloqué, ou sur un constat de niveau --fail-on ou plus.",
       "tools": "Lister les outils que csp-explained connaît, par catégorie, ou ceux qu'une recherche trouve (par nom, identifiant, initiales ou catégorie). Donnez l'identifiant d'un outil pour voir ses fonctions et adresses, pour écrire --tool.",
-      "violations": "Expliquer ce que le navigateur a bloqué : ce qu'est chaque élément, l'outil derrière lui et la ligne qui l'autorise. Donnez les messages de la console en texte (entre guillemets), avec --file ou par un tube. Échoue quand quelque chose de votre site a été bloqué ou signalé ; ce qui ne vient pas de votre site, comme une extension du navigateur, ne fait pas échouer."
+      "violations": "Expliquer ce que le navigateur a bloqué : ce qu'est chaque élément, l'outil derrière lui et la ligne qui l'autorise. Donnez les messages de la console, ou les rapports de violation reçus par votre collecteur (JSON, un par ligne, ou CSV), en texte, avec --file ou par un tube. Échoue quand quelque chose de votre site a été bloqué ou signalé ; ce qui ne vient pas de votre site, comme une extension du navigateur, ne fait pas échouer."
     },
     "options": {
       "help": "Afficher cette aide",
@@ -29,9 +29,11 @@
       "config": "Lire les options dans ce fichier (par défaut, csp-explained.json dans le dossier courant, s'il existe). Les options données ici l'emportent",
       "format": "Comment écrire le résultat : text (par défaut), json pour les scripts, markdown pour un résumé de CI ou un commentaire de pull request, ou sarif pour le code scanning de GitHub (avec --file)",
       "violations": {
-        "file": "Lire les messages dans ce fichier, tels que copiés depuis la console du navigateur",
+        "file": "Lire les messages dans ce fichier : ceux de la console du navigateur tels que copiés, ou des rapports de violation tels que votre collecteur les a gardés ou exportés",
         "format": "Comment écrire le résultat : text (par défaut), json pour les scripts, ou markdown pour un résumé de CI ou un commentaire de pull request"
-      }
+      },
+      "own": "Avec des rapports : un domaine de votre site (cdn-shop.net), pour que ses adresses comptent comme les vôtres. À répéter pour chaque domaine",
+      "since": "Avec des rapports : ne lire que ceux reçus à partir de ce jour, comme après un changement de la politique"
     },
     "values": {
       "lang": "en|fr",
@@ -44,7 +46,9 @@
       "format": "text|json|markdown|sarif",
       "violations": {
         "format": "text|json|markdown"
-      }
+      },
+      "own": "domaine",
+      "since": "AAAA-MM-JJ"
     },
     "errors": {
       "usage": "{detail}\nVoir csp-explained{command} --help.",
@@ -82,7 +86,10 @@
         "twice": "Donnez les messages une seule fois : en texte ou avec --file, pas les deux.",
         "none": "Aucun message à expliquer. Copiez-les depuis la console du navigateur, et donnez-les en texte (entre guillemets), avec --file ou par un tube.",
         "notFound": "Ce texte ne contient aucun message de Content-Security-Policy. Copiez les messages de la console du navigateur tels quels, en entier.",
-        "policy": "C'est une politique, pas un message de la console du navigateur : vérifiez-la avec csp-explained check."
+        "policy": "C'est une politique, pas un message de la console du navigateur : vérifiez-la avec csp-explained check.",
+        "own": "« {value} » n'est pas un domaine. Écrivez-le comme cdn-shop.net.",
+        "since": "« {value} » n'est pas un jour. Écrivez-le comme 2026-11-13.",
+        "reportsOnly": "--own et --since servent aux rapports de violation, et ce texte n'en contient aucun."
       }
     },
     "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)",
@@ -158,8 +165,16 @@
         "failed": {
           "one": "Échec : {count} élément de votre site a été bloqué ou signalé.",
           "other": "Échec : {count} éléments de votre site ont été bloqués ou signalés."
+        },
+        "reports": {
+          "passed": "Réussi : rien dans ces rapports qui vienne de votre site ne reste à changer.",
+          "failed": {
+            "one": "Échec : {count} problème de votre site dans ces rapports.",
+            "other": "Échec : {count} problèmes de votre site dans ces rapports."
+          }
         }
-      }
+      },
+      "ownHint": "Si {site} est l'un de vos domaines, ajoutez --own {site} : ses adresses compteront alors comme celles de votre site, et auront leur ligne."
     }
   }
 }

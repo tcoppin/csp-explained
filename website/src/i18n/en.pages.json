@@ -510,7 +510,7 @@
         "trustedTypes": "trusted-types, require-trusted-types-for, innerHTML, DOM XSS, sanitize, eval, unsafe-eval, trusted-types-eval",
         "find": "DevTools, console, network, response headers, where is my policy, meta tag",
         "developers": "npm, library, package, API, JavaScript, TypeScript, core",
-        "cli": "command line, terminal, continuous integration, CI, nginx, Apache, Vercel, Netlify, _headers, console messages, violations"
+        "cli": "command line, terminal, continuous integration, CI, nginx, Apache, Vercel, Netlify, _headers, console messages, violations, violation reports"
       }
     }
   },
@@ -705,7 +705,7 @@
     "lead": "What this site does with a policy also runs in your terminal, your CI and your own code, as two npm packages under the MIT licence. Like the site, they make no network requests: the policies you check stay on your machine.",
     "cli": {
       "title": "The command line",
-      "intro": "`@csp-explained/cli` checks a policy and the tools your site uses, and fails a CI job when a tool would be blocked or a risk is too high. It also explains what the browser blocked, from the console's messages. It writes text, Markdown for a pull request, JSON for scripts, or SARIF for GitHub code scanning.",
+      "intro": "`@csp-explained/cli` checks a policy and the tools your site uses, and fails a CI job when a tool would be blocked or a risk is too high. It also explains what the browser blocked, from the console's messages or violation reports. It writes text, Markdown for a pull request, JSON for scripts, or SARIF for GitHub code scanning.",
       "caption": "In a terminal, with Node 22 or later",
       "more": "[How to use it, and every option](/cli)"
     },
@@ -791,9 +791,10 @@
     },
     "violations": {
       "title": "Explain what the browser blocked",
-      "intro": "When your policy blocks something, the browser console says so. Copy its messages, from Chrome, Firefox or Safari, several at once, and give them to `csp-explained violations` as text, in a file with `--file`, or through a pipe.",
-      "caption": "Explain the console's messages",
-      "result": "For each thing blocked, it says what it is, which tool in the catalogue uses it, and the safe way to allow it. Then come the lines to copy into your policy: they allow what was blocked, and nothing else. What doesn't come from your site, like a browser extension or another site that refuses to be shown in a frame, is set apart: there is nothing to change for it."
+      "intro": "When your policy blocks something, the browser console says so, and so do the violation reports your collector receives. Give `csp-explained violations` the console's messages (from Chrome, Firefox or Safari, several at once) or the reports (JSON as browsers send them, one per line from your logs, or your collector's export in JSON or CSV), as text, in a file with `--file`, or through a pipe.",
+      "caption": "Explain the console's messages, or your reports",
+      "result": "For each thing blocked, it says what it is, which tool in the catalogue uses it, and the safe way to allow it. Then come the lines to copy into your policy: they allow what was blocked, and nothing else. What doesn't come from your site, like a browser extension or another site that refuses to be shown in a frame, is set apart: there is nothing to change for it.",
+      "reports": "Reports are read together, as in the [reports reader](/reports): each problem with its reports, pages and browsers, riskiest first, and whether a report-only policy can be enforced yet. An address no tool uses, outside your site's domain, stays out of the lines until you say it's yours with `--own`. `--since` reads only the reports received from a day on, as after a change to the policy."
     },
     "fails": {
       "title": "When it fails",

@@ -25,6 +25,8 @@ export const COMMANDS = {
   tools: {},
   violations: {
     file: { type: 'string', short: 'f' },
+    own: { type: 'string', multiple: true },
+    since: { type: 'string' },
     format: { type: 'string' },
   },
 } as const satisfies Record<string, ParseArgsOptionsConfig>;
@@ -49,7 +51,7 @@ export const SINCE: {
   options: {
     check: { file: '0.2.0', tool: '0.2.0', origin: '0.2.0', 'fail-on': '0.2.0', audience: '0.2.0', format: '0.2.0', config: '0.2.0' },
     tools: {},
-    violations: { file: '0.7.0', format: '0.7.0' },
+    violations: { file: '0.7.0', own: '0.7.0', since: '0.7.0', format: '0.7.0' },
   },
 };
 export const isCommand = (name: string): name is Command => Object.hasOwn(COMMANDS, name);
