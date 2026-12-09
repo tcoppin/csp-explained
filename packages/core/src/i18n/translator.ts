@@ -2,8 +2,10 @@ import en from './en.json' with { type: 'json' };
 import fr from './fr.json' with { type: 'json' };
 
 /**
- * The text the core writes itself (reports, findings, results as data, parsing issues) and the translator that reads
- * messages. It knows nothing about the site: the interface's messages are added to these in `website/src/i18n/index.ts`.
+ * The text the core writes itself (reports, findings, results as data, parsing issues, what was blocked and how to
+ * allow it) and the translator that reads messages. It knows nothing about the site: the interface's messages are
+ * added to these in `website/src/i18n/index.ts`. Some explanations link to a guide as `[label](/path)`, a path on
+ * csp-explained.com: each reader writes it as its own kind of link.
  */
 export type CoreMessages = typeof en;
 export const LOCALES = ['en', 'fr'] as const;
