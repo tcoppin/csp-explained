@@ -13,25 +13,25 @@
   "type": "module",
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/sitemap": "^3.7.7",
     "@csp-explained/cli": "workspace:*",
     "@csp-explained/core": "workspace:*",
     "@fontsource/atkinson-hyperlegible-mono": "^5.3.0",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.0",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "preact": "^11.2.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@guidepup/virtual-screen-reader": "0.33.0",
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.10",
-    "playwright-core": "1.65.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "playwright-core": "1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "private": true
 }
