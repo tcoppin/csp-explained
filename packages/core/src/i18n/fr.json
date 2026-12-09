@@ -294,7 +294,11 @@
     "inLinesBelow": {
       "one": "La ligne `{directive}` ci-dessous l'autorise.",
       "other": "La ligne `{directive}` ci-dessous les autorise."
-    }
+    },
+    "noToolReport": "Aucun outil du catalogue n'utilise cette adresse, et elle n'est pas sur le domaine de votre site.",
+    "extensionReport": "`{host}` est une extension installée dans le navigateur d'un de vos visiteurs, pas une partie de votre site. Rien à changer dans votre politique.",
+    "noHashPaper": "Les rapports ne contiennent pas l'empreinte du code, et leur extrait s'arrête à 40 caractères : obtenez l'empreinte à partir du code lui-même (le [lecteur de rapports](/reports) a un outil pour cela), ou [utilisez un nonce](/nonces).",
+    "blockedUntil": "Bloqué par `{directive}` jusqu'au {date}."
   },
   "reportsReader": {
     "noise": {
@@ -325,6 +329,19 @@
         "high": "À voir en premier",
         "medium": "Ensuite",
         "low": "Moins urgent"
+      },
+      "unknown": "une adresse qu'aucun outil connu n'utilise",
+      "sensitive": "sur {page}, où les visiteurs paient ou se connectent",
+      "enforced": "bloqué pour vos visiteurs",
+      "reported": "seulement signalé, rien n'est encore bloqué",
+      "code": "cela exécute du code ou envoie des données",
+      "look": "cela ne change que l'apparence de la page",
+      "new": "nouveau depuis le {date}",
+      "stopped": "plus vu depuis le {date}, peut-être déjà corrigé",
+      "why": "Pourquoi à ce rang : {reasons}.",
+      "unknownWide": {
+        "one": "une adresse qu'aucun outil connu n'utilise, mais sur 1 page depuis le début des rapports",
+        "other": "une adresse qu'aucun outil connu n'utilise, mais sur {count} pages depuis le début des rapports : plus probablement un outil ajouté par quelqu'un que du code glissé"
       }
     },
     "fixed": "Autorisé",
@@ -347,7 +364,119 @@
         "samples": "Code cité",
         "sources": "Script en cours",
         "setApart": "Mis à part"
+      },
+      "document": {
+        "pages": "Pages : {pages}."
       }
+    },
+    "title": { "one": "Ce que dit le rapport", "other": "Ce que disent les {count} rapports" },
+    "noiseLead": {
+      "one": "1 rapport ne vient pas de votre site : il est mis à part à la fin, avec la raison.",
+      "other": "{count} rapports ne viennent pas de votre site : ils sont mis à part à la fin, par cause."
+    },
+    "skipped": { "one": "1 ligne contenait autre chose qu'un rapport et a été laissée de côté.", "other": "{count} lignes contenaient autre chose qu'un rapport et ont été laissées de côté." },
+    "linesFor": "Ce qu'il faut changer dans la politique {n}",
+    "linesIntro": "Chaque ligne remplace la règle du même nom dans la politique qui a envoyé les rapports. Ensemble, elles autorisent les problèmes ci-dessus qui y renvoient, et rien d'autre.",
+    "unknown": "Ce peut être un outil ajouté sans vous prévenir, ou du code glissé dans vos pages : un module ou un outil piraté, ou un logiciel malveillant chez un visiteur. Elle n'est donc pas dans les lignes. Avant de l'autoriser, trouvez ce qui la charge : cherchez `{host}` dans le code de votre site et dans votre gestionnaire de balises.",
+    "guessed": "Les anciens rapports de Safari ne disent pas si la politique était appliquée ou en mode rapport seul : ils sont comptés comme appliqués.",
+    "problems": { "one": "1 problème, venant de votre site", "other": "{count} problèmes, venant de votre site" },
+    "period": "Reçus : {range}.",
+    "since": {
+      "left": { "one": "1 rapport plus ancien laissé de côté.", "other": "{count} rapports plus anciens laissés de côté." },
+      "undated": { "one": "1 rapport sans date laissé de côté.", "other": "{count} rapports sans date laissés de côté." },
+      "none": "Aucun rapport depuis ce jour.",
+      "announce": { "one": "1 rapport depuis le {date}.", "other": "{count} rapports depuis le {date}." }
+    },
+    "names": {
+      "title": "Politiques Trusted Types refusées par votre règle",
+      "text": "Du code a essayé de créer des politiques Trusted Types nommées {names}, que votre règle `trusted-types` ne liste pas. Si elles sont à vous ou à un outil de confiance, ajoutez leurs noms à cette règle ([comment fonctionnent les Trusted Types](/trusted-types))."
+    },
+    "stats": {
+      "reports": { "one": "1 rapport", "other": "{count} rapports" },
+      "onePage": "sur `{page}`",
+      "pages": { "one": "sur 1 page", "other": "sur {count} pages" },
+      "browsers": "depuis {browsers}",
+      "end": ".",
+      "policy": "(politique {n})",
+      "seen": "Premier le {first}, dernier le {last}.",
+      "seenOnce": "Le {date}.",
+      "more": { "one": "et 1 autre page", "other": "et {count} autres pages" },
+      "pageItem": {
+        "one": "{page} (1 rapport)",
+        "other": "{page} ({count} rapports)"
+      }
+    },
+    "enforce": {
+      "title": "Pouvez-vous l'appliquer ?",
+      "titleN": "Pouvez-vous appliquer la politique {n} ?",
+      "notYet": {
+        "one": "**Pas encore.** Une fois appliquée, cette politique en mode rapport seul bloquerait 1 chose que votre site utilise : le problème ci-dessous.",
+        "other": "**Pas encore.** Une fois appliquée, cette politique en mode rapport seul bloquerait {count} choses que votre site utilise : les problèmes ci-dessous."
+      },
+      "inLines": {
+        "one": "Les lignes ci-dessous en autorisent 1.",
+        "other": "Les lignes ci-dessous en autorisent {count}."
+      },
+      "allInLines": "Les lignes ci-dessous les autorisent toutes.",
+      "needsWork": {
+        "one": "1 demande un changement dans votre code ou une vérification d'abord : il dit comment.",
+        "other": "{count} demandent un changement dans votre code ou une vérification d'abord : chacun dit comment."
+      },
+      "notYetNext": "Mettez les lignes dans votre politique en mode rapport seul, traitez le reste, puis collectez de nouveau des rapports pendant une semaine. Quand il n'arrive plus que ce qui est mis à part, elle est prête.",
+      "tooSoon": "**Rien de ce que votre site utilise ne serait bloqué, mais il est trop tôt pour le dire.**",
+      "tooSoonDays": "Ces rapports couvrent {days}. Collectez-les pendant au moins une semaine : les pages qu'on ouvre moins souvent (pages de compte, campagnes, un e-mail mensuel) ne se sont peut-être pas encore manifestées.",
+      "tooSoonUndated": "Ces rapports n'ont pas de date, donc impossible de savoir quelle période ils couvrent. Collectez-les pendant au moins une semaine : les pages qu'on ouvre moins souvent (pages de compte, campagnes, un e-mail mensuel) ne se sont peut-être pas encore manifestées.",
+      "ready": "**Elle semble prête.** Sur {days}, ses rapports ne montrent rien de ce que votre site utilise qu'elle bloquerait.",
+      "readyNoise": {
+        "one": "Le seul rapport restant est mis à part ci-dessous : il ne vient pas de votre site.",
+        "other": "Les {count} rapports restants sont mis à part ci-dessous : ils ne viennent pas de votre site."
+      },
+      "readySteps": {
+        "header": "Envoyez-la en `Content-Security-Policy` au lieu de `Content-Security-Policy-Report-Only`, avec le même `report-to`, pour être toujours prévenu de ce qui aurait échappé.",
+        "unseen": "Vérifiez à la main ce dont les rapports ne peuvent pas parler : les pages que personne n'a ouvertes pendant ces jours, comme un espace d'administration ou un formulaire rare.",
+        "next": "Gardez une copie en mode rapport seul pour votre prochain changement, et essayez-le là d'abord."
+      },
+      "days": {
+        "one": "1 jour",
+        "other": "{count} jours"
+      },
+      "lessThanDay": "moins d'un jour"
+    },
+    "levels": {
+      "high": {
+        "one": "1 à voir en premier",
+        "other": "{count} à voir en premier"
+      },
+      "medium": {
+        "one": "1 à voir ensuite",
+        "other": "{count} à voir ensuite"
+      },
+      "low": {
+        "one": "1 moins urgent",
+        "other": "{count} moins urgents"
+      },
+      "fixed": {
+        "one": "1 autorisé depuis un changement de politique",
+        "other": "{count} autorisés depuis un changement de politique"
+      }
+    },
+    "fixedIntro": "La politique que vos pages envoyaient à partir du {date} l'autorise, et aucun rapport à ce sujet n'est arrivé ensuite. Si c'est toujours la politique que votre site envoie, il n'y a rien à faire. S'il arrive encore des rapports, certaines pages ou certains navigateurs reçoivent toujours l'ancienne.",
+    "linesFrom": "Ce qu'il faut changer dans la politique envoyée depuis le {date}",
+    "linesForFrom": "Ce qu'il faut changer dans la politique {n}, envoyée depuis le {date}",
+    "summaryLead": "Venant de votre site :",
+    "noiseTitle": {
+      "one": "Mis à part : 1 rapport qui ne vient pas de votre site",
+      "other": "Mis à part : {count} rapports qui ne viennent pas de votre site"
+    },
+    "noiseCount": {
+      "one": "(1 rapport)",
+      "other": "({count} rapports)"
+    },
+    "quotes": {
+      "samples": "Le début du code bloqué, tel que les navigateurs l'ont cité :",
+      "note": "Les navigateurs citent au plus les 40 premiers caractères : assez pour reconnaître votre propre code, ou du code que vous n'avez pas écrit.",
+      "sources": "Le script qui s'exécutait quand c'est arrivé :",
+      "none": "Ces rapports ne citent pas le code bloqué : ajoutez `'report-sample'` à votre règle `{directive}`, et les suivants montreront ses 40 premiers caractères, assez pour distinguer votre propre code de code glissé."
     }
   },
   "config": {

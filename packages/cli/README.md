@@ -101,18 +101,25 @@ with `--file` or piped in.
 
 ## Explain what the browser blocked
 
-Copy the messages the browser console shows when the policy blocks something (Chrome, Firefox or Safari, several at
-once), and give them as text, with `--file`, or piped in:
+Give it the messages the browser console shows when the policy blocks something (Chrome, Firefox or Safari, several at
+once), or the violation reports your collector received: JSON as browsers send it (`report-to` or `report-uri`), one
+report per line from your logs, or an export in JSON or CSV. As text, with `--file`, or piped in:
 
 ```sh
 csp-explained violations --file console.txt
-csp-explained violations --format json --file console.txt
+csp-explained violations --file reports.ndjson --own cdn-shop.net --since 2026-11-13
 ```
 
 For each thing blocked, it says what it is, which tool in the catalogue uses it, and the safe way to allow it, then the
-lines to copy into the policy, which allow what was blocked and nothing else. It fails (exit code 1) when something
-from the site was blocked or reported; a browser extension, or another site that refuses to be shown in a frame,
-doesn't fail. `--format` is `text`, `json` or `markdown`; its JSON has its own `version`.
+lines to copy into the policy, which allow what was blocked and nothing else. Reports are read together: each problem
+with its reports, pages and browsers, riskiest first; whether a report-only policy can be enforced yet; and what your
+site didn't cause (extensions, bots, translations…) set apart. An address no tool uses, outside your site's domain,
+stays out of the lines until you say it's yours with `--own`. `--since` reads only the reports received from that day
+on, as after a change to the policy.
+
+It fails (exit code 1) when something from your site was blocked or reported; what your site didn't cause doesn't
+fail. `--format` is `text`, `json` or `markdown`; the JSON has its own `version`, and for reports it is the reports
+reader's export.
 
 ## In GitHub Actions
 

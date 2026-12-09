@@ -15,7 +15,7 @@
     "commands": {
       "check": "Check a policy: will the tools you list work, and what risks it leaves. Give the policy as text, with --file, or through a pipe (curl -sI https://your-site | csp-explained check). It fails when a tool is blocked, or on a finding at --fail-on or above.",
       "tools": "List the tools csp-explained knows, by category, or those a search finds (by name, id, initials or category). Give a tool's id to see its features and addresses, to write --tool.",
-      "violations": "Explain what the browser blocked: what each thing is, the tool behind it and the line that allows it. Give the console's messages as text (in quotes), with --file, or through a pipe. It fails when something from your site was blocked or reported; what isn't your site's doing, like a browser extension, doesn't fail."
+      "violations": "Explain what the browser blocked: what each thing is, the tool behind it and the line that allows it. Give the console's messages, or the violation reports your collector received (JSON, one per line, or CSV), as text, with --file, or through a pipe. It fails when something from your site was blocked or reported; what isn't your site's doing, like a browser extension, doesn't fail."
     },
     "options": {
       "help": "Show this help",
@@ -29,9 +29,11 @@
       "config": "Read the options from this file (by default, csp-explained.json in the current folder, when there is one). Options given here win over it",
       "format": "How to write the result: text (the default), json for scripts, markdown for a CI summary or a pull request comment, or sarif for GitHub code scanning (with --file)",
       "violations": {
-        "file": "Read the messages from this file, as copied from the browser console",
+        "file": "Read the messages from this file: the browser console's messages as copied, or violation reports as your collector stored or exported them",
         "format": "How to write the result: text (the default), json for scripts, or markdown for a CI summary or a pull request comment"
-      }
+      },
+      "own": "With reports: a domain of your site's (cdn-shop.net), so that its addresses count as yours. Repeat it for each domain",
+      "since": "With reports: read only those received from this day on, as after a change to the policy"
     },
     "values": {
       "lang": "en|fr",
@@ -44,7 +46,9 @@
       "format": "text|json|markdown|sarif",
       "violations": {
         "format": "text|json|markdown"
-      }
+      },
+      "own": "domain",
+      "since": "YYYY-MM-DD"
     },
     "errors": {
       "usage": "{detail}\nSee csp-explained{command} --help.",
@@ -82,7 +86,10 @@
         "twice": "Give the messages once: as text or with --file, not both.",
         "none": "No messages to explain. Copy them from the browser console, and give them as text (in quotes), with --file, or through a pipe.",
         "notFound": "There is no Content-Security-Policy message in this text. Copy the messages from the browser console as they are, whole.",
-        "policy": "This is a policy, not a message from the browser console: check it with csp-explained check."
+        "policy": "This is a policy, not a message from the browser console: check it with csp-explained check.",
+        "own": "\"{value}\" isn't a domain. Write it like cdn-shop.net.",
+        "since": "\"{value}\" isn't a day. Write it like 2026-11-13.",
+        "reportsOnly": "--own and --since are for violation reports, and there are none in this text."
       }
     },
     "credit": "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
@@ -158,8 +165,16 @@
         "failed": {
           "one": "Failed: {count} thing from your site was blocked or reported.",
           "other": "Failed: {count} things from your site were blocked or reported."
+        },
+        "reports": {
+          "passed": "Passed: nothing in these reports that comes from your site is left to change.",
+          "failed": {
+            "one": "Failed: {count} problem from your site in these reports.",
+            "other": "Failed: {count} problems from your site in these reports."
+          }
         }
-      }
+      },
+      "ownHint": "If {site} is one of your domains, add --own {site}: its addresses then count as your site's, and get their line."
     }
   }
 }
