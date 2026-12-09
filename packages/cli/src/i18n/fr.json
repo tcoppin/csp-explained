@@ -4,6 +4,7 @@
       "main": "Utilisation : csp-explained <commande> [options]",
       "check": "Utilisation : csp-explained check [politique] [options]",
       "explain": "Utilisation : csp-explained explain [politique] [options]",
+      "compare": "Utilisation : csp-explained compare <avant> <après> [options]",
       "tools": "Utilisation : csp-explained tools [recherche]",
       "violations": "Utilisation : csp-explained violations [messages] [options]"
     },
@@ -16,6 +17,7 @@
     "commands": {
       "check": "Vérifie une politique : les outils indiqués fonctionneront-ils, et quels risques laisse-t-elle. Donnez la politique en texte, avec --file ou par un tube (curl -sI https://votre-site | csp-explained check). Échoue quand un outil est bloqué, ou sur un constat de niveau --fail-on ou plus.",
       "explain": "Écrire le rapport que montre l'onglet Rapport du site, pour votre politique et vos outils : le changement à faire, pour les développeurs (par défaut), le message à envoyer à votre équipe informatique (--audience simple), ou la revue de sécurité (--audience security). Donnez la politique comme pour check. Elle écrit et n'échoue pas : c'est check qui échoue.",
+      "compare": "Comparer deux politiques, comme la page Comparer du site : ce qui change pour chaque type de contenu, les constats que le changement ajoute ou corrige, et ce qu'il fait à vos outils. Donnez chaque politique en fichier, en adresse de page, en - pour ce qui arrive par un tube, ou en texte entre guillemets. Elle échoue quand le changement ajoute un constat à --fail-on ou plus, ou retient l'un de vos outils.",
       "tools": "Lister les outils que csp-explained connaît, par catégorie, ou ceux qu'une recherche trouve (par nom, identifiant, initiales ou catégorie). Donnez l'identifiant d'un outil pour voir ses fonctions et adresses, pour écrire --tool.",
       "violations": "Expliquer ce que le navigateur a bloqué : ce qu'est chaque élément, l'outil derrière lui et la ligne qui l'autorise. Donnez les messages de la console, ou les rapports de violation reçus par votre collecteur (JSON, un par ligne, ou CSV), en texte, avec --file ou par un tube. Échoue quand quelque chose de votre site a été bloqué ou signalé ; ce qui ne vient pas de votre site, comme une extension du navigateur, ne fait pas échouer."
     },
@@ -38,6 +40,10 @@
         "file": "Lire la politique dans ce fichier : la politique seule, des en-têtes HTTP, du HTML avec une balise <meta>, ou la configuration d'un serveur qui définit une politique",
         "origin": "L'adresse de votre site, que 'self' désigne (par défaut, une adresse d'exemple). Le message à l'équipe informatique la cite comme votre site"
       },
+      "compare": {
+        "fail-on": "Échouer sur les constats que le changement ajoute à ce niveau ou plus : high (par défaut), medium, low, ou never pour n'échouer sur rien, outils retenus compris",
+        "format": "Comment écrire le résultat : text (par défaut), json pour des scripts, ou markdown pour un résumé de CI ou un commentaire de pull request"
+      },
       "own": "Avec des rapports : un domaine de votre site (cdn-shop.net), pour que ses adresses comptent comme les vôtres. À répéter pour chaque domaine",
       "since": "Avec des rapports : ne lire que ceux reçus à partir de ce jour, comme après un changement de la politique",
       "message": "Avec --audience simple : comment écrire le message : email (par défaut), chat pour Slack ou Teams, ou ticket pour Jira ou Linear",
@@ -54,6 +60,9 @@
       "config": "chemin",
       "format": "text|json|markdown|sarif",
       "violations": {
+        "format": "text|json|markdown"
+      },
+      "compare": {
         "format": "text|json|markdown"
       },
       "own": "domaine",
@@ -108,7 +117,12 @@
         "noTools": "Ce rapport parle des outils de votre site : nommez-les avec --tool (csp-explained tools les liste). Seule --audience security n'en a pas besoin.",
         "message": "--message sert au message à l'équipe informatique : utilisez-le avec --audience simple.",
         "deploy": "--deploy sert au changement à faire : utilisez-le avec --audience developer.",
-        "places": "{file} définit {count} politiques, pour différentes parties du site, et explain en lit une. Donnez-lui la politique d'une partie, ou vérifiez-les toutes avec csp-explained check --file {file}."
+        "places": "{file} définit {count} politiques, pour différentes parties du site, et {command} en lit une. Donnez-lui la politique d'une partie, ou vérifiez-les toutes avec csp-explained check --file {file}."
+      },
+      "compare": {
+        "two": "Donnez deux politiques, avant et après : {count} données.",
+        "stdin": "Rien n'est arrivé par le tube pour -. Envoyez-y la politique, ou donnez un fichier, l'adresse d'une page ou la politique elle-même.",
+        "stdinTwice": "Une seule des deux politiques peut arriver par le tube (-) : donnez l'autre en fichier, en adresse de page ou en texte."
       },
       "url": "« {url} » n'est pas l'adresse d'une page. Écrivez-la en entier, comme https://boutique.example.",
       "fetch": "Impossible de lire {url} : {detail}.",
@@ -121,6 +135,24 @@
       "label": "{label} : {text}",
       "title": "Vérification de la Content-Security-Policy",
       "footer": "Vérifié avec csp-explained {version} (https://csp-explained.com/fr)."
+    },
+    "compare": {
+      "title": "Changement de Content-Security-Policy",
+      "before": "Avant",
+      "after": "Après",
+      "changes": "Ce qui change",
+      "footer": "Comparé avec csp-explained {version} (https://csp-explained.com).",
+      "result": {
+        "passed": "Réussi : le changement n'ajoute aucun constat de niveau {level} ou plus, et ne retient aucun de vos outils.",
+        "introduced": {
+          "one": "{count} nouveau constat de niveau {level} ou plus",
+          "other": "{count} nouveaux constats de niveau {level} ou plus"
+        },
+        "worse": {
+          "one": "{count} outil retenu ({tools})",
+          "other": "{count} outils retenus ({tools})"
+        }
+      }
     },
     "config": {
       "title": {

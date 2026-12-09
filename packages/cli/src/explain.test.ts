@@ -99,7 +99,7 @@ describe('csp-explained explain', () => {
     const several = await explain(['--file', 'site.conf', '-t', 'hotjar'], { files: { '/project/site.conf': two } });
     expect(several.code).toBe(2);
     expect(several.stdout).toBe('');
-    expect(several.stderr).toBe(`${cli('cli.errors.explain.places', { file: 'site.conf', count: 2 })}\n`);
+    expect(several.stderr).toBe(`${cli('cli.errors.explain.places', { file: 'site.conf', count: 2, command: 'explain' })}\n`);
   });
 
   it('says what is wrong in how the policy is written on stderr, leaving the report alone on stdout', async () => {

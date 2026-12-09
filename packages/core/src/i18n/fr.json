@@ -521,5 +521,62 @@
       "not-applied": "Cette ligne modifie la politique d'une façon qui n'est pas appliquée ici (une expression régulière ou une expression) : vérifiez le résultat sur votre serveur.",
       "several-rules": "Plusieurs règles envoient une politique. Une page concernée par plusieurs règles peut recevoir chacune de leurs politiques, et doit toutes les respecter : Cloudflare Pages les envoie toutes, Netlify et Vercel ne le précisent pas."
     }
+  },
+  "compare": {
+    "changes": {
+      "loadsTitle": "Ce que les navigateurs acceptent, avant et après",
+      "newlyAllowed": "Désormais aussi depuis",
+      "nowRestricted": "Désormais uniquement depuis",
+      "noLongerAllowed": "Plus depuis",
+      "nowUnrestricted": "Plus de restriction : autorisé depuis n'importe où",
+      "was": "Avant : {verdict}",
+      "decidedBy": "désormais décidé par {after}, plus par {before}",
+      "decidedByNew": "décidé par {after}",
+      "other": "Autres règles",
+      "ruleAdded": "Nouvelle règle",
+      "ruleRemoved": "Règle supprimée",
+      "valuesAdded": "Ajouté",
+      "valuesRemoved": "Retiré",
+      "nothing": "Rien ne change dans ce que les navigateurs autorisent : seule l'écriture de la politique change.",
+      "nonce": {
+        "added": "Désormais aussi ce qui porte le nonce de la page",
+        "removed": "Plus ce qui porte le nonce de la page"
+      },
+      "hashesAdded": "Désormais aussi ce code en ligne (par hash)",
+      "hashesRemoved": "Plus ce code en ligne (par hash)"
+    },
+    "notice": {
+      "added": "Cette politique est nouvelle : les navigateurs l'appliqueront.",
+      "addedReportOnly": "Cette politique en mode rapport est nouvelle : les navigateurs signaleront ce qu'elle interdit, sans rien bloquer.",
+      "removed": "Cette politique disparaît : ce qu'elle restreignait ne l'est plus par elle.",
+      "enforcedNow": "La politique d'après est appliquée : ce que celle d'avant ne faisait que signaler sera désormais bloqué.",
+      "reportOnlyNow": "La politique d'après est en mode rapport : ce qu'elle interdit sera seulement signalé, plus bloqué.",
+      "toMeta": "La politique d'après est définie par une balise <meta>, où les navigateurs ignorent frame-ancestors, report-uri, report-to et sandbox.",
+      "toHeader": "La politique d'après est envoyée dans un en-tête HTTP, donc les règles qu'une balise <meta> ignore (frame-ancestors, rapports, sandbox) s'appliquent désormais.",
+      "bothReportOnly": "Les deux politiques sont en mode rapport : ces changements touchent ce qui est signalé. Rien n'est bloqué.",
+      "nonceSame": "Les deux politiques utilisent le même nonce. Si elles viennent de deux chargements de page, le nonce n'est pas renouvelé : il doit être nouveau et aléatoire pour chaque page, sinon il ne protège rien. Si vous avez modifié l'une pour obtenir l'autre, ignorez ce message.",
+      "nonceChanged": "Le nonce diffère entre les deux, comme il se doit : un nouveau pour chaque page. Ce n'est pas compté comme un changement."
+    },
+    "security": {
+      "introduced": "Nouveaux avec la politique d'après",
+      "noneIntroduced": "La politique d'après n'ajoute aucun constat.",
+      "fixed": "Corrigés par la politique d'après",
+      "noneFixed": "La politique d'après ne corrige aucun des constats.",
+      "remaining": {
+        "one": "{count} constat dans les deux politiques",
+        "other": "{count} constats dans les deux politiques"
+      }
+    },
+    "tools": {
+      "same": "Pas de changement",
+      "was": "Avant le changement : {verdict}"
+    }
+  },
+  "map": {
+    "verdict": {
+      "allowed": "Autorisé",
+      "blocked": "Bloqué",
+      "needs-nonce": "Seulement avec le nonce de la page"
+    }
   }
 }

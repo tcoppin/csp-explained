@@ -209,7 +209,10 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
         core from npm minutes after the core's run published it, while npm still reviews it. Since 2026-12-04 it asks
         npm every 30 s until the install document lists that core (`scripts/wait-for-package.ts`), and fails after 15
         minutes with what to do.
-  - [ ] More commands, one at a time: `compare` (two policies), `build` (a policy from a list of tools).
+  - [ ] More commands, one at a time: `build` (a policy from a list of tools).
+  - [x] `compare` (2026-12-09): two policies, as the Compare page says it (each kind of content, findings added and
+        fixed, the tools), each side a file, a page, `-` or text. Fails on a finding added at `--fail-on` or a tool held
+        back.
   - [x] `explain` (2026-12-09): the Report tab's three reports, as the site writes them (the change to make, with
         `--deploy` for a server or platform; the message to IT, with `--message`; the security review). Doesn't fail.
   - [x] `violations` (2026-12-09): the console's messages and violation reports, explained as on the site (the tool

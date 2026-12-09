@@ -29,6 +29,8 @@ csp-explained check --file headers.txt --tool google-ads:conversions,country-dom
 const EXPLAIN = `csp-explained explain --file headers.txt --tool hotjar --deploy nginx
 csp-explained explain --file headers.txt --tool hotjar --audience simple --message ticket
 csp-explained explain --file headers.txt --audience security`;
+const COMPARE = `csp-explained compare https://your-site.example deploy/headers.txt --tool hotjar
+git show main:deploy/headers.txt | csp-explained compare - deploy/headers.txt --format markdown`;
 const VIOLATIONS = `csp-explained violations --file console.txt
 csp-explained violations --file reports.ndjson --own cdn-shop.net --since 2026-11-13`;
 const CONFIG = `{
@@ -94,6 +96,11 @@ const sections: { id: string; command?: (typeof commands)[number]; options: Opti
     <p><Rich t={t} msg={m('explain.intro')} /></p>
     <CodeBlock caption={t(m('explain.caption'))} code={EXPLAIN} />
     <p><Rich t={t} msg={m('explain.result')} /></p>
+
+    <h2>{t(m('compare.title'))}</h2>
+    <p><Rich t={t} msg={m('compare.intro')} /></p>
+    <CodeBlock caption={t(m('compare.caption'))} code={COMPARE} />
+    <p><Rich t={t} msg={m('compare.result')} /></p>
 
     <h2>{t(m('violations.title'))}</h2>
     <p><Rich t={t} msg={m('violations.intro')} /></p>

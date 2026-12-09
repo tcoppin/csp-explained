@@ -4,6 +4,7 @@
       "main": "Usage: csp-explained <command> [options]",
       "check": "Usage: csp-explained check [policy] [options]",
       "explain": "Usage: csp-explained explain [policy] [options]",
+      "compare": "Usage: csp-explained compare <before> <after> [options]",
       "tools": "Usage: csp-explained tools [search]",
       "violations": "Usage: csp-explained violations [messages] [options]"
     },
@@ -16,6 +17,7 @@
     "commands": {
       "check": "Check a policy: will the tools you list work, and what risks it leaves. Give the policy as text, with --file, or through a pipe (curl -sI https://your-site | csp-explained check). It fails when a tool is blocked, or on a finding at --fail-on or above.",
       "explain": "Write the report the site's Report tab shows, for your policy and tools: the change to make, for developers (the default), the message to send your IT team (--audience simple), or the security review (--audience security). Give the policy as with check. It writes and doesn't fail: check is what fails.",
+      "compare": "Compare two policies, as the site's Compare page does: what changes for each kind of content, the findings the change adds or fixes, and what it does to your tools. Give each policy as a file, a page's address, - for what is piped in, or the policy itself in quotes. It fails when the change adds a finding at --fail-on or above, or holds back one of your tools.",
       "tools": "List the tools csp-explained knows, by category, or those a search finds (by name, id, initials or category). Give a tool's id to see its features and addresses, to write --tool.",
       "violations": "Explain what the browser blocked: what each thing is, the tool behind it and the line that allows it. Give the console's messages, or the violation reports your collector received (JSON, one per line, or CSV), as text, with --file, or through a pipe. It fails when something from your site was blocked or reported; what isn't your site's doing, like a browser extension, doesn't fail."
     },
@@ -38,6 +40,10 @@
         "file": "Read the policy from this file: the policy itself, HTTP headers, HTML with a <meta> tag, or a server's configuration that sets one policy",
         "origin": "Your site's address, which 'self' stands for (by default, a placeholder). The message to IT names it as your site"
       },
+      "compare": {
+        "fail-on": "Fail on findings the change adds at this level or above: high (the default), medium, low, or never to fail on nothing, tools held back included",
+        "format": "How to write the result: text (the default), json for scripts, or markdown for a CI summary or a pull request comment"
+      },
       "own": "With reports: a domain of your site's (cdn-shop.net), so that its addresses count as yours. Repeat it for each domain",
       "since": "With reports: read only those received from this day on, as after a change to the policy",
       "message": "With --audience simple: how to write the message: email (the default), chat for Slack or Teams, or ticket for Jira or Linear",
@@ -54,6 +60,9 @@
       "config": "path",
       "format": "text|json|markdown|sarif",
       "violations": {
+        "format": "text|json|markdown"
+      },
+      "compare": {
         "format": "text|json|markdown"
       },
       "own": "domain",
@@ -108,7 +117,12 @@
         "noTools": "This report is about the tools your site uses: name them with --tool (csp-explained tools lists them). Only --audience security needs none.",
         "message": "--message is for the message to IT: use it with --audience simple.",
         "deploy": "--deploy is for the change to make: use it with --audience developer.",
-        "places": "{file} sets {count} policies, for different parts of the site, and explain reads one. Give it one part's policy, or check them all with csp-explained check --file {file}."
+        "places": "{file} sets {count} policies, for different parts of the site, and {command} reads one. Give it one part's policy, or check them all with csp-explained check --file {file}."
+      },
+      "compare": {
+        "two": "Give two policies, before and after: {count} given.",
+        "stdin": "Nothing was piped in for -. Pipe the policy in, or give a file, a page's address or the policy itself.",
+        "stdinTwice": "Only one of the two policies can be piped in (-): give the other as a file, a page's address or the policy itself."
       },
       "url": "\"{url}\" isn't a page's address. Write it in full, like https://shop.example.",
       "fetch": "Couldn't read {url}: {detail}.",
@@ -121,6 +135,24 @@
       "label": "{label}: {text}",
       "title": "Content-Security-Policy check",
       "footer": "Checked with csp-explained {version} (https://csp-explained.com)."
+    },
+    "compare": {
+      "title": "Content-Security-Policy change",
+      "before": "Before",
+      "after": "After",
+      "changes": "What changes",
+      "footer": "Compared with csp-explained {version} (https://csp-explained.com).",
+      "result": {
+        "passed": "Passed: the change adds no finding rated {level} or above, and holds back none of your tools.",
+        "introduced": {
+          "one": "{count} new finding rated {level} or above",
+          "other": "{count} new findings rated {level} or above"
+        },
+        "worse": {
+          "one": "{count} tool held back ({tools})",
+          "other": "{count} tools held back ({tools})"
+        }
+      }
     },
     "config": {
       "title": {
