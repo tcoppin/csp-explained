@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { runCheck } from './check.ts';
+import { runCompare } from './compare.ts';
 import { runExplain } from './explain.ts';
 import { readConfig, type Config } from './config.ts';
 import { packagedContent, type ContentSource } from './content.ts';
@@ -37,7 +38,7 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
 
   // The config file is read before anything else, since it may set the language. Options given here win over it.
   let c: Config = {};
-  if ((known === 'check' || known === 'explain') && !values.help && !values.version) {
+  if ((known === 'check' || known === 'explain' || known === 'compare') && !values.help && !values.version) {
     const read = readConfig(io, system, v.config);
     if ('error' in read) {
       io.err(read.error);
@@ -103,6 +104,16 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
       io,
       t,
       content,
+    );
+  }
+  if (known === 'compare') {
+    // The config file's tools and settings, not its policy: the two policies are what is given here.
+    return runCompare(
+      { sides: positionals, tool: v.tool ?? c.tools ?? [], origin: v.origin ?? c.origin, failOn: v['fail-on'] ?? c.failOn, audience: v.audience ?? c.audience, format: v.format },
+      io,
+      t,
+      content,
+      VERSION,
     );
   }
   if (known === 'tools') {

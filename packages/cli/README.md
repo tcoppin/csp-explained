@@ -1,7 +1,7 @@
 # @csp-explained/cli
 
-Check a Content-Security-Policy and the tools a site uses, write the report for your team, and explain what the
-browser blocked, in the terminal or in CI: the engine of [CSP Explained](https://csp-explained.com), with its catalogue of third-party tools and its
+Check a Content-Security-Policy and the tools a site uses, compare two policies, write the report for your team, and
+explain what the browser blocked, in the terminal or in CI: the engine of [CSP Explained](https://csp-explained.com), with its catalogue of third-party tools and its
 plain-language explanations, in English and French.
 
 It collects nothing, and makes no network requests unless you give it a page's address with `--url`: then it makes
@@ -74,7 +74,7 @@ it needs (a wildcard), or leave out what can't be guessed.
 | Exit code | Meaning |
 |---|---|
 | 0 | Passed |
-| 1 | `check`: a tool is blocked, or a finding is at `--fail-on` or above. `violations`: something from the site was blocked or reported |
+| 1 | `check`: a tool is blocked, or a finding is at `--fail-on` or above. `compare`: the change adds a finding at `--fail-on` or above, or holds back a tool. `violations`: something from the site was blocked or reported |
 | 2 | The command couldn't run as written: the message says why |
 
 `--fail-on` is `high` by default: `medium` and `low` are stricter, and `never` fails on nothing, blocked tools
@@ -127,6 +127,22 @@ csp-explained explain --file headers.txt --audience security
 The developer report and the security review are Markdown. It reads the policy as `check` does, with the options of
 `csp-explained.json` that apply, but from a server's configuration only when it sets one policy. Mistakes in how the
 policy is written go to stderr, so that what it writes is the report alone. It doesn't fail: `check` is what fails.
+
+## Compare two policies
+
+`compare` says what changes from one policy to the other, as the site's Compare page does: for each kind of content,
+what is newly allowed or no longer allowed, and which rule decides; the findings the change adds or fixes; and, with
+`--tool`, what it does to each of your tools. Give each policy as a file, a page's address, `-` for what is piped in,
+or the policy itself in quotes:
+
+```sh
+csp-explained compare https://your-site.example deploy/headers.txt --tool hotjar
+git show main:deploy/headers.txt | csp-explained compare - deploy/headers.txt --format markdown
+```
+
+It fails (exit code 1) when the change adds a finding at `--fail-on` or above (`high` by default), or holds back one of
+your tools; `--fail-on never` fails on nothing. It reads the tools and settings of `csp-explained.json`, not its
+policy. `--format` is `text`, `json` or `markdown`.
 
 ## Explain what the browser blocked
 

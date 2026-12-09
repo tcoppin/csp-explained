@@ -32,12 +32,12 @@ export interface ExplainOptions {
  * The policy to explain: the text as it is, or the one policy a server's or a host's configuration sets. A file that
  * sets several, for different parts of the site, is for `check`, which reads each part on its own.
  */
-function onePolicy(text: string, path: string | undefined, t: Translate): Outcome<string> {
+export function onePolicy(text: string, path: string | undefined, t: Translate, command = 'explain'): Outcome<string> {
   const config = readConfigFile(text, path);
   if (!config) return { ok: text };
   const file = path ?? '-';
   if (config.places.length === 0) return { error: t('cli.config.noPlaces', { file, format: t(`config.formats.${config.format}`) }) };
-  if (config.places.length > 1) return { error: t('cli.errors.explain.places', { file, count: config.places.length }) };
+  if (config.places.length > 1) return { error: t('cli.errors.explain.places', { file, count: config.places.length, command }) };
   return { ok: placeInput(config.places[0]!) };
 }
 

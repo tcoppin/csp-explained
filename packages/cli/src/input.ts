@@ -40,7 +40,7 @@ export interface Missing {
 }
 
 /** A file's text, or why it couldn't be read. */
-function readFile(path: string, io: Io, t: Translate): Outcome<{ text: string; source: Source }> {
+export function readFile(path: string, io: Io, t: Translate): Outcome<{ text: string; source: Source }> {
   try {
     return { ok: { text: io.readFile(resolve(io.cwd, path)), source: { kind: 'file', path } } };
   } catch (e) {
@@ -79,7 +79,7 @@ function failure(e: unknown, t: Translate): string {
 }
 
 /** A page's CSP headers and the <meta> tags of its HTML, as served: what its JavaScript adds later isn't there. */
-async function readUrl(url: string, io: Io, t: Translate): Promise<Outcome<{ text: string; source: UrlSource }>> {
+export async function readUrl(url: string, io: Io, t: Translate): Promise<Outcome<{ text: string; source: UrlSource }>> {
   let parsed: URL | undefined;
   try {
     parsed = new URL(url);

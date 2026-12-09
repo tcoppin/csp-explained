@@ -230,6 +230,21 @@ await step("explain: the site's three reports, as they are", () => {
   check(none.status === 2 && none.stdout === '' && none.stderr.includes('--tool'), `no tool: ${JSON.stringify(none)}`);
 });
 
+await step('compare: what changes from one policy to the other, and what fails', () => {
+  const before = "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'";
+  const after = "default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'";
+  writeFileSync(join(project, 'before.txt'), `Content-Security-Policy: ${before}\n`);
+  const worse = runWith({ input: after }, 'compare', 'before.txt', '-');
+  check(worse.status === 1 && worse.stdout.includes("'unsafe-inline'") && worse.stdout.includes('Failed'), `a riskier change: ${JSON.stringify(worse)}`);
+  const json = run('compare', after, before, '--format', 'json', '--lang', 'fr');
+  try {
+    const data = JSON.parse(json.stdout) as { version: number; passed: boolean; findings: { fixed: { id: string }[] } };
+    check(json.status === 0 && data.version === 1 && data.passed && data.findings.fixed.some((f) => f.id === 'script-unsafe-inline'), `a safer change: ${json.stdout.slice(0, 300)}`);
+  } catch (e) {
+    check(false, `not JSON: ${e instanceof Error ? e.message : e}\n${json.stdout}${json.stderr}`);
+  }
+});
+
 await step('--url: a page\'s headers and <meta> tags, read with Node\'s fetch', async () => {
   // A server of its own process: the command runs synchronously, and would keep one in this process from answering.
   const meta = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'">`;

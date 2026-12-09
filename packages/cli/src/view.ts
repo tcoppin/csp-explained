@@ -50,7 +50,7 @@ export const toolDirective = (r: RequirementResult): string | undefined => (show
  * The findings this voice lists: plain risks for everyone, all but notes for developers (except the one saying the
  * review may be incomplete), everything for security.
  */
-function shownFindings(findings: SecurityFinding[], audience: Audience): SecurityFinding[] {
+export function shownFindings(findings: SecurityFinding[], audience: Audience): SecurityFinding[] {
   if (audience === 'simple') return risksToCheck(findings);
   return audience === 'security' ? findings : findings.filter((f) => f.level !== 'info' || f.id === 'check-failed');
 }
