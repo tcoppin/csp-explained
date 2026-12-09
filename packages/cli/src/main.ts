@@ -4,6 +4,7 @@ import { runCheck } from './check.ts';
 import { readConfig, type Config } from './config.ts';
 import { packagedContent, type ContentSource } from './content.ts';
 import { runTools } from './tools.ts';
+import { runViolations } from './violations.ts';
 import { helpText } from './help.ts';
 import { cliTranslator, localeOf, LOCALES } from './i18n.ts';
 import { EXIT, type Io } from './io.ts';
@@ -88,6 +89,9 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
       return EXIT.usage;
     }
     return runTools(positionals[0], io, t, content);
+  }
+  if (known === 'violations') {
+    return runViolations({ messages: positionals.length > 0 ? positionals.join(' ') : undefined, file: v.file, format: v.format }, io, t, content, VERSION);
   }
   // No command: what there is to do.
   io.err(helpText(t));

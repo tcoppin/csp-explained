@@ -3,8 +3,7 @@ import type { Translate } from '@csp-explained/core/i18n';
 import type { ContentSource } from './content.ts';
 import { EXIT, type Io } from './io.ts';
 import { closeTools } from './selection.ts';
-
-const SITE = 'https://csp-explained.com';
+import { sitePage } from './site.ts';
 
 /** One tool in full: what to write after --tool, what each feature and address is, and where it comes from. */
 function toolDetails(v: Vendor, t: Translate): string {
@@ -30,7 +29,7 @@ function toolDetails(v: Vendor, t: Translate): string {
     `  ${label(t('cli.tools.use'), `csp-explained check --tool ${v.id}${example ? `:${example}` : ''}`)}`,
     `  ${label(t('cli.tools.sources'), v.sources.join(' '))}`,
     `  ${label(t('cli.tools.verified'), v.lastVerified)}${v.confidence === 'partial' ? ` (${t('cli.tools.partial')})` : ''}`,
-    `  ${label(t('cli.tools.page'), `${SITE}${t.locale === 'en' ? '' : `/${t.locale}`}/vendors/${v.id}`)}`,
+    `  ${label(t('cli.tools.page'), sitePage(t, `/vendors/${v.id}`))}`,
   );
   return out.join('\n');
 }

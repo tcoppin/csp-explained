@@ -128,7 +128,8 @@ patch. The version in each `package.json` stays at `0.0.0`: the publish workflow
 
 A new command or option of the CLI appears on the site's [/cli](https://csp-explained.com/cli) page, which lists them
 from `packages/cli/src/options.ts` with the version that added each (`SINCE`, which TypeScript makes you fill in):
-write the version its release will have, the next minor one while we're at 0.x. Its text is help's (`cli.options.*`).
+write the version its release will have, the next minor one while we're at 0.x. Its text is help's (`cli.options.*`;
+an option that means something else for one command has its own, `cli.options.<command>.<name>`).
 
 ## Structure
 

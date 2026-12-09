@@ -209,8 +209,10 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
         core from npm minutes after the core's run published it, while npm still reviews it. Since 2026-12-04 it asks
         npm every 30 s until the install document lists that core (`scripts/wait-for-package.ts`), and fails after 15
         minutes with what to do.
-  - [ ] More commands: `explain` (the three reports), `compare` (two policies), `violations` (console messages and
-        violation reports), `build` (a policy from a list of tools).
+  - [ ] More commands, one at a time: `explain` (the three reports), `compare` (two policies), `build` (a policy from a
+        list of tools).
+  - [ ] `violations` (2026-12-09): console messages done (the tool behind each, the lines to copy; fails when
+        something from the site was blocked). Next, violation reports (JSON, NDJSON, CSV), with `--own` and `--since`.
   - [ ] Read the policy from a URL. The request comes from the user's machine, not our server, but the README says it
         makes no network requests: change that sentence when it ships.
   - [x] **The CLI's documentation on the site** (2026-12-02, done 2026-12-04): `/cli` and `/fr/cli` on `GuideLayout`,

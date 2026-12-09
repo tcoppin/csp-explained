@@ -18,7 +18,10 @@ export function markdownReport(view: CheckView, t: Translate, version: string): 
 /** The result, in bold. */
 export const resultMarkdown = (result: CheckView['result']) => (result.tone === 'never' ? `**${result.text}**` : `**${MARK[result.tone]} ${plain(result.text)}**`);
 
-export const markdownFooter = (t: Translate, version: string) => ['', `<sub>${plain(t('cli.check.footer', { version }))} ${plain(t('report.security.attribution'))}</sub>`];
+/** The last line: which version wrote it, and the credit its sources ask for. */
+export const markdownFooterText = (text: string, credit: string) => `<sub>${plain(text)} ${plain(credit)}</sub>`;
+
+export const markdownFooter = (t: Translate, version: string) => ['', markdownFooterText(t('cli.check.footer', { version }), t('report.security.attribution'))];
 
 export { code as markdownCode, plain as markdownPlain };
 

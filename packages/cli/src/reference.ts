@@ -1,6 +1,6 @@
 import type { ParseArgsOptionsConfig } from 'node:util';
 import type { Locale } from '@csp-explained/core/i18n';
-import { optionName } from './help.ts';
+import { optionName, optionText } from './help.ts';
 import { cliTranslator } from './i18n.ts';
 import { COMMANDS, GLOBAL_OPTIONS, SINCE, type Command, type OptionName } from './options.ts';
 
@@ -38,12 +38,12 @@ const commandLine = (usage: string) => usage.slice(usage.indexOf('csp-explained'
 
 export function reference(locale: Locale): Reference {
   const t = cliTranslator(locale);
-  const options = (config: ParseArgsOptionsConfig): OptionReference[] =>
+  const options = (config: ParseArgsOptionsConfig, since: Record<string, string>, command?: Command): OptionReference[] =>
     Object.entries(config).map(([name, c]) => ({
       name: name as OptionName,
-      usage: optionName(t, name, c),
-      text: t(`cli.options.${name}`),
-      since: SINCE.options[name as OptionName],
+      usage: optionName(t, name, c, command),
+      text: optionText(t, name, command),
+      since: since[name]!,
     }));
   return {
     commands: (Object.keys(COMMANDS) as Command[]).map((name) => ({
@@ -51,8 +51,8 @@ export function reference(locale: Locale): Reference {
       usage: commandLine(t(`cli.usage.${name}`)),
       text: t(`cli.commands.${name}`),
       since: SINCE.commands[name],
-      options: options(COMMANDS[name]),
+      options: options(COMMANDS[name], SINCE.options[name], name),
     })),
-    global: options(GLOBAL_OPTIONS),
+    global: options(GLOBAL_OPTIONS, SINCE.global),
   };
 }

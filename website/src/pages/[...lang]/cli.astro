@@ -25,6 +25,8 @@ curl -sI https://your-site.example | csp-explained check`;
 const TOOLS = `csp-explained tools analytics
 csp-explained tools google-ads
 csp-explained check --file headers.txt --tool google-ads:conversions,country-domain=google.fr`;
+const VIOLATIONS = `csp-explained violations --file console.txt
+csp-explained violations --format json --file console.txt`;
 const CONFIG = `{
   "file": "deploy/headers.txt",
   "tools": ["google-tag-manager", "hotjar:tracking", "google-ads:conversions,country-domain=google.fr"],
@@ -82,6 +84,11 @@ const sections: { id: string; command?: (typeof commands)[number]; options: Opti
     <p><Rich t={t} msg={m('tools.intro')} /></p>
     <CodeBlock caption={t(m('tools.caption'))} code={TOOLS} />
     <p><Rich t={t} msg={m('tools.search')} /></p>
+
+    <h2>{t(m('violations.title'))}</h2>
+    <p><Rich t={t} msg={m('violations.intro')} /></p>
+    <CodeBlock caption={t(m('violations.caption'))} code={VIOLATIONS} />
+    <p><Rich t={t} msg={m('violations.result')} /></p>
 
     <h2>{t(m('fails.title'))}</h2>
     <p>{t(m('fails.intro'))}</p>

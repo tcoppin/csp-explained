@@ -2,9 +2,16 @@ import type { ParseArgsOptionsConfig } from 'node:util';
 import type { Translate } from '@csp-explained/core/i18n';
 import { COMMANDS, GLOBAL_OPTIONS, takesValue, type Command } from './options.ts';
 
+/** An option's message (`options` or `values`): the command's own wording, when it has one. */
+const optionMessage = (t: Translate, group: 'options' | 'values', name: string, command?: Command) =>
+  command && t.has(`cli.${group}.${command}.${name}`) ? t(`cli.${group}.${command}.${name}`) : t(`cli.${group}.${name}`);
+
+/** What an option does, for this command. */
+export const optionText = (t: Translate, name: string, command?: Command) => optionMessage(t, 'options', name, command);
+
 /** `-h, --help`, or `--lang <en|fr>`: how an option is typed. */
-export function optionName(t: Translate, name: string, config: ParseArgsOptionsConfig[string]): string {
-  const value = takesValue(config) ? ` <${t(`cli.values.${name}`)}>` : '';
+export function optionName(t: Translate, name: string, config: ParseArgsOptionsConfig[string], command?: Command): string {
+  const value = takesValue(config) ? ` <${optionMessage(t, 'values', name, command)}>` : '';
   return `${config.short ? `-${config.short}, ` : ''}--${name}${value}`;
 }
 
@@ -14,8 +21,8 @@ function table(rows: [string, string][]): string[] {
   return rows.map(([left, right]) => `  ${left.padEnd(width)}  ${right}`);
 }
 
-const options = (t: Translate, config: ParseArgsOptionsConfig) =>
-  table(Object.entries(config).map(([name, c]) => [optionName(t, name, c), t(`cli.options.${name}`)]));
+const options = (t: Translate, config: ParseArgsOptionsConfig, command?: Command) =>
+  table(Object.entries(config).map(([name, c]) => [optionName(t, name, c, command), optionText(t, name, command)]));
 
 /** The help of the CLI, or of one command. */
 export function helpText(t: Translate, command?: Command): string {
@@ -27,7 +34,7 @@ export function helpText(t: Translate, command?: Command): string {
       t(`cli.commands.${command}`),
       '',
       t('cli.help.options'),
-      ...options(t, { ...own, ...GLOBAL_OPTIONS }),
+      ...options(t, { ...own, ...GLOBAL_OPTIONS }, command),
       '',
     ].join('\n');
   }

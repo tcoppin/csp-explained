@@ -217,6 +217,19 @@ await step('tools: the catalogue, listed and in full', () => {
   check(one.status === 0 && one.stdout.includes('country-domain=…'), `one tool: ${JSON.stringify(one)}`);
 });
 
+await step("violations: the console's messages, with the tool behind each and the lines to copy", () => {
+  const hotjar = `Refused to load the script 'https://static.hotjar.com/c/hotjar-1.js' because it violates the following Content Security Policy directive: "script-src 'self'".`;
+  const extension = `Loading the script 'chrome-extension://abcdefghijklmnop/content.js' violates the following Content Security Policy directive: "script-src 'self'". The action has been blocked.`;
+  const piped = runWith({ input: `${extension}\n${hotjar}\n` }, 'violations');
+  check(piped.status === 1 && piped.stdout.includes('(https://csp-explained.com/vendors/hotjar)') && piped.stdout.includes("script-src 'self' https://static.hotjar.com"), `piped in: ${JSON.stringify(piped)}`);
+  const french = run('violations', hotjar, '--lang', 'fr', '--format', 'markdown');
+  check(french.status === 1 && french.stdout.includes('[Hotjar](https://csp-explained.com/fr/vendors/hotjar)'), `in French Markdown: ${JSON.stringify(french)}`);
+  const elsewhere = run('violations', extension, '--format', 'json');
+  check(elsewhere.status === 0 && (JSON.parse(elsewhere.stdout) as { items: { case: string }[] }).items[0]?.case === 'extension', `an extension only: ${JSON.stringify(elsewhere)}`);
+  const policy = run('violations', "default-src 'self'");
+  check(policy.status === 2 && policy.stdout === '' && policy.stderr.includes('csp-explained check'), `a policy instead: ${JSON.stringify(policy)}`);
+});
+
 rmSync(work, { recursive: true, force: true });
 if (problems.length > 0) process.exit(1);
 console.log(`✓ the CLI is ready${out ? `: ${tarball}` : ''}`);

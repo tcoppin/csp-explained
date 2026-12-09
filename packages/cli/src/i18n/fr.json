@@ -3,7 +3,8 @@
     "usage": {
       "main": "Utilisation : csp-explained <commande> [options]",
       "check": "Utilisation : csp-explained check [politique] [options]",
-      "tools": "Utilisation : csp-explained tools [recherche]"
+      "tools": "Utilisation : csp-explained tools [recherche]",
+      "violations": "Utilisation : csp-explained violations [messages] [options]"
     },
     "help": {
       "intro": "Vérifie une Content-Security-Policy et les outils d'un site, en langage clair. Rien de ce que vous vérifiez ne quitte votre machine.",
@@ -13,7 +14,8 @@
     },
     "commands": {
       "check": "Vérifie une politique : les outils indiqués fonctionneront-ils, et quels risques laisse-t-elle. Donnez la politique en texte, avec --file ou par un tube (curl -sI https://votre-site | csp-explained check). Échoue quand un outil est bloqué, ou sur un constat de niveau --fail-on ou plus.",
-      "tools": "Lister les outils que csp-explained connaît, par catégorie, ou ceux qu'une recherche trouve (par nom, identifiant, initiales ou catégorie). Donnez l'identifiant d'un outil pour voir ses fonctions et adresses, pour écrire --tool."
+      "tools": "Lister les outils que csp-explained connaît, par catégorie, ou ceux qu'une recherche trouve (par nom, identifiant, initiales ou catégorie). Donnez l'identifiant d'un outil pour voir ses fonctions et adresses, pour écrire --tool.",
+      "violations": "Expliquer ce que le navigateur a bloqué : ce qu'est chaque élément, l'outil derrière lui et la ligne qui l'autorise. Donnez les messages de la console en texte (entre guillemets), avec --file ou par un tube. Échoue quand quelque chose de votre site a été bloqué ou signalé ; ce qui ne vient pas de votre site, comme une extension du navigateur, ne fait pas échouer."
     },
     "options": {
       "help": "Afficher cette aide",
@@ -25,7 +27,11 @@
       "fail-on": "Échouer sur les constats de ce niveau ou plus : high (par défaut), medium, low, ou never pour n'échouer sur rien, outils bloqués compris",
       "audience": "Pour qui est le texte : developer (par défaut), simple (tout le monde) ou security",
       "config": "Lire les options dans ce fichier (par défaut, csp-explained.json dans le dossier courant, s'il existe). Les options données ici l'emportent",
-      "format": "Comment écrire le résultat : text (par défaut), json pour les scripts, markdown pour un résumé de CI ou un commentaire de pull request, ou sarif pour le code scanning de GitHub (avec --file)"
+      "format": "Comment écrire le résultat : text (par défaut), json pour les scripts, markdown pour un résumé de CI ou un commentaire de pull request, ou sarif pour le code scanning de GitHub (avec --file)",
+      "violations": {
+        "file": "Lire les messages dans ce fichier, tels que copiés depuis la console du navigateur",
+        "format": "Comment écrire le résultat : text (par défaut), json pour les scripts, ou markdown pour un résumé de CI ou un commentaire de pull request"
+      }
     },
     "values": {
       "lang": "en|fr",
@@ -35,7 +41,10 @@
       "fail-on": "high|medium|low|never",
       "audience": "developer|simple|security",
       "config": "chemin",
-      "format": "text|json|markdown|sarif"
+      "format": "text|json|markdown|sarif",
+      "violations": {
+        "format": "text|json|markdown"
+      }
     },
     "errors": {
       "usage": "{detail}\nVoir csp-explained{command} --help.",
@@ -68,7 +77,13 @@
         "tools": "Dans {path}, « tools » doit être une liste d'outils écrits comme pour --tool, comme [\"hotjar:tracking\", \"stripe\"]."
       },
       "sarifFile": "SARIF montre la politique dans son fichier : donnez-la avec --file, ou comme file dans csp-explained.json.",
-      "oneSearch": "Cherchez une chose à la fois, entre guillemets si elle contient des espaces."
+      "oneSearch": "Cherchez une chose à la fois, entre guillemets si elle contient des espaces.",
+      "violations": {
+        "twice": "Donnez les messages une seule fois : en texte ou avec --file, pas les deux.",
+        "none": "Aucun message à expliquer. Copiez-les depuis la console du navigateur, et donnez-les en texte (entre guillemets), avec --file ou par un tube.",
+        "notFound": "Ce texte ne contient aucun message de Content-Security-Policy. Copiez les messages de la console du navigateur tels quels, en entier.",
+        "policy": "C'est une politique, pas un message de la console du navigateur : vérifiez-la avec csp-explained check."
+      }
     },
     "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)",
     "check": {
@@ -133,6 +148,18 @@
       "partial": "la documentation n'a pas pu être lue en entier",
       "page": "Page",
       "more": "Fonctions et adresses d'un outil : csp-explained tools <id>."
+    },
+    "violations": {
+      "title": "Ce que le navigateur a bloqué",
+      "noHash": "Ce navigateur ne donne pas l'empreinte du code. Chrome et Firefox l'écrivent dans leur message : copiez le message depuis l'un d'eux, ou [utilisez un nonce](/nonces).",
+      "footer": "Expliqué avec csp-explained {version} (https://csp-explained.com).",
+      "result": {
+        "passed": "Réussi : rien de votre site n'a été bloqué, il n'y a donc rien à changer dans votre politique.",
+        "failed": {
+          "one": "Échec : {count} élément de votre site a été bloqué ou signalé.",
+          "other": "Échec : {count} éléments de votre site ont été bloqués ou signalés."
+        }
+      }
     }
   }
 }

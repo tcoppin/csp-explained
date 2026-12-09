@@ -510,7 +510,7 @@
         "trustedTypes": "trusted-types, require-trusted-types-for, innerHTML, DOM XSS, sanitize, eval, unsafe-eval, trusted-types-eval",
         "find": "DevTools, console, network, response headers, where is my policy, meta tag",
         "developers": "npm, library, package, API, JavaScript, TypeScript, core",
-        "cli": "command line, terminal, continuous integration, CI, nginx, Apache, Vercel, Netlify, _headers"
+        "cli": "command line, terminal, continuous integration, CI, nginx, Apache, Vercel, Netlify, _headers, console messages, violations"
       }
     }
   },
@@ -705,7 +705,7 @@
     "lead": "What this site does with a policy also runs in your terminal, your CI and your own code, as two npm packages under the MIT licence. Like the site, they make no network requests: the policies you check stay on your machine.",
     "cli": {
       "title": "The command line",
-      "intro": "`@csp-explained/cli` checks a policy and the tools your site uses, and fails a CI job when a tool would be blocked or a risk is too high. It writes text, Markdown for a pull request, JSON for scripts, or SARIF for GitHub code scanning.",
+      "intro": "`@csp-explained/cli` checks a policy and the tools your site uses, and fails a CI job when a tool would be blocked or a risk is too high. It also explains what the browser blocked, from the console's messages. It writes text, Markdown for a pull request, JSON for scripts, or SARIF for GitHub code scanning.",
       "caption": "In a terminal, with Node 22 or later",
       "more": "[How to use it, and every option](/cli)"
     },
@@ -768,7 +768,7 @@
     "title": "The csp-explained command: check a CSP in your terminal and in CI",
     "description": "Check a Content-Security-Policy and the tools your site uses from the command line, and fail a CI job when a tool would be blocked: getting started, exit codes, a config file, GitHub Actions and every option.",
     "heading": "The command line",
-    "lead": "`csp-explained` checks a policy and the tools your site uses: will each one work, and what risks does the policy leave? It runs on your machine and in CI, and sends nothing anywhere.",
+    "lead": "`csp-explained` checks a policy and the tools your site uses: will each one work, and what risks does the policy leave? It also explains what the browser blocked. It runs on your machine and in CI, and sends nothing anywhere.",
     "start": {
       "title": "Get started",
       "intro": "It needs Node 22 or later. Try it with `npx`, or add it to your project.",
@@ -789,6 +789,12 @@
       "caption": "Find a tool, see what it needs, then check with it",
       "search": "`csp-explained tools` searches the catalogue (by name, id, initials or category), and `csp-explained tools <id>` shows one tool's features and the fields of your account it can use."
     },
+    "violations": {
+      "title": "Explain what the browser blocked",
+      "intro": "When your policy blocks something, the browser console says so. Copy its messages, from Chrome, Firefox or Safari, several at once, and give them to `csp-explained violations` as text, in a file with `--file`, or through a pipe.",
+      "caption": "Explain the console's messages",
+      "result": "For each thing blocked, it says what it is, which tool in the catalogue uses it, and the safe way to allow it. Then come the lines to copy into your policy: they allow what was blocked, and nothing else. What doesn't come from your site, like a browser extension or another site that refuses to be shown in a frame, is set apart: there is nothing to change for it."
+    },
     "fails": {
       "title": "When it fails",
       "intro": "Its exit code tells your CI what happened:",
@@ -799,7 +805,7 @@
         },
         {
           "term": "`1`",
-          "definition": "A tool is blocked, or a finding is at `--fail-on` or above."
+          "definition": "`check`: a tool is blocked, or a finding is at `--fail-on` or above. `violations`: something from your site was blocked or reported."
         },
         {
           "term": "`2`",
