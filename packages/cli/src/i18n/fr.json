@@ -41,7 +41,8 @@
       "own": "Avec des rapports : un domaine de votre site (cdn-shop.net), pour que ses adresses comptent comme les vôtres. À répéter pour chaque domaine",
       "since": "Avec des rapports : ne lire que ceux reçus à partir de ce jour, comme après un changement de la politique",
       "message": "Avec --audience simple : comment écrire le message : email (par défaut), chat pour Slack ou Teams, ou ticket pour Jira ou Linear",
-      "deploy": "Avec --audience developer : dire aussi où définir la politique, écrit pour ce serveur ou cette plateforme (meta : une balise <meta>)"
+      "deploy": "Avec --audience developer : dire aussi où définir la politique, écrit pour ce serveur ou cette plateforme (meta : une balise <meta>)",
+      "url": "Lire la politique de cette page : ses en-têtes Content-Security-Policy et les balises <meta> du HTML qu'elle sert, en une requête depuis votre machine. Une balise ajoutée par son JavaScript n'est pas vue"
     },
     "values": {
       "lang": "en|fr",
@@ -58,7 +59,8 @@
       "own": "domaine",
       "since": "AAAA-MM-JJ",
       "message": "email|chat|ticket",
-      "deploy": "nginx|apache|cloudfront|netlify|vercel|express|meta"
+      "deploy": "nginx|apache|cloudfront|netlify|vercel|express|meta",
+      "url": "url"
     },
     "errors": {
       "usage": "{detail}\nVoir csp-explained{command} --help.",
@@ -107,7 +109,10 @@
         "message": "--message sert au message à l'équipe informatique : utilisez-le avec --audience simple.",
         "deploy": "--deploy sert au changement à faire : utilisez-le avec --audience developer.",
         "places": "{file} définit {count} politiques, pour différentes parties du site, et explain en lit une. Donnez-lui la politique d'une partie, ou vérifiez-les toutes avec csp-explained check --file {file}."
-      }
+      },
+      "url": "« {url} » n'est pas l'adresse d'une page. Écrivez-la en entier, comme https://boutique.example.",
+      "fetch": "Impossible de lire {url} : {detail}.",
+      "noPolicyUrl": "{url} n'envoie pas de Content-Security-Policy : aucune dans ses en-têtes, ni dans une balise <meta> du HTML qu'elle sert. Une balise ajoutée par son JavaScript n'est pas vue ici : le code pour la console de https://csp-explained.com/fr/find-my-csp la trouve dans votre navigateur."
     },
     "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)",
     "check": {
@@ -192,6 +197,21 @@
         }
       },
       "ownHint": "Si {site} est l'un de vos domaines, ajoutez --own {site} : ses adresses compteront alors comme celles de votre site, et auront leur ligne."
+    },
+    "url": {
+      "redirected": "{url} redirige vers {final} : c'est la politique de {final}.",
+      "status": "{url} a répondu par une erreur ({status}) : une page d'erreur peut envoyer d'autres en-têtes que vos pages.",
+      "ignoredMeta": {
+        "one": "Une balise <meta> Content-Security-Policy est hors du <head>, où les navigateurs l'ignorent : elle n'est pas lue.",
+        "other": "{count} balises <meta> Content-Security-Policy sont hors du <head>, où les navigateurs les ignorent : elles ne sont pas lues."
+      },
+      "reasons": {
+        "ENOTFOUND": "cette adresse n'existe pas (aucun enregistrement DNS)",
+        "ECONNREFUSED": "le serveur a refusé la connexion",
+        "ECONNRESET": "le serveur a fermé la connexion",
+        "timeout": "pas de réponse en 15 secondes",
+        "certificate": "son certificat HTTPS n'est pas valide"
+      }
     }
   }
 }

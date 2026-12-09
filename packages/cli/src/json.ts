@@ -25,6 +25,8 @@ export function jsonReport(result: CheckResult, view: CheckView, t: Translate, a
     language: t.locale,
     audience,
     origin: result.analysis.origin,
+    // Where the policy was read, when it's a page (an added field: the version stays).
+    ...(result.source.kind === 'url' && { page: { url: result.source.url, final: result.source.final, status: result.source.status, ignoredMeta: result.source.ignoredMeta } }),
     ...checkJson(result, view, t, audience),
   };
   return `${JSON.stringify(json, null, 2)}\n`;

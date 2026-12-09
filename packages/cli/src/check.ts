@@ -3,7 +3,7 @@ import { analyze, DEFAULT_ORIGIN, selectionsOf, type Analysis, type SecurityFind
 import { placeInput, readConfigFile, type Audience } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import type { ContentSource } from './content.ts';
-import { choice, readInput, type Outcome, type Source } from './input.ts';
+import { choice, pageNotes, pageOrigin, readInput, type Given, type Outcome, type Source } from './input.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools, toolErrorText } from './selection.ts';
 import { jsonReport, placesJson } from './json.ts';
@@ -44,6 +44,9 @@ export interface CheckOptions {
   file?: string;
   /** The config file's `file`: used when nothing is given on the command line or piped in. */
   configFile?: string;
+  /** `--url`, and the config file's `url`, used like its `file`. */
+  url?: string;
+  configUrl?: string;
   tool: string[];
   origin?: string;
   failOn?: string;
@@ -75,6 +78,20 @@ export function noPolicyText(t: Translate, analysis: Analysis): string {
   return violation.directive ? t('cli.errors.violation', { directive: violation.directive }) : t('cli.errors.violationUnnamed');
 }
 
+/**
+ * The policy, as `check` and `explain` read it. From a page, what was noticed about it goes to stderr, and a page
+ * without a policy is said here: its text is empty, which the parser would take for a policy without directives.
+ */
+export async function readPolicy(given: Given, io: Io, t: Translate, none: string): Promise<Outcome<{ text: string; source: Source }>> {
+  const policy = await readInput(given, io, t, { twice: t('cli.errors.twoPolicies'), none });
+  if ('error' in policy || policy.ok.source.kind !== 'url') return policy;
+  const { source } = policy.ok;
+  const notes = pageNotes(source, t);
+  if (notes.length > 0) io.err(notes.join('\n'));
+  if (policy.ok.text.trim() === '') return { error: t('cli.errors.noPolicyUrl', { url: source.final }) };
+  return policy;
+}
+
 /** `csp-explained check`: prints what it found, and gives the exit code. */
 export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: ContentSource, version: string): Promise<number> {
   const failOn = choice(t, '--fail-on', o.failOn, FAIL_LEVELS, 'high');
@@ -93,12 +110,14 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
     io.err(toolErrorText(t, tools.error));
     return EXIT.usage;
   }
-  const policy = await readInput({ text: o.policy, file: o.file, fallbackFile: o.configFile }, io, t, { twice: t('cli.errors.twoPolicies'), none: t('cli.errors.noPolicy') });
+  const policy = await readPolicy({ text: o.policy, file: o.file, url: o.url, fallbackFile: o.configFile, fallbackUrl: o.configUrl }, io, t, t('cli.errors.noPolicy'));
   if ('error' in policy) {
     io.err(policy.error);
     return EXIT.usage;
   }
   if (!('ok' in failOn && 'ok' in audience && 'ok' in format && 'ok' in origin)) return EXIT.usage;
+  // A page's own address is what 'self' stands for there, unless --origin says otherwise.
+  const self = pageOrigin(policy.ok.source, o.origin) ?? origin.ok;
 
   // Code scanning shows each result in a file: SARIF needs one.
   const { source } = policy.ok;
@@ -111,7 +130,7 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
   const sarifPath = source.kind === 'file' ? relative(io.cwd, resolve(io.cwd, source.path)) : '';
 
   // A server's or a host's configuration (nginx, Apache, _headers, vercel.json): each part of the site on its own.
-  const config = source.kind === 'text' ? undefined : readConfigFile(policy.ok.text, source.kind === 'file' ? source.path : undefined);
+  const config = source.kind === 'text' || source.kind === 'url' ? undefined : readConfigFile(policy.ok.text, source.kind === 'file' ? source.path : undefined);
   if (config) {
     const name = source.kind === 'file' ? source.path : '-';
     if (config.places.length === 0) {
@@ -119,10 +138,10 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
       return EXIT.usage;
     }
     const file = fileCheck(config, name, failOn.ok, t, (place) => {
-      const result = evaluate(analyze(placeInput(place), selections, origin.ok), source, failOn.ok);
+      const result = evaluate(analyze(placeInput(place), selections, self), source, failOn.ok);
       return { result, view: checkView(result, t, audience.ok) };
     });
-    if (format.ok === 'json') io.out(placesJson(file, origin.ok, t, audience.ok));
+    if (format.ok === 'json') io.out(placesJson(file, self, t, audience.ok));
     else if (format.ok === 'markdown') io.out(placesMarkdown(file, t, version));
     else if (format.ok === 'sarif') {
       const lineStart = (line: number) => policy.ok.text.split('\n').slice(0, line - 1).reduce((sum, l) => sum + l.length + 1, 0);
@@ -132,7 +151,7 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
     return file.passed ? EXIT.ok : EXIT.failed;
   }
 
-  const analysis = analyze(policy.ok.text, selections, origin.ok);
+  const analysis = analyze(policy.ok.text, selections, self);
   if (analysis.parsed.policies.length === 0) {
     io.err(noPolicyText(t, analysis));
     return EXIT.usage;

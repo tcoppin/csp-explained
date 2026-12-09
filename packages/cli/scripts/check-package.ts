@@ -1,4 +1,5 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -227,6 +228,39 @@ await step("explain: the site's three reports, as they are", () => {
   check(security.status === 0 && security.stdout.includes('CSP Evaluator'), `security: ${JSON.stringify(security)}`);
   const none = run('explain', policy);
   check(none.status === 2 && none.stdout === '' && none.stderr.includes('--tool'), `no tool: ${JSON.stringify(none)}`);
+});
+
+await step('--url: a page\'s headers and <meta> tags, read with Node\'s fetch', async () => {
+  // A server of its own process: the command runs synchronously, and would keep one in this process from answering.
+  const meta = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'">`;
+  const server = spawn(process.execPath, ['--input-type=module', '-e', `
+    import { createServer } from 'node:http';
+    const html = (head) => '<!doctype html><html><head>' + head + '</head><body><p>Shop</p></body></html>';
+    const server = createServer((req, res) => {
+      if (!/^csp-explained\\/[\\d.]+ /.test(req.headers['user-agent'] ?? '')) res.writeHead(400).end();
+      else if (req.url === '/') res.writeHead(200, { 'content-type': 'text/html', 'content-security-policy': "frame-ancestors 'none'" }).end(html(${JSON.stringify(meta)}));
+      else if (req.url === '/old') res.writeHead(301, { location: '/' }).end();
+      else res.writeHead(200, { 'content-type': 'text/html' }).end(html(''));
+    });
+    server.listen(0, '127.0.0.1', () => console.log(server.address().port));
+  `], { stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    const [chunk] = (await once(server.stdout, 'data')) as [Buffer];
+    const base = `http://127.0.0.1:${chunk.toString().trim()}`;
+    const read = run('check', '--url', `${base}/old`, '--tool', 'hotjar', '--format', 'json');
+    try {
+      const data = JSON.parse(read.stdout) as { origin: string; page: { final: string }; tools: { verdict: string }[] };
+      check(read.status === 1 && data.page.final === `${base}/` && data.origin === base && data.tools[0]?.verdict === 'blocked' && read.stderr.includes('redirects to'), `a page: ${JSON.stringify(read)}`);
+    } catch (e) {
+      check(false, `not JSON: ${e instanceof Error ? e.message : e}\n${read.stdout}${read.stderr}`);
+    }
+    const explained = run('explain', '--url', `${base}/`, '-t', 'hotjar', '--deploy', 'meta');
+    check(explained.status === 0 && explained.stdout.includes('<meta http-equiv="Content-Security-Policy"'), `explain: ${JSON.stringify(explained)}`);
+    const none = run('check', '--url', `${base}/plain`);
+    check(none.status === 2 && none.stderr.includes('find-my-csp'), `no policy: ${JSON.stringify(none)}`);
+  } finally {
+    server.kill();
+  }
 });
 
 await step("violations: the console's messages, with the tool behind each and the lines to copy", () => {

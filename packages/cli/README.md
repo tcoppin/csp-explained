@@ -4,7 +4,8 @@ Check a Content-Security-Policy and the tools a site uses, write the report for 
 browser blocked, in the terminal or in CI: the engine of [CSP Explained](https://csp-explained.com), with its catalogue of third-party tools and its
 plain-language explanations, in English and French.
 
-It makes no network requests and collects nothing: the policies you check stay on your machine.
+It collects nothing, and makes no network requests unless you give it a page's address with `--url`: then it makes
+one, from your machine, to that address. The policies you check stay on your machine.
 
 ```sh
 npx @csp-explained/cli check "default-src 'self'; script-src 'self'" --tool hotjar
@@ -17,14 +18,23 @@ It needs Node 22 or later. To keep it in a project: `npm install --save-dev @csp
 ## Check a policy
 
 ```sh
-# The policy as text, from a file (the policy, HTTP headers or HTML with a <meta> tag), or piped in
+# The policy as text, from a file (the policy, HTTP headers or HTML with a <meta> tag), piped in, or from a page
 csp-explained check "default-src 'self'; script-src 'self'"
 csp-explained check --file headers.txt
 curl -sI https://your-site.example | csp-explained check
+csp-explained check --url https://your-site.example
 
 # With the tools your site uses: will they work, and what to add if they won't
 csp-explained check --file headers.txt --tool google-tag-manager --tool hotjar:tracking --origin https://your-site.example
 ```
+
+### From your site's address
+
+`--url` reads the policy as a browser gets it: the `Content-Security-Policy` headers and the `<meta>` tags in the
+`<head>` of the HTML served, after redirects (it says when it followed one, or when the page answered with an error).
+`'self'` then stands for that page's origin, unless you give `--origin`. A `<meta>` tag the page's JavaScript adds
+isn't in the HTML served: the console snippet of [Find my CSP](https://csp-explained.com/find-my-csp) finds it.
+`explain` takes `--url` too, and `csp-explained.json` a `url`.
 
 ### From your server's configuration
 

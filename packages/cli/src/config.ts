@@ -10,6 +10,7 @@ export const CONFIG_FILE = 'csp-explained.json';
  */
 export interface Config {
   file?: string;
+  url?: string;
   tools?: string[];
   origin?: string;
   failOn?: string;
@@ -18,7 +19,7 @@ export interface Config {
   lang?: string;
 }
 
-const STRINGS = ['file', 'origin', 'failOn', 'audience', 'format', 'lang'] as const;
+const STRINGS = ['file', 'url', 'origin', 'failOn', 'audience', 'format', 'lang'] as const;
 const KEYS = ['$schema', ...STRINGS, 'tools'];
 
 /**

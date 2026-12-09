@@ -41,7 +41,8 @@
       "own": "With reports: a domain of your site's (cdn-shop.net), so that its addresses count as yours. Repeat it for each domain",
       "since": "With reports: read only those received from this day on, as after a change to the policy",
       "message": "With --audience simple: how to write the message: email (the default), chat for Slack or Teams, or ticket for Jira or Linear",
-      "deploy": "With --audience developer: also say where to set the policy, written for this server or platform (meta: a <meta> tag)"
+      "deploy": "With --audience developer: also say where to set the policy, written for this server or platform (meta: a <meta> tag)",
+      "url": "Read the policy from this page: its Content-Security-Policy headers and the <meta> tags of the HTML it serves, in one request from your machine. A tag its JavaScript adds isn't seen"
     },
     "values": {
       "lang": "en|fr",
@@ -58,7 +59,8 @@
       "own": "domain",
       "since": "YYYY-MM-DD",
       "message": "email|chat|ticket",
-      "deploy": "nginx|apache|cloudfront|netlify|vercel|express|meta"
+      "deploy": "nginx|apache|cloudfront|netlify|vercel|express|meta",
+      "url": "url"
     },
     "errors": {
       "usage": "{detail}\nSee csp-explained{command} --help.",
@@ -107,7 +109,10 @@
         "message": "--message is for the message to IT: use it with --audience simple.",
         "deploy": "--deploy is for the change to make: use it with --audience developer.",
         "places": "{file} sets {count} policies, for different parts of the site, and explain reads one. Give it one part's policy, or check them all with csp-explained check --file {file}."
-      }
+      },
+      "url": "\"{url}\" isn't a page's address. Write it in full, like https://shop.example.",
+      "fetch": "Couldn't read {url}: {detail}.",
+      "noPolicyUrl": "{url} sends no Content-Security-Policy: none in its headers, nor in a <meta> tag of the HTML it serves. A tag its JavaScript adds isn't seen here: the console snippet of https://csp-explained.com/find-my-csp finds it in your browser."
     },
     "credit": "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
     "check": {
@@ -192,6 +197,21 @@
         }
       },
       "ownHint": "If {site} is one of your domains, add --own {site}: its addresses then count as your site's, and get their line."
+    },
+    "url": {
+      "redirected": "{url} redirects to {final}: this is the policy of {final}.",
+      "status": "{url} answered with an error ({status}): an error page may send other headers than your pages.",
+      "ignoredMeta": {
+        "one": "A Content-Security-Policy <meta> tag is outside the <head>, where browsers ignore it: it isn't read.",
+        "other": "{count} Content-Security-Policy <meta> tags are outside the <head>, where browsers ignore them: they aren't read."
+      },
+      "reasons": {
+        "ENOTFOUND": "there is no such address (no DNS record)",
+        "ECONNREFUSED": "the server refused the connection",
+        "ECONNRESET": "the server closed the connection",
+        "timeout": "no answer within 15 seconds",
+        "certificate": "its HTTPS certificate isn't valid"
+      }
     }
   }
 }

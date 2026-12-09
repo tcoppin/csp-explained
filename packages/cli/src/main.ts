@@ -33,7 +33,7 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
   const { values, positionals } = parsed;
 
   const system = cliTranslator(localeOf(undefined, io.env)!);
-  const v = values as typeof values & { config?: string; file?: string; tool?: string[]; origin?: string; 'fail-on'?: string; audience?: string; format?: string; own?: string[]; since?: string; message?: string; deploy?: string };
+  const v = values as typeof values & { config?: string; file?: string; url?: string; tool?: string[]; origin?: string; 'fail-on'?: string; audience?: string; format?: string; own?: string[]; since?: string; message?: string; deploy?: string };
 
   // The config file is read before anything else, since it may set the language. Options given here win over it.
   let c: Config = {};
@@ -72,6 +72,8 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
         policy,
         file: v.file,
         configFile: c.file,
+        url: v.url,
+        configUrl: c.url,
         tool: v.tool ?? c.tools ?? [],
         origin: v.origin ?? c.origin,
         failOn: v['fail-on'] ?? c.failOn,
@@ -90,6 +92,8 @@ export async function main(args: string[], io: Io, content: ContentSource = pack
         policy: positionals.length > 0 ? positionals.join(' ') : undefined,
         file: v.file,
         configFile: c.file,
+        url: v.url,
+        configUrl: c.url,
         tool: v.tool ?? c.tools ?? [],
         origin: v.origin ?? c.origin,
         audience: v.audience ?? c.audience,

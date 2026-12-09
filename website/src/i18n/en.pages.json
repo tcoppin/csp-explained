@@ -510,7 +510,7 @@
         "trustedTypes": "trusted-types, require-trusted-types-for, innerHTML, DOM XSS, sanitize, eval, unsafe-eval, trusted-types-eval",
         "find": "DevTools, console, network, response headers, where is my policy, meta tag",
         "developers": "npm, library, package, API, JavaScript, TypeScript, core",
-        "cli": "command line, terminal, continuous integration, CI, nginx, Apache, Vercel, Netlify, _headers, console messages, violations, violation reports"
+        "cli": "command line, terminal, continuous integration, CI, nginx, Apache, Vercel, Netlify, _headers, console messages, violations, violation reports, URL, reports for IT"
       }
     }
   },
@@ -702,10 +702,10 @@
     "title": "CSP Explained for developers: the npm packages",
     "description": "Check Content-Security-Policies in your terminal, your CI or your own code: the command line and the library behind this site, on npm, under the MIT licence.",
     "heading": "For developers",
-    "lead": "What this site does with a policy also runs in your terminal, your CI and your own code, as two npm packages under the MIT licence. Like the site, they make no network requests: the policies you check stay on your machine.",
+    "lead": "What this site does with a policy also runs in your terminal, your CI and your own code, as two npm packages under the MIT licence. Like the site, they send the policies you check nowhere: the core makes no network requests, and the CLI makes one only when you give it a page's address with `--url`, from your machine.",
     "cli": {
       "title": "The command line",
-      "intro": "`@csp-explained/cli` checks a policy and the tools your site uses, and fails a CI job when a tool would be blocked or a risk is too high. It also explains what the browser blocked, from the console's messages or violation reports. It writes text, Markdown for a pull request, JSON for scripts, or SARIF for GitHub code scanning.",
+      "intro": "`@csp-explained/cli` checks a policy and the tools your site uses, from a file or your site's address, and fails a CI job when a tool would be blocked or a risk is too high. It writes the analyzer's reports (the change to make, the message to IT, the security review), and explains what the browser blocked, from the console's messages or violation reports. It writes text, Markdown for a pull request, JSON for scripts, or SARIF for GitHub code scanning.",
       "caption": "In a terminal, with Node 22 or later",
       "more": "[How to use it, and every option](/cli)"
     },
@@ -766,9 +766,9 @@
   },
   "cli": {
     "title": "The csp-explained command: check a CSP in your terminal and in CI",
-    "description": "Check a Content-Security-Policy and the tools your site uses from the command line, and fail a CI job when a tool would be blocked: getting started, exit codes, a config file, GitHub Actions and every option.",
+    "description": "Check a Content-Security-Policy and the tools your site uses from the command line, from a file or your site's address, and fail a CI job when a tool would be blocked. Write the reports for your team, and explain what the browser blocked: getting started, exit codes, a config file, GitHub Actions and every option.",
     "heading": "The command line",
-    "lead": "`csp-explained` checks a policy and the tools your site uses: will each one work, and what risks does the policy leave? It also writes the reports the site writes for your team, and explains what the browser blocked. It runs on your machine and in CI, and sends nothing anywhere.",
+    "lead": "`csp-explained` checks a policy and the tools your site uses: will each one work, and what risks does the policy leave? It also writes the reports the site writes for your team, and explains what the browser blocked. It runs on your machine and in CI, and sends your policies nowhere.",
     "start": {
       "title": "Get started",
       "intro": "It needs Node 22 or later. Try it with `npx`, or add it to your project.",
@@ -778,7 +778,8 @@
     },
     "check": {
       "title": "Check a policy",
-      "intro": "Give the policy as text, in a file with `--file` (the policy alone, HTTP headers, HTML with a `<meta>` tag, or your server's configuration), or through a pipe.",
+      "intro": "Give the policy as text, in a file with `--file` (the policy alone, HTTP headers, HTML with a `<meta>` tag, or your server's configuration), through a pipe, or as your site's address with `--url`.",
+      "url": "With `--url`, it makes one request, from your machine, and reads the policy as a browser gets it: the `Content-Security-Policy` headers and the `<meta>` tags in the `<head>` of the HTML served, after redirects. `'self'` then stands for that page's origin, unless you give `--origin`. A `<meta>` tag the page's JavaScript adds isn't in the HTML served: the [Find my CSP](/find-my-csp) console snippet finds it.",
       "configFiles": "From an nginx or Apache configuration (`.htaccess` too), a `_headers` file (Netlify, Cloudflare Pages) or `vercel.json`, it checks each part of the site that gets its own policy on its own, and says what the file does that one policy can't show: an nginx `location` whose own `add_header` lines drop the server's policy, a policy removed, a condition, an included file it couldn't read.",
       "caption": "Ways to give it the policy",
       "result": "For each tool, it says whether it works, and which rule blocks what it loads. Then come mistakes in how the policy is written, the security findings in plain words (from Google's CSP Evaluator), and the policy with what your tools need added."
@@ -808,7 +809,7 @@
       "codes": [
         {
           "term": "`0`",
-          "definition": "Passed."
+          "definition": "Passed. `explain` always ends with `0` once it has written its report: `check` is what fails."
         },
         {
           "term": "`1`",
@@ -823,14 +824,14 @@
     },
     "output": {
       "title": "Formats, readers and languages",
-      "text": "It writes text by default, or Markdown, JSON or SARIF with `--format`. It writes for developers by default, or for everyone or security teams with `--audience`, in English or French with `--lang`. [Every option](#reference) is listed below.",
+      "text": "`check` writes text by default, or Markdown, JSON or SARIF with `--format`; `violations` writes text, Markdown or JSON; `explain` writes its report as the site does (Markdown, or the message to IT in the format `--message` asks for). `check` and `explain` write for developers by default, or for everyone or security teams with `--audience`. Every command writes in English or French with `--lang`. [Every option](#reference) is listed below.",
       "json": "The JSON has a `version` field: it changes when a field is renamed or removed, or changes meaning."
     },
     "config": {
       "title": "A config file",
-      "intro": "`csp-explained.json`, in the folder where the command runs (or the file given with `--config`), holds the options, so the command stays short in CI.",
+      "intro": "`csp-explained.json`, in the folder where the command runs (or the file given with `--config`), holds the options of `check`, so the command stays short in CI. `explain` reads the ones it has too.",
       "caption": "csp-explained.json",
-      "rules": "`file` is read from the config file's folder. Options given on the command line win over it, and so does a policy given as text, with `--file`, or through a pipe."
+      "rules": "`file` is read from the config file's folder. To check the site as it is online instead, give its address as `url`. Options given on the command line win over it, and so does a policy given as text, with `--file` or `--url`, or through a pipe."
     },
     "ci": {
       "title": "In GitHub Actions",
