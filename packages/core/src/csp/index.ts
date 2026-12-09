@@ -16,6 +16,8 @@ export type { HashKind, InlineBlock, InlineHash, InlineKind } from './hash.ts';
 export { checkResource, ignoredSources, sourceApplies } from './matcher.ts';
 export type { MatchResult, Verdict } from './matcher.ts';
 export type { Audience, Directive, IssueCode, ParseIssue, ParseResult, Policy, PolicyOrigin, SourceExpression, Span } from './model.ts';
+export { pageInput } from './page.ts';
+export type { PageInput } from './page.ts';
 export { classify, distinctIssues, issueLevel, issuesAt, parse, parseHostSource, withoutQuery } from './parser.ts';
 export { buildPatches } from './patch.ts';
 export type { DirectiveChange, PolicyPatch } from './patch.ts';
