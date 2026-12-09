@@ -56,6 +56,32 @@ describe('evaluateSecurity', () => {
   });
 });
 
+describe('several policies', () => {
+  const missing = (input: string) =>
+    evaluateSecurity(parse(input))
+      .filter((f) => f.id === 'missing-directives')
+      .map((f) => `${f.policyIndex} ${f.directive}`)
+      .sort();
+
+  it("doesn't count a rule as missing from one policy when another policy of the same kind sets it", () => {
+    // Our own site: the header sets what a <meta> tag can't, the tag sets the rest. Scripts are restricted.
+    const site = `Content-Security-Policy: frame-ancestors 'none'
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'">`;
+    expect(missing(site)).toEqual([]);
+    // Alone, the header's policy leaves them open.
+    expect(missing("Content-Security-Policy: frame-ancestors 'none'")).toEqual(['0 object-src', '0 script-src']);
+    // Another policy's default-src covers them too.
+    expect(missing("Content-Security-Policy: frame-ancestors 'none', default-src 'self'")).toEqual([]);
+  });
+
+  it('keeps them when the only policy that sets the rule is report-only: it blocks nothing', () => {
+    const input = "Content-Security-Policy: frame-ancestors 'none'\nContent-Security-Policy-Report-Only: script-src 'self'; object-src 'none'; base-uri 'none'";
+    expect(missing(input)).toEqual(['0 object-src', '0 script-src']);
+    // Two report-only policies cover each other.
+    expect(missing(input.replace('Content-Security-Policy:', 'Content-Security-Policy-Report-Only:'))).toEqual([]);
+  });
+});
+
 describe('CDNs anyone can publish to', () => {
   const bypass = (policy: string) => evaluateSecurity(parse(policy)).filter((f) => f.id === 'script-allowlist-bypass' && f.value !== "'self'");
 

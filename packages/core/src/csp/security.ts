@@ -4,6 +4,7 @@ import { Finding, Severity, Type } from 'csp_evaluator/dist/finding.js';
 import { CspParser } from 'csp_evaluator/dist/parser.js';
 import { changedHandsOf } from './changed-hands.ts';
 import { directiveInfo, KEYWORDS } from './directives.ts';
+import { resolve } from './fallback.ts';
 import { invalidIdnLabel } from './idn.ts';
 import type { ParseResult, Policy } from './model.ts';
 import { parseHostSource } from './parser.ts';
@@ -217,5 +218,16 @@ export function evaluateSecurity(parsed: Pick<ParseResult, 'policies'>): Securit
       });
     }
   });
-  return findings.sort((a, b) => ORDER[a.level] - ORDER[b.level] || Number(a.maybe) - Number(b.maybe));
+  return findings.filter((f) => !coveredElsewhere(f, parsed.policies)).sort((a, b) => ORDER[a.level] - ORDER[b.level] || Number(a.maybe) - Number(b.maybe));
+}
+
+/**
+ * A rule one policy lacks (no `script-src` and no `default-src`, no `base-uri`…) that another policy sets: the browser
+ * enforces every policy, so the other one's rule restricts what this one leaves open. Enforced policies cover each
+ * other, and so do report-only ones; a report-only rule covers nothing in an enforced policy. How strict the other
+ * rule is, is that policy's own finding.
+ */
+function coveredElsewhere(f: SecurityFinding, policies: Policy[]): boolean {
+  if (f.id !== 'missing-directives') return false;
+  return policies.some((p, i) => i !== f.policyIndex && p.reportOnly === f.reportOnly && resolve(p, f.directive).governing !== undefined);
 }
