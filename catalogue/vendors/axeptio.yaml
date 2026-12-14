@@ -4,17 +4,17 @@ category: consent
 website: https://www.axeptio.eu
 sources:
   - https://support.axeptio.eu/en/articles/273997-axeptio-csp-configuration
-lastVerified: 2026-10-29
+lastVerified: 2026-12-14
 confidence: verified
 nonce:
   supported: true
   how: >-
-    Use 'strict-dynamic' and a per-response nonce in script-src, and pass the same nonce to the widget
-    through axeptioSettings.
+    Put a per-response nonce and 'strict-dynamic' in script-src and the same nonce in style-src, and pass it to the
+    widget through axeptioSettings. Style attributes still need style-src-attr 'unsafe-inline'.
 notes: >-
-  Follows the article's "absolute minimum" list for granular policies. The article also suggests a wider
-  pattern (https://*.axept.io in script-src, 'unsafe-inline' in default-src). Its lists spell the video host
-  both axeptio-video.imgix.net and axeptio-videos.imgix.net, so both are listed.
+  Follows the article's most restrictive template. The article also offers a wider one (https://*.axept.io in
+  script-src and img-src). Don't allow https://fonts.googleapis.com for Axeptio: when fonts.axept.io is blocked, the
+  widget falls back to Google Fonts, which receives your visitors' IP addresses before they consent.
 features:
   - id: widget
     label: Consent widget
@@ -26,15 +26,33 @@ features:
       - type: inline-script
         sources: ["'unsafe-inline'"]
         reason: The widget is started by an inline script (not needed with a nonce).
+      - type: style
+        sources: [https://fonts.axept.io]
+        reason: Loads the stylesheet of the widget's fonts.
+      - type: inline-style
+        sources: ["'unsafe-inline'"]
+        reason: The widget writes its styles into the page (not needed with a nonce).
+      - type: style-attr
+        sources: ["'unsafe-inline'"]
+        reason: The widget sets style attributes on some elements, which a nonce can't cover.
       - type: connect
-        sources: [https://*.axept.io, https://*.axeptio.eu, https://*.axeptio.tech]
-        reason: Talks to Axeptio's servers.
+        sources: [https://*.axept.io, https://*.axeptio.eu, https://*.axeptio.tech, https://axeptio.imgix.net]
+        reason: Loads your project's settings and the widget's illustrations, and records consent.
       - type: img
-        sources: [https://axeptio.imgix.net, https://favicons.axept.io, https://*.gstatic.com]
-        reason: Widget images.
+        sources: [https://axeptio.imgix.net, https://favicons.axept.io]
+        reason: Widget images and service logos.
       - type: font
         sources: [https://fonts.axept.io]
         reason: Widget fonts.
       - type: media
-        sources: [https://axeptio-video.imgix.net, https://axeptio-videos.imgix.net]
+        sources: [https://axeptio-videos.imgix.net, https://axeptio.imgix.net]
         reason: Videos shown in the widget.
+  - id: gtm-location
+    label: Configuration by visitor location (Tag Manager template)
+    description: >-
+      Only with the option that picks the configuration from the visitor's location in Axeptio's Google Tag Manager
+      template. Tag Manager has its own requirements: add it too.
+    requirements:
+      - type: script
+        sources: [https://headless-api.axeptio.tech]
+        reason: Loads the script that picks the configuration before the widget.
