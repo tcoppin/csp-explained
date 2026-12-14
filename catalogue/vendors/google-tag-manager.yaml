@@ -4,13 +4,14 @@ category: tag-management
 website: https://tagmanager.google.com
 sources:
   - https://developers.google.com/tag-platform/security/guides/csp
-lastVerified: 2026-11-16
+lastVerified: 2026-12-14
 confidence: verified
 nonce:
   supported: true
   how: >-
-    Add a per-response nonce to script-src-elem and use Google's nonce-aware container snippet.
-    Tag Manager then passes the nonce on to every script it adds, so 'unsafe-inline' is not needed.
+    Add a per-response nonce to script-src-elem and put it on both tags of Google's container snippet (the gtm.js
+    script and the inline dataLayer script). Tag Manager then passes the nonce on to every script it adds, so
+    'unsafe-inline' is not needed, and it works with 'strict-dynamic'.
 notes: >-
   Google discourages the 'unsafe-inline' fallback. Tags fired by the container (analytics, ads, …)
   have their own requirements: check those vendors too.
