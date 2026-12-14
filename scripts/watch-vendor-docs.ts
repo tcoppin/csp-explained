@@ -54,6 +54,13 @@ export async function fetchTokens(url: string, get: typeof fetch = fetch): Promi
   }
 }
 
+/**
+ * A page that had CSP content and now has none was most likely not served whole (an error or a bot check answered
+ * with 200): reading it as every token removed would ask to review the tool for nothing.
+ */
+export const emptied = (before: string[] | undefined, tokens: string[] | Error): boolean =>
+  !(tokens instanceof Error) && tokens.length === 0 && (before?.length ?? 0) > 0;
+
 /** The pages to read for a tool: each source, or the address its `watch` gives for it (snapshots are kept by that one). */
 export const watchedPages = (vendor: Pick<Vendor, 'sources' | 'watch'>) =>
   vendor.sources.map((source) => ({ source, read: vendor.watch?.[source] ?? source }));
@@ -88,7 +95,8 @@ async function main() {
   for (const file of readdirSync(VENDORS).filter((f) => f.endsWith('.yaml')).sort()) {
     const vendor = parseVendor(readFileSync(join(VENDORS, file), 'utf8'));
     for (const { source, read: url } of watchedPages(vendor)) {
-      const tokens = await fetchTokens(url);
+      const fetched = await fetchTokens(url);
+      const tokens = emptied(previous[url], fetched) ? new Error('no CSP content in the page') : fetched;
       read[url] = tokens;
       const where = url === source ? url : `${source} (read from ${url})`;
       if (tokens instanceof Error) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractTokens, fetchTokens, nextSnapshots, watchedPages } from './watch-vendor-docs';
+import { emptied, extractTokens, fetchTokens, nextSnapshots, watchedPages } from './watch-vendor-docs';
 
 describe('fetchTokens', () => {
   it('asks for the English page, so a translation never reads as a documentation change', async () => {
@@ -47,6 +47,16 @@ describe('watchedPages', () => {
       { source: 'https://docs.example/b/', read: 'https://docs.example/b/' },
     ]);
     expect(watchedPages({ sources: ['https://docs.example/c/'] })).toEqual([{ source: 'https://docs.example/c/', read: 'https://docs.example/c/' }]);
+  });
+});
+
+describe('emptied', () => {
+  it('flags a page whose CSP content vanished, not one that never had any or that failed', () => {
+    expect(emptied(['script-src', 'cdn.vendor.com'], [])).toBe(true);
+    expect(emptied([], [])).toBe(false);
+    expect(emptied(undefined, [])).toBe(false);
+    expect(emptied(['script-src'], ['script-src'])).toBe(false);
+    expect(emptied(['script-src'], new Error('HTTP 403'))).toBe(false);
   });
 });
 
