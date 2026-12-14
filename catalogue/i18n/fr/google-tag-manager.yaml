@@ -3,8 +3,8 @@
 
 nonce:
   how:
-    # Add a per-response nonce to script-src-elem and use Google's nonce-aware container snippet. Tag Manager then passes the nonce on to every script it adds, so 'unsafe-inline' is not needed.
-    { en: 3251c11d, text: "Ajoutez un nonce propre à chaque réponse dans script-src-elem et utilisez le snippet de conteneur de Google compatible avec les nonces. Tag Manager transmet alors le nonce à chaque script qu'il ajoute : 'unsafe-inline' n'est plus nécessaire." }
+    # Add a per-response nonce to script-src-elem and put it on both tags of Google's container snippet (the gtm.js script and the inline dataLayer script). Tag Manager then passes the nonce on to every script it adds, so 'unsafe-inline' is not needed, and it works with 'strict-dynamic'.
+    { en: 704564dc, text: "Ajoutez un nonce propre à chaque réponse dans script-src-elem et mettez-le sur les deux balises du snippet de conteneur de Google (le script gtm.js et le script dataLayer dans la page). Tag Manager transmet alors le nonce à chaque script qu'il ajoute : 'unsafe-inline' n'est plus nécessaire, et cela fonctionne avec 'strict-dynamic'." }
 notes:
   # Google discourages the 'unsafe-inline' fallback. Tags fired by the container (analytics, ads, …) have their own requirements: check those vendors too.
   { en: 736dabcf, text: "Google déconseille de se rabattre sur 'unsafe-inline'. Les balises déclenchées par le conteneur (mesure d'audience, publicité…) ont leurs propres besoins : vérifiez aussi ces éditeurs." }
