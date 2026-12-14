@@ -4,6 +4,9 @@ category: experimentation
 website: https://www.kameleoon.com
 sources:
   - https://docs.kameleoon.com/developer-docs/web-experimentation/implementation-and-deployment/standard-implementation
+# The page also carries the site's own data (menus, images, links): its Markdown copy keeps only the article.
+watch:
+  https://docs.kameleoon.com/developer-docs/web-experimentation/implementation-and-deployment/standard-implementation: https://docs.kameleoon.com/developer-docs/web-experimentation/implementation-and-deployment/standard-implementation.md
 lastVerified: 2026-12-08
 confidence: verified
 notes: >-
