@@ -3,11 +3,11 @@
 
 nonce:
   how:
-    # Use 'strict-dynamic' and a per-response nonce in script-src, and pass the same nonce to the widget through axeptioSettings.
-    { en: 5fe08565, text: "Utilisez 'strict-dynamic' et un nonce propre à chaque réponse dans script-src, et transmettez le même nonce au widget via axeptioSettings." }
+    # Put a per-response nonce and 'strict-dynamic' in script-src and the same nonce in style-src, and pass it to the widget through axeptioSettings. Style attributes still need style-src-attr 'unsafe-inline'.
+    { en: 39fdc81b, text: "Mettez un nonce propre à chaque réponse et 'strict-dynamic' dans script-src, le même nonce dans style-src, et transmettez-le au widget via axeptioSettings. Les attributs style demandent toujours style-src-attr 'unsafe-inline'." }
 notes:
-  # Follows the article's "absolute minimum" list for granular policies. The article also suggests a wider pattern (https://*.axept.io in script-src, 'unsafe-inline' in default-src). Its lists spell the video host both axeptio-video.imgix.net and axeptio-videos.imgix.net, so both are listed.
-  { en: 0bef7110, text: "Suit la liste « minimum absolu » de l'article pour les politiques détaillées. L'article propose aussi un modèle plus large (https://*.axept.io dans script-src, 'unsafe-inline' dans default-src). Ses listes écrivent l'hôte des vidéos à la fois axeptio-video.imgix.net et axeptio-videos.imgix.net : les deux sont listés." }
+  # Follows the article's most restrictive template. The article also offers a wider one (https://*.axept.io in script-src and img-src). Don't allow https://fonts.googleapis.com for Axeptio: when fonts.axept.io is blocked, the widget falls back to Google Fonts, which receives your visitors' IP addresses before they consent.
+  { en: e9e7f187, text: "Suit le modèle le plus restrictif de l'article. L'article en propose aussi un plus large (https://*.axept.io dans script-src et img-src). N'autorisez pas https://fonts.googleapis.com pour Axeptio : quand fonts.axept.io est bloqué, le widget se replie sur Google Fonts, qui reçoit l'adresse IP de vos visiteurs avant leur consentement." }
 features:
   widget:
     label:
@@ -21,14 +21,34 @@ features:
         # The widget is started by an inline script (not needed with a nonce).
         { en: 13db208a, text: "Le widget est lancé par un script dans la page (inutile avec un nonce)." }
       connect:
-        # Talks to Axeptio's servers.
-        { en: 47fbe801, text: "Échange avec les serveurs d'Axeptio." }
+        # Loads your project's settings and the widget's illustrations, and records consent.
+        { en: 54b051ed, text: "Charge les réglages de votre projet et les illustrations du widget, et enregistre le consentement." }
       img:
-        # Widget images.
-        { en: 9428ab41, text: "Images du widget." }
+        # Widget images and service logos.
+        { en: 023967ed, text: "Images du widget et logos des services." }
       font:
         # Widget fonts.
         { en: e8ce2d02, text: "Polices du widget." }
       media:
         # Videos shown in the widget.
         { en: eccfb2c1, text: "Vidéos affichées dans le widget." }
+      style:
+        # Loads the stylesheet of the widget's fonts.
+        { en: c022a7e9, text: "Charge la feuille de style des polices du widget." }
+      inline-style:
+        # The widget writes its styles into the page (not needed with a nonce).
+        { en: c12ebce6, text: "Le widget écrit ses styles dans la page (inutile avec un nonce)." }
+      style-attr:
+        # The widget sets style attributes on some elements, which a nonce can't cover.
+        { en: dccfd3df, text: "Le widget pose des attributs style sur certains éléments, qu'un nonce ne peut pas couvrir." }
+  gtm-location:
+    description:
+      # Only with the option that picks the configuration from the visitor's location in Axeptio's Google Tag Manager template. Tag Manager has its own requirements: add it too.
+      { en: 979c7145, text: "Seulement avec l'option du modèle Google Tag Manager d'Axeptio qui choisit la configuration selon la localisation du visiteur. Tag Manager a ses propres besoins : ajoutez-le aussi." }
+    label:
+      # Configuration by visitor location (Tag Manager template)
+      { en: d4a65826, text: "Configuration selon la localisation (modèle Tag Manager)" }
+    reasons:
+      script:
+        # Loads the script that picks the configuration before the widget.
+        { en: "66782663", text: "Charge le script qui choisit la configuration avant le widget." }
