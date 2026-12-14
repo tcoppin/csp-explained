@@ -4,12 +4,12 @@ category: monitoring
 website: https://www.datadoghq.com
 sources:
   - https://docs.datadoghq.com/integrations/content_security_policy_logs/
-  - https://docs.datadoghq.com/real_user_monitoring/
+  - https://docs.datadoghq.com/real_user_monitoring/guide/proxy-rum-data/
 # These pages fill in the intake addresses with a script: Datadog's Markdown copies name them all.
 watch:
   https://docs.datadoghq.com/integrations/content_security_policy_logs/: https://docs.datadoghq.com/integrations/content_security_policy_logs.md
-  https://docs.datadoghq.com/real_user_monitoring/: https://docs.datadoghq.com/real_user_monitoring.md
-lastVerified: 2026-12-08
+  https://docs.datadoghq.com/real_user_monitoring/guide/proxy-rum-data/: https://docs.datadoghq.com/real_user_monitoring/guide/proxy-rum-data.md
+lastVerified: 2026-12-14
 confidence: verified
 notes: >-
   The worker can also be hosted on your own site (workerUrl option) instead of allowing blob:. For a site in
