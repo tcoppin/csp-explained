@@ -5,7 +5,7 @@ website: https://www.cookiebot.com
 sources:
   - https://support.cookiebot.com/hc/en-us/articles/360018907220
   - https://www.cookiebot.com/en/developer/
-lastVerified: 2026-12-08
+lastVerified: 2026-12-14
 confidence: verified
 nonce:
   supported: true
