@@ -11,7 +11,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Each job asks for what it needs; only the deploy job can get AWS credentials.
+# Each job asks for what it needs; only the deploy job can get AWS credentials, and only the release job can write
+# here. Neither installs anything.
 permissions:
   contents: read
 
@@ -71,9 +72,60 @@ jobs:
             echo "site=false" >> "$GITHUB_OUTPUT"
           fi
 
-  deploy:
+  # Builds the site, and works out the release, in jobs that can write nothing: installing runs the dependencies'
+  # scripts, which must never run next to AWS credentials or a token that can push.
+  build:
     needs: changes
     if: needs.changes.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --immutable
+      - run: yarn build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: website/dist
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  version:
+    needs: changes
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --immutable
+      - id: next
+        run: echo "version=$(yarn tsx scripts/release.ts next notes.md)" >> "$GITHUB_OUTPUT"
+      - if: steps.next.outputs.version != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-notes
+          path: notes.md
+          if-no-files-found: error
+
+  # Waits for approval (the environment's protection rule). It installs nothing and runs none of the site's code: it
+  # uploads the build the job above made.
+  deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment: production
     permissions:
@@ -81,25 +133,20 @@ jobs:
       id-token: write # GitHub OIDC → short-lived AWS credentials
       statuses: write # marks the deployed commit, for the next run's comparison
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: yarn
-      - run: yarn install --immutable
-      - run: yarn build
+          name: site
+          path: website/dist
+      # The syncs below delete what isn't in the build: never run them on a missing or partial one.
+      - name: Check that the build is there
+        run: |
+          for needed in website/dist/index.html website/dist/_astro website/dist/.well-known; do
+            test -e "$needed" || { echo "::error::$needed is missing: nothing was uploaded"; exit 1; }
+          done
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
-      # The syncs below delete what isn't in the build: never run them on a missing or partial one.
-      - name: Check that the build is there
-        run: |
-          for needed in website/dist/index.html website/dist/_astro; do
-            test -e "$needed" || { echo "::error::$needed is missing: nothing was uploaded"; exit 1; }
-          done
       - name: Upload fingerprinted assets (cached for a year)
         run: aws s3 sync website/dist/_astro "s3://${{ vars.SITE_BUCKET }}/_astro" --cache-control "public, max-age=31536000, immutable"
       - name: Upload pages and other files (short cache)
@@ -116,12 +163,13 @@ jobs:
 
   # Once the site is live (or had nothing to deploy): if the commits since the last tag call for a release
   # (feat, fix, breaking change), tag the commit and publish the GitHub release. Versions come from commit
-  # titles (scripts/release.ts). Not after a failed or rejected deploy.
+  # titles (scripts/release.ts, run by the version job). Not after a failed or rejected deploy. It installs nothing.
   release:
-    needs: [changes, deploy]
+    needs: [changes, build, deploy, version]
     if: >-
-      always() && needs.changes.result == 'success' &&
-      (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')
+      always() && needs.changes.result == 'success' && needs.version.result == 'success' &&
+      needs.version.outputs.version != '' &&
+      (needs.deploy.result == 'success' || (needs.build.result == 'skipped' && needs.deploy.result == 'skipped'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -129,21 +177,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          fetch-depth: 0
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          node-version: 24
-          cache: yarn
-      - run: yarn install --immutable
-      - name: Tag and publish the release, if one is due
+          name: site-notes
+      - name: Tag and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.version.outputs.version }}
         run: |
-          version=$(yarn tsx scripts/release.ts next notes.md)
-          if [ -z "$version" ]; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "v$version" -m "v$version"
-          git push origin "v$version"
-          gh release create "v$version" --verify-tag --title "v$version" --notes-file notes.md --latest
+          git tag -a "$TAG" -m "$TAG"
+          git push origin "$TAG"
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md --latest
           cat notes.md >> "$GITHUB_STEP_SUMMARY"
