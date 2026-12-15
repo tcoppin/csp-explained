@@ -121,6 +121,32 @@ describe('parse', () => {
     ]);
   });
 
+  it('reads a header whose policy goes on over the next lines, as documentation and wrapped copies write it', () => {
+    const wrapped = "Content-Security-Policy: default-src 'self';\n  script-src 'self' 'unsafe-inline' https://unpkg.com;\nimg-src *";
+    for (const input of [wrapped, wrapped.replace(/\n/g, '\r\n'), `HTTP/2 200\n${wrapped}\ncontent-type: text/html\n\n<!doctype html>`]) {
+      const { policies } = parse(input);
+      expect(policies, input).toHaveLength(1);
+      expect(policies[0]!.directives.map((d) => d.name), input).toEqual(['default-src', 'script-src', 'img-src']);
+      // The text is what was written, so it can still be found in the input.
+      expect(input.replace(/\r/g, '')).toContain(policies[0]!.text.replace(/\r/g, ''));
+    }
+    // A directive written with a colon is still the policy's, not another header.
+    expect(parse("Content-Security-Policy: default-src 'self';\nscript-src: 'self'").policies[0]!.directives).toHaveLength(2);
+  });
+
+  it('ends a header at the next header, a blank line, a tag or an error message', () => {
+    const ends = [
+      'content-type: text/html',
+      '',
+      `<meta http-equiv="Content-Security-Policy" content="img-src 'self'">`,
+      `Refused to load the script because it violates the following Content Security Policy directive: "script-src 'self'".`,
+    ];
+    for (const end of ends) {
+      const { policies } = parse(`Content-Security-Policy: script-src 'self'\n${end}\nimg-src *`);
+      expect(policies[0]!.text, end).toBe("script-src 'self'");
+    }
+  });
+
   it('splits comma separated policies', () => {
     expect(parse("default-src 'self', img-src *").policies).toHaveLength(2);
   });
