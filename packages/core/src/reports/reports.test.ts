@@ -7,7 +7,7 @@ import { parseVendor } from '../loader/schema.ts';
 import { CHANGED_HANDS } from '../csp/changed-hands.ts';
 import { parse } from '../csp/parser.ts';
 import { evaluateSecurity, findingKey, type SecurityFinding } from '../csp/security.ts';
-import { deploySnippet, developerReport, headersBesideMeta, metaBesideHeaders, policyDiff } from './developer.ts';
+import { deploySnippet, developerReport, headersBesideMeta, metaBesideHeaders, policyDiff, TARGETS } from './developer.ts';
 import { findingText, risksToCheck, riskText, securityReport, suggestsStrictPolicy, summaryLine, toolNote } from './security.ts';
 import { itRequest } from './simple.ts';
 
@@ -169,6 +169,19 @@ describe('developer report', () => {
       expect(diff).toContain('# policy 1: Content-Security-Policy-Report-Only');
       expect(diff).toContain('# policy 2: <meta> tag');
     });
+  });
+
+  it('writes a policy pasted over several lines on one line: a header, and the line of a server config, holds no break', () => {
+    const wrapped = "default-src 'self';\n  script-src 'self'\r\n    https://a.example;\n\timg-src *";
+    const one = "default-src 'self'; script-src 'self' https://a.example; img-src *";
+    for (const input of [wrapped, `Content-Security-Policy: ${wrapped}`, `<meta http-equiv="Content-Security-Policy" content="${wrapped}">`]) {
+      const a = analyze(input, []);
+      for (const target of TARGETS) expect(deploySnippet(a, target), `${target}: ${input}`).not.toMatch(/'self';?[\r\n]|\\n/);
+      expect(deploySnippet(a, 'nginx')).toBe(`add_header Content-Security-Policy "${one}" always;`);
+      expect(deploySnippet(a, 'netlify')).toBe(`/*\n  Content-Security-Policy: ${one}`);
+      expect(JSON.parse(deploySnippet(a, 'vercel')).headers[0].headers[0].value).toBe(one);
+      expect(deploySnippet(a, 'meta')).toBe(`<meta http-equiv="Content-Security-Policy" content="${one}">`);
+    }
   });
 
   it('escapes quotes in the policy inside quoted snippets', () => {

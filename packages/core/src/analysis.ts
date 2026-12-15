@@ -85,11 +85,17 @@ export interface PatchedPolicy {
   changed: boolean;
 }
 
-/** The patched version of every policy (unchanged ones included), in order. */
+/**
+ * A policy on one line: a line break in it separates values like a space, but a header can't hold one, and nginx or
+ * Apache read it as the end of the line in their configuration.
+ */
+const oneLine = (policy: string) => policy.replace(/[ \t]*[\r\n]+\s*/g, ' ');
+
+/** The patched version of every policy (unchanged ones included), in order, each on one line. */
 export function patchedPolicies(a: Analysis): PatchedPolicy[] {
   return a.parsed.policies.map((p, i) => {
     const patch = a.patches.find((x) => x.policyIndex === i);
-    return { text: patch?.after ?? p.text, reportOnly: p.reportOnly, origin: p.origin, changed: patch !== undefined };
+    return { text: oneLine(patch?.after ?? p.text), reportOnly: p.reportOnly, origin: p.origin, changed: patch !== undefined };
   });
 }
 
