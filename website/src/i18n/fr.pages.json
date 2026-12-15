@@ -197,12 +197,14 @@
       "caption": "À lancer dans un terminal, avec l'adresse de votre site",
       "whereQuestion": "Où la politique est-elle configurée en général ?",
       "where": [
-        "**Serveur web :** nginx (`add_header`), Apache (`Header set`), IIS (`web.config`).",
+        "**Serveur web :** nginx (`add_header`), Apache (`Header set`), IIS (`web.config`). L'outil en ligne de commande ci-dessous vérifie lui-même un fichier nginx ou Apache, avec `--file`.",
         "**CDN ou edge :** response headers policies CloudFront, Transform Rules Cloudflare, Fastly, Akamai.",
         "**Framework :** helmet (Express), `headers()` de Next.js, Django CSP, Spring Security, `content_security_policy` de Rails.",
         "**Hébergement :** `_headers` chez Netlify, `vercel.json` chez Vercel.",
         "**Gabarit HTML ou plugin de CMS** pour les politiques en `<meta>`."
-      ]
+      ],
+      "cli": "**Ou vérifiez-la depuis votre terminal.** La commande `csp-explained` lit la politique à l'adresse de votre site, l'explique et dit si vos outils fonctionneront : rien de ce que vous vérifiez ne quitte votre machine. Elle peut aussi faire échouer un job de CI quand un changement bloquerait un outil. Voir [comment l'utiliser](/cli).",
+      "cliCaption": "À lancer dans un terminal, avec Node 22 ou plus récent et l'adresse de votre site"
     },
     "errors": {
       "title": "Lire un message d'erreur",
