@@ -11,6 +11,16 @@ test("the find-my-csp snippet's \"no policy\" answer points to the builder", asy
   await expect(page).toHaveURL(/\/build$/);
 });
 
+test('HTML without a policy says so, and points to the headers, where most sites send theirs', async ({ page }) => {
+  await openAnalyzer(page);
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill('<!doctype html>\n<html><head><title>Shop</title></head><body></body></html>');
+  await expect(page.locator('.issue')).toContainText('This HTML has no policy in a <meta> tag.');
+  await expect(page.locator('.policy')).toHaveCount(0);
+  await expect(page.getByText("isn't a CSP directive")).toHaveCount(0);
+  await page.locator('.issue').getByRole('link', { name: 'Find your policy in the headers' }).click();
+  await expect(page).toHaveURL(/\/find-my-csp$/);
+});
+
 test('guides list their sections, jump to them, and say what to read next', async ({ page, isMobile }) => {
   const errors = watchErrors(page);
   await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });

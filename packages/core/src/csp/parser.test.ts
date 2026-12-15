@@ -239,6 +239,17 @@ describe('parse', () => {
     }
   });
 
+  it('finds no policy in HTML without a CSP <meta> tag, instead of reading the HTML as one', () => {
+    for (const input of ['<!doctype html>\n<html><head><title>Shop</title></head><body><p>Hi, there</p></body></html>', '<html></html>', '  <div>x</div>', '<meta http-equiv="refresh" content="0; url=/a">']) {
+      const result = parse(input);
+      expect(result.policies, input).toEqual([]);
+      expect(result.issues.map((i) => i.code), input).toEqual(['empty-input', 'no-policy-found', 'html-without-policy']);
+    }
+    // With a policy, it is read as before; a policy starting with a word isn't HTML.
+    expect(parse(`<html><head><meta http-equiv="Content-Security-Policy" content="img-src 'self'"></head></html>`).policies).toHaveLength(1);
+    expect(parse("img-src 'self' <x>").policies).toHaveLength(1);
+  });
+
   it('still reads the policy in response headers', () => {
     const result = parse("HTTP/2 200\r\ncache-control: no-cache, private\r\ncontent-security-policy: script-src 'self'\r\n");
     expect(result.policies).toHaveLength(1);

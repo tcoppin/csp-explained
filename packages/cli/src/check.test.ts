@@ -3,6 +3,7 @@ import { LOCALES, translator } from '@csp-explained/core/i18n';
 import { yamlContent } from '../scripts/content.ts';
 import { AUDIENCES } from './check.ts';
 import { memoryIo } from './io.ts';
+import { cliTranslator } from './i18n.ts';
 import { main } from './main.ts';
 import { pickTools } from './selection.ts';
 
@@ -19,6 +20,14 @@ const STRICT = "default-src 'self'; script-src 'self' 'nonce-abcdefgh12345678' '
 const OPEN = "default-src 'self'; script-src 'self' 'unsafe-inline'";
 
 describe('csp-explained check', () => {
+  it('says when the HTML it was given has no policy, instead of checking the HTML as one', async () => {
+    const html = '<!doctype html>\n<html><head><title>Shop</title></head><body></body></html>';
+    const { code, stdout, stderr } = await check(['--file', 'index.html'], { files: { '/project/index.html': html } });
+    expect(code).toBe(2);
+    expect(stdout).toBe('');
+    expect(stderr).toContain(cliTranslator('en')('cli.errors.noPolicyHtml'));
+  });
+
   it('fails on a blocked tool, says which and why, and gives the change that makes it work', async () => {
     const { code, stdout, stderr } = await check([STRICT, '--tool', 'hotjar'], { env: {} });
     expect(code).toBe(1);

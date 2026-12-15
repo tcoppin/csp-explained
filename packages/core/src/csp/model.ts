@@ -58,6 +58,8 @@ export type IssueCode =
   | 'empty-input'
   | 'violation-message'
   | 'no-policy-found'
+  /** With `no-policy-found`: what was given is HTML, with no CSP `<meta>` tag. */
+  | 'html-without-policy'
   | 'unknown-directive'
   | 'duplicate-directive'
   | 'deprecated-directive'

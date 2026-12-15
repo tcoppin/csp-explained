@@ -90,6 +90,7 @@
         "value": "\"{value}\" isn't an address {tool} can use for {field}. For example: {example}."
       },
       "noPolicyFound": "These headers have no Content-Security-Policy: the page doesn't send a policy, so there is nothing to check.",
+      "noPolicyHtml": "This HTML has no Content-Security-Policy <meta> tag, so there is nothing to check here. Most sites send their policy in a response header: check the page with --url, or read its headers with curl -sI.",
       "noPolicyRedirect": "These headers are a redirect, and have no Content-Security-Policy. Check the page it leads to: with curl, add -L to follow redirects (curl -sIL).",
       "emptyInput": "There is no directive in this text: is it the whole policy?",
       "violation": "This is an error message, not your policy. It only shows the rule that blocked something ({directive}). Check the whole policy: the Content-Security-Policy header, or the <meta> tag.",

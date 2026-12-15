@@ -51,6 +51,10 @@ export function parse(input: string): ParseResult {
   if (raws.every((r) => r.origin === 'raw') && looksLikeHeaders(input)) {
     return { input, policies: [], issues: [{ code: 'empty-input', policyIndex: 0 }, { code: 'no-policy-found', policyIndex: 0 }] };
   }
+  // HTML without a CSP <meta> tag: no policy starts with "<".
+  if (raws.every((r) => r.origin === 'raw') && /^\s*</.test(input)) {
+    return { input, policies: [], issues: [{ code: 'empty-input', policyIndex: 0 }, { code: 'no-policy-found', policyIndex: 0 }, { code: 'html-without-policy', policyIndex: 0 }] };
+  }
   const policies = raws.map((raw, i) => parsePolicy(raw, i, issues));
 
   if (policies.length === 0 || policies.every((p) => p.directives.length === 0)) {
