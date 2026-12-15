@@ -10,6 +10,8 @@ const vendors = readdirSync(vendorDir).map((f) => parseVendor(readFileSync(join(
 const fixture = (name: string) => readFileSync(join(import.meta.dirname, 'csp/violation-reports', name), 'utf8');
 
 const POLICY = "default-src 'self'; script-src 'self' 'nonce-abc'; report-to csp";
+/** POLICY as the reader writes it: the page's nonce stands for every page's, as the placeholder the server fills in. */
+const SHOWN = POLICY.replace("'nonce-abc'", "'nonce-REPLACE_PER_PAGE'");
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36';
 const FIREFOX = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:159.0) Gecko/20100101 Firefox/159.0';
 
@@ -41,16 +43,16 @@ describe('explainReports', () => {
     expect(first!.explained.violation).toMatchObject({ directive: 'script-src', effective: 'script-src-elem' });
     expect(second!.explained.fix).toMatchObject({ directive: 'connect-src', created: true, inLines: true });
     // One line per rule, on the whole policy: connect-src is created from default-src.
-    expect(e.lines.map((l) => l.line)).toEqual(["script-src 'self' 'nonce-abc' https://static.hotjar.com", "connect-src 'self' https://*.google-analytics.com"]);
+    expect(e.lines.map((l) => l.line)).toEqual(["script-src 'self' 'nonce-REPLACE_PER_PAGE' https://static.hotjar.com", "connect-src 'self' https://*.google-analytics.com"]);
     expect(e.policies).toEqual([
       {
-        text: POLICY,
+        text: SHOWN,
         reportOnly: false,
         guessed: false,
         reports: 4,
         fixed: {
-          before: POLICY,
-          after: "default-src 'self'; script-src 'self' 'nonce-abc' https://static.hotjar.com; report-to csp; connect-src 'self' https://*.google-analytics.com",
+          before: SHOWN,
+          after: "default-src 'self'; script-src 'self' 'nonce-REPLACE_PER_PAGE' https://static.hotjar.com; report-to csp; connect-src 'self' https://*.google-analytics.com",
           reportOnly: false,
         },
       },
@@ -90,7 +92,7 @@ describe('explainReports', () => {
 
     const vouched = explainReports(input, vendors, { trusted: new Set([skimmer.key]) });
     expect(vouched.groups.find((g) => g.key === skimmer.key)).toMatchObject({ unknown: true, explained: { fix: { inLines: true } } });
-    expect(vouched.lines.map((l) => l.line)).toContain("script-src 'self' 'nonce-abc' https://cdn.jquery-libs.example");
+    expect(vouched.lines.map((l) => l.line)).toContain("script-src 'self' 'nonce-REPLACE_PER_PAGE' https://cdn.jquery-libs.example");
   });
 
   it('reads an older policy against the newest one: what it allows now is set apart, the rest is a problem of the newest', () => {
@@ -172,7 +174,7 @@ describe('explainReports', () => {
     ]);
     expect(e.noise.every((g) => !g.explained.fix && !g.unknown)).toBe(true);
     expect(e.groups.map((g) => g.explained.host)).toEqual(['cdn.us.heap-api.com', 'region1.google-analytics.com']);
-    expect(e.lines.map((l) => l.line)).toEqual(["script-src 'self' 'nonce-abc' https://cdn.us.heap-api.com", "connect-src 'self' https://*.google-analytics.com"]);
+    expect(e.lines.map((l) => l.line)).toEqual(["script-src 'self' 'nonce-REPLACE_PER_PAGE' https://cdn.us.heap-api.com", "connect-src 'self' https://*.google-analytics.com"]);
   });
 
   it('ranks problems by risk, not by count: an unknown address, then what is mostly on checkout or sign-in pages, then code blocked, then looks', () => {
@@ -246,7 +248,7 @@ describe('explainReports', () => {
     const after = explainReports(input, vendors, { own: new Set(['shop-cdn.example']) });
     expect(after.groups.filter((g) => g.own).map((g) => g.explained.host).sort()).toEqual(['img.shop-cdn.example', 'static.shop-cdn.example']);
     expect(after.groups.find((g) => g.explained.host === 'cdn.other.example')!.unknown).toBe(true);
-    expect(after.lines.map((l) => l.line)).toEqual(["script-src 'self' 'nonce-abc' https://img.shop-cdn.example https://static.shop-cdn.example"]);
+    expect(after.lines.map((l) => l.line)).toEqual(["script-src 'self' 'nonce-REPLACE_PER_PAGE' https://img.shop-cdn.example https://static.shop-cdn.example"]);
   });
 
   it('keeps what the reports quoted: the start of the code and the scripts that asked, or the rule that would quote it', () => {
@@ -338,16 +340,32 @@ describe('explainReports', () => {
     ].join('\n');
     const e = explainReports(input, vendors);
     expect(e.policies.map((p) => [p.text, p.reportOnly])).toEqual([
-      [POLICY, false],
+      [SHOWN, false],
       ["connect-src 'self'", true],
       ["connect-src 'self' https://old.example.com", false],
     ]);
     expect(e.groups.map((g) => g.policy).sort()).toEqual([0, 1, 2]);
     expect(e.lines.map((l) => [l.line, l.reportOnly, l.policy])).toEqual([
-      ["connect-src 'self' https://*.google-analytics.com", false, POLICY],
+      ["connect-src 'self' https://*.google-analytics.com", false, SHOWN],
       ["connect-src 'self' https://*.google-analytics.com", true, "connect-src 'self'"],
       ["connect-src 'self' https://old.example.com https://*.google-analytics.com", false, "connect-src 'self' https://old.example.com"],
     ]);
+  });
+
+  it("reads a policy whose nonce changes on every page as one policy: one problem, one line, with the placeholder for the page's nonce", () => {
+    // Browsers put the page's own nonce in every report (checked in Chromium, Firefox and WebKit).
+    const hotjar = { blockedURL: 'https://static.hotjar.com/c/hotjar-1.js', effectiveDirective: 'script-src-elem' };
+    const nonces = ['r4nd0m1', 'Zm9vYmFy+/9=', 'b3RoZXI-_'];
+    const input = nonces.map((n) => report({ ...hotjar, originalPolicy: POLICY.replace('nonce-abc', `nonce-${n}`) })).join('\n');
+    const e = explainReports(input, vendors);
+    expect(e.groups.map((g) => g.reports)).toEqual([3]);
+    expect(e.policies.map((p) => p.reports)).toEqual([3]);
+    // No page's own nonce to copy: the server writes a new one for every page.
+    expect(e.lines.map((l) => l.line)).toEqual(["script-src 'self' 'nonce-REPLACE_PER_PAGE' https://static.hotjar.com"]);
+    expect(e.policies.map((p) => p.text)).toEqual([SHOWN]);
+    // Another rule is another policy, whatever its nonce.
+    const other = report({ ...hotjar, originalPolicy: "script-src 'self' 'nonce-xyz'" });
+    expect(explainReports(`${input}\n${other}`, vendors).policies.map((p) => p.reports)).toEqual([3, 1]);
   });
 
   it('reads Trusted Types reports: the sink from the sample, and policy names the rule refuses', () => {
@@ -366,7 +384,7 @@ describe('explainReports', () => {
     expect(e.lines).toEqual([]);
     expect(e.policies[0]!.fixed).toBeUndefined();
     expect(e.groups.map((g) => [g.explained.case, g.explained.weaker?.line])).toEqual([
-      ['eval', "script-src 'self' 'nonce-abc' 'unsafe-eval'"],
+      ['eval', "script-src 'self' 'nonce-REPLACE_PER_PAGE' 'unsafe-eval'"],
       ['style-attr', "style-src-attr 'unsafe-inline'"],
     ]);
   });

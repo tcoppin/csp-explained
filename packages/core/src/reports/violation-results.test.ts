@@ -46,7 +46,7 @@ describe('the results as data', () => {
     expect(json.problems[0].samples).toBeUndefined();
     expect(json.problems.find((p: { status: string; cause?: string }) => p.cause === 'software')).toMatchObject({ status: 'set-apart', host: 'gc.kis.v2.scr.kaspersky-labs.com' });
     expect(json.lines.map((l: { line: string }) => l.line)).toEqual([
-      "script-src 'self' 'nonce-r4nd0m' https://www.googletagmanager.com https://static.hotjar.com",
+      "script-src 'self' 'nonce-REPLACE_PER_PAGE' https://www.googletagmanager.com https://static.hotjar.com",
       "connect-src 'self' https://*.google-analytics.com wss://*.hotjar.com",
     ]);
     expect(json.policies).toBeUndefined();
