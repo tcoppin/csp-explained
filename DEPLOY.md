@@ -42,6 +42,10 @@ your own account and domain; after that, every push to `main` that passes CI is 
      --policy-document file://infra/iam/cfn-execution-policy.json
    ```
    A policy keeps at most five versions: delete an old one when AWS refuses a new one.
+   The usage and violations functions each reserve a few concurrent runs (`COUNTER_CONCURRENCY` in
+   `infra/lib/site-stack.ts`): anyone can call them, and past that Lambda turns requests away instead of billing a
+   flood. AWS only allows it while 100 stay unreserved: check `aws lambda get-account-settings --query
+   AccountLimit.ConcurrentExecutions` shows at least 110 (new accounts often have 10: ask AWS support to raise it).
    If a role needs more, extend the boundary the same way (`CspExplainedSiteRoleBoundary`,
    `infra/iam/role-boundary-policy.json`). On a stack deployed before the boundary (2026-12-15), create the boundary,
    then the execution policy's new version, then deploy: the deploy puts the boundary on the roles that exist.
