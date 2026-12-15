@@ -55,6 +55,13 @@ describe('readReports', () => {
     expect(reports.map((r) => [r.disposition, r.guessed])).toEqual([['report', undefined], ['report', undefined]]);
   });
 
+  it('learns it from a report under the same policy with another nonce: each page gets its own', () => {
+    const report = (nonce: string, disposition?: string) =>
+      JSON.stringify({ 'csp-report': { 'blocked-uri': 'eval', 'effective-directive': 'script-src', 'original-policy': `script-src 'nonce-${nonce}'`, ...(disposition ? { disposition } : {}) } });
+    const { reports } = readReports(`${report('abc', 'report')}\n${report('xyz')}`);
+    expect(reports.map((r) => [r.disposition, r.guessed])).toEqual([['report', undefined], ['report', undefined]]);
+  });
+
   it("reads Chromium's Reporting API reports, as documented, and leaves out other kinds of report", () => {
     const batch = [
       {

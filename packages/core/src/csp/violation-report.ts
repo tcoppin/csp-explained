@@ -1,3 +1,5 @@
+import { NONCE_PLACEHOLDER } from './directives.ts';
+
 /**
  * Reads the violation reports browsers send to a policy's `report-to` or `report-uri` endpoint, as a collector
  * stores them: the Reporting API's `{ type: 'csp-violation', body: { … } }` (one or an array), the older
@@ -368,15 +370,22 @@ function* objectsIn(text: string): Generator<Json> {
 }
 
 /**
+ * A policy as a browser quoted it in a report, with each nonce written as the placeholder: the same on every page.
+ * A site using nonces sends a new one with every page, so the reports of two pages are about one policy; and a line
+ * quoting a page's nonce mustn't be copied, since the server writes a new one every time.
+ */
+export const withNoncePlaceholder = (policy: string) => policy.replace(/'nonce-[^'\s]*'/gi, NONCE_PLACEHOLDER);
+
+/**
  * Safari's older reports don't say whether the policy was enforced. Another report under the same policy text
  * does; when none does, the report is taken as enforced, as is the most common.
  */
 function withDisposition(reports: Read[]): ViolationReport[] {
   const known = new Map<string, 'enforce' | 'report'>();
-  for (const r of reports) if (r.policy && r.disposition) known.set(r.policy, r.disposition);
+  for (const r of reports) if (r.policy && r.disposition) known.set(withNoncePlaceholder(r.policy), r.disposition);
   return reports.map((r) => {
     if (r.disposition) return { ...r, disposition: r.disposition };
-    const found = r.policy ? known.get(r.policy) : undefined;
+    const found = r.policy ? known.get(withNoncePlaceholder(r.policy)) : undefined;
     return found ? { ...r, disposition: found } : { ...r, disposition: 'enforce', guessed: true };
   });
 }

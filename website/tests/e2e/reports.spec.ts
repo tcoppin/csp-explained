@@ -65,7 +65,8 @@ test('the example groups the reports by problem, riskiest first, with the lines 
 
   // A rule created from default-src for the connections, never widening default-src.
   // Nothing that weakens the policy for everyone: no 'unsafe-inline' for the style attributes.
-  await expect(page.locator('.violation-lines .code-block')).toHaveText([/script-src 'self' 'nonce-r4nd0m' https:\/\/www.googletagmanager.com https:\/\/static.hotjar.com/, /connect-src 'self' https:\/\/\*.google-analytics.com wss:\/\/\*.hotjar.com/]);
+  // The page's own nonce is never a value to copy: the placeholder says the server fills it in for every page.
+  await expect(page.locator('.violation-lines .code-block')).toHaveText([/script-src 'self' 'nonce-REPLACE_PER_PAGE' https:\/\/www.googletagmanager.com https:\/\/static.hotjar.com/, /connect-src 'self' https:\/\/\*.google-analytics.com wss:\/\/\*.hotjar.com/]);
 
   // What the site didn't cause is one fold at the end, a part per cause, and adds no line.
   await expect(page.locator('.report-results > p.muted').first()).toHaveText("17 reports weren't caused by your site: they are set apart at the end, by cause.");
@@ -317,7 +318,7 @@ test('the results save as PDF, .html and Markdown, with what the visitor chose, 
   expect(doc.text).toContain('search your site\'s code and your tag manager for cdn.jquery-libs.example');
   expect(doc.text).toContain("A quicker way, less safe: Add a style-src-attr rule");
   expect(doc.text).toContain('get the hash from the code itself');
-  expect(doc.text).toContain("script-src 'self' 'nonce-r4nd0m' https://www.googletagmanager.com https://static.hotjar.com");
+  expect(doc.text).toContain("script-src 'self' 'nonce-REPLACE_PER_PAGE' https://www.googletagmanager.com https://static.hotjar.com");
   expect(doc.text).toContain("Set apart: 17 reports your site didn't cause");
   // Never the reports: no browser string, no raw field.
   expect(doc.text).not.toMatch(/Mozilla|blockedURL|csp-violation/);
@@ -358,7 +359,7 @@ test('the results save as PDF, .html and Markdown, with what the visitor chose, 
   expect(markdown).toMatch(/^\[CSP Explained\]\(https:\/\/csp-explained\.com\/\)\n\n# Violation reports\n/);
   expect(markdown).toContain('1. ### Check first: A script from cdn.jquery-libs.example');
   expect(markdown).toContain('This address is used by [Hotjar](https://csp-explained.com/vendors/hotjar): Tracking code.');
-  expect(markdown).toContain("```\nscript-src 'self' 'nonce-r4nd0m' https://www.googletagmanager.com https://static.hotjar.com\n```");
+  expect(markdown).toContain("```\nscript-src 'self' 'nonce-REPLACE_PER_PAGE' https://www.googletagmanager.com https://static.hotjar.com\n```");
   await save.getByRole('button', { name: 'Copy as Markdown' }).click();
   await expect(save.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);

@@ -3,7 +3,7 @@ import { checkRequirement } from './csp/compat.ts';
 import { resolve } from './csp/fallback.ts';
 import { parseSinglePolicy } from './csp/parser.ts';
 import { DIRECTIVE_TYPE, trustedTypeOf, type BlockedKind, type Violation } from './csp/violation.ts';
-import { browserOf, readReports, type ReadReports, type ViolationReport } from './csp/violation-report.ts';
+import { browserOf, readReports, withNoncePlaceholder, type ReadReports, type ViolationReport } from './csp/violation-report.ts';
 import { explainItems, linesOf, type ExplainedViolation, type FixedPolicy, type PolicyLine } from './violations.ts';
 
 /**
@@ -246,7 +246,7 @@ export function explainReports(input: string | ReadReports, vendors: Vendor[], {
   const read = typeof input === 'string' ? readReports(input) : input;
   const times = read.reports.map((r) => r.time).filter((t) => t !== undefined);
   const period = rangeOf(times);
-  const reports = since === undefined ? read.reports : read.reports.filter((r) => r.time !== undefined && r.time >= since);
+  const reports = samePolicies(since === undefined ? read.reports : read.reports.filter((r) => r.time !== undefined && r.time >= since));
   const undated = since === undefined ? 0 : read.reports.filter((r) => r.time === undefined).length;
   const before = read.reports.length - reports.length - undated;
   // The site is where its own pages are: not a translator's or a cache's copy of them.
@@ -362,6 +362,17 @@ export function explainReports(input: string | ReadReports, vendors: Vendor[], {
     undated,
     readiness: policies.flatMap((p, i) => (p.reportOnly && p.replacedBy === undefined ? [readinessOf(i, p, groups, all.filter((g) => g.group.noise).map((g) => g.group))] : [])),
   };
+}
+
+/**
+ * The reports, each policy written with the nonce placeholder (`withNoncePlaceholder`): a policy whose nonce changes
+ * with every page is one policy, its problems grouped, and its lines written once, for the server to fill in.
+ */
+function samePolicies(reports: ViolationReport[]): ViolationReport[] {
+  return reports.map((r) => {
+    const policy = r.policy === undefined ? undefined : withNoncePlaceholder(r.policy);
+    return policy === r.policy ? r : { ...r, policy };
+  });
 }
 
 function readinessOf(policy: number, p: ReportPolicy, groups: ReportGroup[], noise: ReportGroup[]): Readiness {
