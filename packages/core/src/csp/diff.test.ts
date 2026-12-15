@@ -141,6 +141,13 @@ describe('diffPolicies', () => {
     expect(nonce("script-src 'self'", "script-src 'nonce-AAAA1111'")).toBeUndefined();
   });
 
+  it("doesn't read the placeholder as a nonce that never changes: it stands for every page's", () => {
+    const nonce = (before: string, after: string) => diffPolicies([policy(before)], [policy(after)], SELF)[0]!.nonce;
+    const template = "script-src 'nonce-REPLACE_PER_PAGE'";
+    expect(nonce(template, `${template} https://cdn.a.com`)).toBeUndefined();
+    expect(nonce(template, "script-src 'nonce-AAAA1111'")).toBeUndefined();
+  });
+
   it('marks a policy added when the before side had none', () => {
     expect(diffPolicies([], parse("default-src 'self'").policies, SELF).map((d) => d.status)).toEqual(['added']);
   });

@@ -141,6 +141,9 @@ export const NONCE_PLACEHOLDER = "'nonce-REPLACE_PER_PAGE'";
  */
 export const withNoncePlaceholder = (policy: string) => policy.replace(/'nonce-[^'\s]*'/gi, NONCE_PLACEHOLDER);
 
+/** Is this the placeholder rather than a page's nonce? */
+export const isNoncePlaceholder = (value: string) => value.toLowerCase() === NONCE_PLACEHOLDER.toLowerCase();
+
 export const KEYWORDS = new Set([
   "'self'",
   "'none'",

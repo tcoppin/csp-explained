@@ -1,4 +1,4 @@
-import { directiveInfo, EFFECTIVE_DIRECTIVE, type ResourceType } from './directives.ts';
+import { directiveInfo, EFFECTIVE_DIRECTIVE, isNoncePlaceholder, type ResourceType } from './directives.ts';
 import { resolve } from './fallback.ts';
 import { checkResource, ignoredSources, sourceApplies, type Verdict } from './matcher.ts';
 import type { Directive, Policy, SourceExpression } from './model.ts';
@@ -167,9 +167,12 @@ function effectiveSources(policy: Policy | undefined, type: ResourceType) {
   return { directive: governing.name, sources, hashes, nonce: used.some((v) => v.kind === 'nonce') };
 }
 
-/** Every nonce a policy lists, whatever the directive. */
+/**
+ * Every nonce a policy lists, whatever the directive, but the placeholder: it stands for every page's nonce (the
+ * builder's, the reports reader's), so two policies that both have it don't reuse a nonce.
+ */
 const noncesOf = (policy: Policy | undefined) =>
-  new Set(policy?.directives.flatMap((d) => d.values.filter((v) => v.kind === 'nonce').map((v) => v.raw)) ?? []);
+  new Set(policy?.directives.flatMap((d) => d.values.filter((v) => v.kind === 'nonce' && !isNoncePlaceholder(v.raw)).map((v) => v.raw)) ?? []);
 
 /** A policy that isn't there (added or removed) allows everything; so does an empty one. */
 function verdictFor(policy: Policy | undefined, type: ResourceType, selfOrigin: string): Verdict {
