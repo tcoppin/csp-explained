@@ -80,6 +80,16 @@ describe('pageInput', () => {
     expect(parse(pageInput([], html).text).policies.map((p) => p.text)).toEqual(["script-src 'self'; img-src a>b https://c.example"]);
   });
 
+  it('reads any page in time, even one written to stall it: tags, quotes, comments and elements never closed', () => {
+    // `check --url` reads up to 5 MB of anyone's page. Before, 1 MB of "<script " took minutes.
+    for (const unit of ['<script ', '<meta ', '<meta content="a', '<!--<meta ', '<title a>']) {
+      const html = unit.repeat(1e6 / unit.length);
+      const start = performance.now();
+      parse(pageInput([], html).text);
+      expect(performance.now() - start, unit).toBeLessThan(2000);
+    }
+  });
+
   it('never reads the text of the page as headers', () => {
     const article = page('', '<pre>\nContent-Security-Policy: script-src *\n</pre>');
     expect(pageInput([], article).text).toBe('');
