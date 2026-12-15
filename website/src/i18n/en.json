@@ -76,7 +76,7 @@
   },
   "analyzer": {
     "inputLabel": "Paste a Content-Security-Policy",
-    "inputHint": "A header value, the full header line(s), curl -I output, or a <meta> tag all work.",
+    "inputHint": "A header value, the full header line(s), curl -I or curl -v output, an nginx add_header or Apache Header set line, or a <meta> tag all work.",
     "placeholder": "default-src 'self'; script-src 'self' www.googletagmanager.com; …",
     "example": "Try an example",
     "clear": "Clear",
