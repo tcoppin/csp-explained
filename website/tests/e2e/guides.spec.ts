@@ -390,6 +390,22 @@ test('find my CSP shows one method at a time', async ({ page }) => {
   await expect(page.locator('#terminal')).toBeVisible();
 });
 
+test("find my CSP's terminal method points to the command line tool, with a command it has", async ({ page }) => {
+  for (const [path, locale] of [['/find-my-csp#terminal', 'en'], ['/fr/find-my-csp#terminal', 'fr']] as const) {
+    await page.goto(path);
+    const terminal = page.locator('#terminal');
+    const command = (await terminal.locator('.code-block pre').last().textContent())!.trim();
+    const [, , name, ...rest] = command.split(/\s+/);
+    const check = reference(locale).commands.find((c) => c.name === name)!;
+    expect(check, command).toBeDefined();
+    for (const option of rest.filter((w) => w.startsWith('--'))) {
+      expect(check.options.map((o) => o.name), command).toContain(option.slice(2));
+    }
+    // The link stays in the page's language.
+    await expect(terminal.locator('.note a[href$="/cli"]')).toHaveAttribute('href', locale === 'fr' ? '/fr/cli' : '/cli');
+  }
+});
+
 test('the find-my-csp snippet works in the DevTools console, copy() included', async ({ page }) => {
   // Serve a page with a known header and meta policy, then run the snippet shown on /find-my-csp.
   await page.route('http://fixture.test/', (route) =>

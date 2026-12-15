@@ -197,12 +197,14 @@
       "caption": "Run in a terminal, with your site's address",
       "whereQuestion": "Where is the policy usually configured?",
       "where": [
-        "**Web server:** nginx (`add_header`), Apache (`Header set`), IIS (`web.config`).",
+        "**Web server:** nginx (`add_header`), Apache (`Header set`), IIS (`web.config`). The command line tool below checks an nginx or Apache file itself, with `--file`.",
         "**CDN or edge:** CloudFront response headers policies, Cloudflare Transform Rules, Fastly, Akamai.",
         "**Framework:** helmet (Express), Next.js `headers()`, Django CSP, Spring Security, Rails `content_security_policy`.",
         "**Hosting:** Netlify `_headers`, Vercel `vercel.json`.",
         "**HTML template or CMS plugin** for `<meta>` policies."
-      ]
+      ],
+      "cli": "**Or check it from your terminal.** The `csp-explained` command reads the policy from your site's address, explains it and says whether your tools will work: nothing you check leaves your machine. It can also fail a CI job when a change would block a tool. See [how to use it](/cli).",
+      "cliCaption": "Run in a terminal, with Node 22 or later and your site's address"
     },
     "errors": {
       "title": "Read an error message",

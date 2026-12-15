@@ -136,6 +136,8 @@ const browser = (id: string, key: string) => m(`devtools.${id}.${key}`);
             ))}
           </ul>
         </details>
+        <p class="note"><Rich t={t} msg={m('terminal.cli')} /></p>
+        <CodeBlock caption={t(m('terminal.cliCaption'))} code="npx @csp-explained/cli check --url https://www.example.com" />
       </section>
 
       <section id="errors" class="method">
