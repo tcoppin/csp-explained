@@ -51,6 +51,16 @@ describe('expressionMatchesUrl', () => {
     expect(matches('*', 'data:,x')).toBe(false);
   });
 
+  it('upgrades a scheme as Chromium and Firefox do: http to https, ws to wss, never a socket source to a page or file', () => {
+    expect(matches('http://chat.example', 'https://chat.example/x')).toBe(true);
+    expect(matches('ws://chat.example', 'wss://chat.example/x')).toBe(true);
+    // CSP3 (and WebKit) lets these through; Chromium and Firefox block them (checked on 2026-12-15).
+    expect(matches('ws://chat.example', 'https://chat.example/x')).toBe(false);
+    expect(matches('ws://chat.example', 'http://chat.example/x')).toBe(false);
+    expect(matches('wss://chat.example', 'https://chat.example/x')).toBe(false);
+    expect(matches('https://chat.example', 'wss://chat.example/x')).toBe(false);
+  });
+
   it("handles 'self' and its secure upgrade", () => {
     expect(matches("'self'", 'https://shop.example.com/a.js')).toBe(true);
     expect(matches("'self'", 'wss://shop.example.com/socket')).toBe(true);
