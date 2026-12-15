@@ -16,11 +16,17 @@ your own account and domain; after that, every push to `main` that passes CI is 
    - [`infra/iam/cfn-execution-policy.json`](infra/iam/cfn-execution-policy.json): what CloudFormation may create
      (the site bucket, CloudFront, DNS records, `CspExplainedSite-*` roles, the usage and violations Lambdas, their
      log groups, the dashboard and the `CspExplained-*` alarms).
+   - [`infra/iam/role-boundary-policy.json`](infra/iam/role-boundary-policy.json): the most any of the stack's roles
+     may do (the site bucket, its CloudFront invalidation, their own logs). CloudFormation creates a role, or changes
+     its permissions, only with this boundary: a template can't make itself an administrator role.
    - [`infra/iam/deployer-policy.json`](infra/iam/deployer-policy.json): attach it to the IAM user (or group) that
      runs `cdk deploy`. It only allows assuming the `cdk-hnb659fds-*` roles created by `cdk bootstrap`.
 
-   Both files contain this site's account, region and hosted zone: replace them with yours.
+   The files contain this site's account, region and hosted zone: replace them with yours. The boundary's name is
+   `ROLE_BOUNDARY` in `infra/lib/site-stack.ts`.
    ```sh
+   aws iam create-policy --policy-name CspExplainedSiteRoleBoundary \
+     --policy-document file://infra/iam/role-boundary-policy.json
    aws iam create-policy --policy-name CspExplainedCfnExecution \
      --policy-document file://infra/iam/cfn-execution-policy.json
    cd infra
@@ -36,6 +42,9 @@ your own account and domain; after that, every push to `main` that passes CI is 
      --policy-document file://infra/iam/cfn-execution-policy.json
    ```
    A policy keeps at most five versions: delete an old one when AWS refuses a new one.
+   If a role needs more, extend the boundary the same way (`CspExplainedSiteRoleBoundary`,
+   `infra/iam/role-boundary-policy.json`). On a stack deployed before the boundary (2026-12-15), create the boundary,
+   then the execution policy's new version, then deploy: the deploy puts the boundary on the roles that exist.
 5. In GitHub, add the repository variables printed as outputs: `AWS_DEPLOY_ROLE_ARN`, `SITE_BUCKET`, `DISTRIBUTION_ID`, plus `AWS_REGION`, and create a `production` environment. In its settings, add yourself as required reviewer,
    untick "Allow administrators to bypass", and limit deployment branches to `main`. The AWS deploy role only
    trusts jobs in that environment, so nothing else can reach AWS.

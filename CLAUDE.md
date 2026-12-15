@@ -212,7 +212,8 @@ what is published to npm.
 - **Two rules of the same specificity win by their order in the built CSS**, which can differ from the imports'. A
   component's rule that must beat a shared one names both classes (`.allow-map.change-map .via`).
 - **The CloudFormation execution role is narrow** (`infra/iam/cfn-execution-policy.json`). A new kind of AWS resource
-  needs that policy extended first. It can't attach managed policies: give roles inline policies (`grant*`).
+  needs that policy extended first. It can't attach managed policies: give roles inline policies (`grant*`). Every
+  role gets a permissions boundary (`infra/iam/role-boundary-policy.json`): a role that needs more needs it extended too.
 
 ## Design rules
 
