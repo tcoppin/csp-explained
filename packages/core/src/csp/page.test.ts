@@ -75,6 +75,11 @@ describe('pageInput', () => {
     expect(policies([], page(`${head}${META}`))).toEqual([['meta', false, 'img-src']]);
   });
 
+  it('reads a content holding ">" to its end', () => {
+    const html = page(`<meta http-equiv="Content-Security-Policy" content="script-src 'self'; img-src a>b https://c.example">`);
+    expect(parse(pageInput([], html).text).policies.map((p) => p.text)).toEqual(["script-src 'self'; img-src a>b https://c.example"]);
+  });
+
   it('never reads the text of the page as headers', () => {
     const article = page('', '<pre>\nContent-Security-Policy: script-src *\n</pre>');
     expect(pageInput([], article).text).toBe('');

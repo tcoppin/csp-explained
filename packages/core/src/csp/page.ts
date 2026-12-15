@@ -1,3 +1,5 @@
+import { attributes, COMMENT, metaTags } from './html.ts';
+
 /** What a page's response sets, read as `parse` reads it. */
 export interface PageInput {
   /** One `Content-Security-Policy[-Report-Only]: …` line per header, then the `<meta>` tags browsers apply. */
@@ -7,11 +9,8 @@ export interface PageInput {
 }
 
 const CSP_HEADER = /^content-security-policy(?:-report-only)?$/i;
-const META_TAG = /<meta\b[^>]*>/gi;
-const CSP_META = /\bhttp-equiv\s*=\s*["']?\s*content-security-policy(?:-report-only)?\s*["'\s>/]/i;
 /** Elements whose content is text, not tags: a `<meta>` written there is no tag. */
 const RAW_TEXT = /<(script|style|template|noscript|textarea|title|xmp|iframe|noembed|noframes)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi;
-const COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
 /** Where the `<head>` ends: its closing tag, or the `<body>` opening one. */
 const HEAD_END = /<\/head\s*>|<body\b/i;
 
@@ -26,7 +25,7 @@ export function pageInput(headers: [string, string][], html: string): PageInput 
   // the tags around it apart.
   const markup = html.replace(COMMENT, ' ').replace(RAW_TEXT, ' ');
   const end = HEAD_END.exec(markup)?.index ?? markup.length;
-  const metas = [...markup.matchAll(META_TAG)].filter(([tag]) => CSP_META.test(tag));
-  const applied = metas.filter((m) => m.index < end).map(([tag]) => tag);
+  const metas = metaTags(markup).filter(({ tag }) => CSP_HEADER.test(attributes(tag).get('http-equiv')?.trim() ?? ''));
+  const applied = metas.filter((m) => m.index < end).map(({ tag }) => tag);
   return { text: [...lines, ...applied].join('\n'), ignoredMeta: metas.length - applied.length };
 }

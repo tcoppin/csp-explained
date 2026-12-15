@@ -1,5 +1,6 @@
 import { invalidIdnLabel } from './idn.ts';
 import { directiveInfo, isNoncePlaceholder, KEYWORDS } from './directives.ts';
+import { attributes, COMMENT, decodeEntities, metaTags } from './html.ts';
 import type {
   Directive,
   HostParts,
@@ -18,7 +19,6 @@ interface RawPolicy {
 }
 
 const HEADER_LINE = /^\s*(content-security-policy(?:-report-only)?)\s*:\s*(.*)$/i;
-const META_TAG = /<meta\b[^>]*>/gi;
 // Console messages for a blocked resource (Chrome, Firefox, Safari). They name one rule, not the policy.
 const VIOLATION =
   /violates\s+the\s+following\s+(?:report-only\s+)?(?:content\s+security\s+policy\s+)?directive|directive\s+of\s+the\s+content\s+security\s+policy|content[- ]security[- ]policy:\s+the\s+page.s\s+settings\s+(?:blocked|observed)|requires\s+(?:'Trusted(?:HTML|Script|ScriptURL)'\s+assignment|a\s+Trusted(?:HTML|Script|ScriptURL)\s+value)/i;
@@ -109,10 +109,12 @@ function splitHeaderValue(value: string): string[] {
 
 function extractMetaPolicies(input: string): RawPolicy[] {
   const result: RawPolicy[] = [];
-  for (const [tag] of input.matchAll(META_TAG)) {
-    const equiv = attribute(tag, 'http-equiv')?.toLowerCase();
+  // A tag in a comment isn't one.
+  for (const { tag } of metaTags(input.replace(COMMENT, ' '))) {
+    const attrs = attributes(tag);
+    const equiv = attrs.get('http-equiv')?.trim().toLowerCase();
     if (equiv !== 'content-security-policy' && equiv !== 'content-security-policy-report-only') continue;
-    const content = attribute(tag, 'content');
+    const content = attrs.get('content');
     if (content === undefined) continue;
     result.push({
       origin: 'meta',
@@ -121,21 +123,6 @@ function extractMetaPolicies(input: string): RawPolicy[] {
     });
   }
   return result;
-}
-
-function attribute(tag: string, name: string): string | undefined {
-  const re = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i');
-  const m = re.exec(tag);
-  return m ? (m[1] ?? m[2] ?? m[3]) : undefined;
-}
-
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&quot;/g, '"')
-    .replace(/&#0*39;|&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
 }
 
 function parsePolicy(raw: RawPolicy, policyIndex: number, issues: ParseIssue[]): Policy {
