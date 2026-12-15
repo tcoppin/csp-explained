@@ -273,6 +273,19 @@ test("a site address we can't read says so, a mistyped scheme doesn't", async ({
   }
 });
 
+test("a share link with a scheme typed wrong still opens, says the address can't be read, and checks 'self' against the example", async ({ page }) => {
+  const errors = watchErrors(page);
+  // Google tag gateway goes through the site itself: it asks for 'self'.
+  const policy = Buffer.from("script-src 'self'", 'utf8').toString('base64url');
+  await openAnalyzer(page, `/#p=${policy}&s=${encodeURIComponent('htps://shop.example.com')}&v=google-tag-manager:tag-gateway&t=tools`);
+  await expect(page.locator('.vendor-result h3')).toHaveText('Google Tag Manager');
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByText('Your site address (optional)').click();
+  await expect(page.locator('.site-field input')).toHaveValue('htps://shop.example.com');
+  await expect(page.getByText("We can't read this address")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("a tool shows what's missing first, and folds what already works", async ({ page }) => {
   await openAnalyzer(page);
   // Google Tag Manager's script host is listed; its inline snippet, image and data hosts are not.
