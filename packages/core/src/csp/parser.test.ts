@@ -163,6 +163,26 @@ describe('parse', () => {
     expect(parse(html).policies[0]!.directives[0]!.values[0]!.kind).toBe('keyword');
   });
 
+  it('decodes every way HTML writes a quote: named, decimal and hexadecimal, once', () => {
+    const meta = (content: string) => parse(`<meta http-equiv="Content-Security-Policy" content="${content}">`).policies.map((p) => p.text);
+    expect(meta('script-src &#x27;self&#x27; &#X27;nonce-abc&#x0027; &apos;unsafe-eval&#39;')).toEqual(["script-src 'self' 'nonce-abc' 'unsafe-eval'"]);
+    expect(meta('img-src &#34;a&#x22; &quot;b&quot; c&amp;d')).toEqual(['img-src "a" "b" c&d']);
+    // Decoded once, as a browser does: "&amp;quot;" is the text "&quot;".
+    expect(meta('img-src a&amp;quot;b')).toEqual(['img-src a&quot;b']);
+  });
+
+  it('reads a content holding ">" to its end, in either quotes', () => {
+    const policy = "script-src 'self'; img-src a>b https://c.example";
+    expect(parse(`<meta http-equiv="Content-Security-Policy" content="${policy}">`).policies.map((p) => p.text)).toEqual([policy]);
+    expect(parse(`<meta content='img-src x>y' http-equiv='Content-Security-Policy'>`).policies.map((p) => p.text)).toEqual(['img-src x>y']);
+  });
+
+  it("doesn't read a tag in a comment: browsers don't", () => {
+    const input = `<!-- <meta http-equiv="Content-Security-Policy" content="script-src *"> -->\n<meta http-equiv="Content-Security-Policy" content="script-src 'self'">`;
+    expect(parse(input).policies.map((p) => p.text)).toEqual(["script-src 'self'"]);
+    expect(parse(`<!--\n<meta http-equiv="Content-Security-Policy" content="script-src *">\n-->`).policies.map((p) => p.origin)).not.toContain('meta');
+  });
+
   it('reports common mistakes', () => {
     expect(codes('script-src self')).toContain('missing-quotes');
     expect(codes("script-src 'self'; script-src *")).toContain('duplicate-directive');
