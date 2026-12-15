@@ -1,5 +1,5 @@
 import { invalidIdnLabel } from './idn.ts';
-import { directiveInfo, KEYWORDS, NONCE_PLACEHOLDER } from './directives.ts';
+import { directiveInfo, isNoncePlaceholder, KEYWORDS } from './directives.ts';
 import type {
   Directive,
   HostParts,
@@ -225,7 +225,7 @@ function collectValueIssues(d: Directive, policyIndex: number, issues: ParseIssu
   for (const v of d.values) {
     if (v.kind === 'invalid') {
       issues.push({ code: 'invalid-source', policyIndex, directive: d.name, value: v.raw, span: v.span });
-    } else if (v.kind === 'nonce' && v.raw.toLowerCase() === NONCE_PLACEHOLDER.toLowerCase()) {
+    } else if (v.kind === 'nonce' && isNoncePlaceholder(v.raw)) {
       issues.push({ code: 'placeholder-nonce', policyIndex, directive: d.name, value: v.raw, span: v.span });
     } else if (v.kind === 'hash') {
       const [algorithm, digest] = v.raw.slice(1, -1).split(/-(.*)/s) as [string, string];

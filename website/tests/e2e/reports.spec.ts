@@ -214,6 +214,9 @@ test('the whole policy with the changes opens in the comparator', async ({ page 
   await page.locator('astro-island:not([ssr])').waitFor({ state: 'attached' });
   await expect(page.getByRole('textbox', { name: 'Before' })).toHaveValue(/report-to csp$/);
   await expect(page.getByRole('textbox', { name: 'After' })).toHaveValue(/connect-src 'self' https:\/\/\*\.google-analytics\.com wss:\/\/\*\.hotjar\.com$/);
+  // Both sides have the nonce placeholder, which stands for every page's: not a nonce that is never renewed.
+  await expect(page.getByRole('textbox', { name: 'Before' })).toHaveValue(/'nonce-REPLACE_PER_PAGE'/);
+  await expect(page.getByText('Both policies use the same nonce')).toHaveCount(0);
 });
 
 test('pasted reports are read, counted once without what they hold, and kept nowhere', async ({ page, sent }) => {
