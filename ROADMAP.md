@@ -69,6 +69,10 @@ needs our own server comes last, because it changes the site's promise that the 
         (`invalid-idn`, `csp/idn.ts`). A check that still crashes is no longer silent: the review says some findings
         may be missing (`check-failed`, an info finding, shown to developers and security teams).
       - Left: (5), to decide on the timings above.
+- [ ] Rate-limit the usage and violations endpoints per visitor with an AWS WAF rate-based rule on CloudFront (about
+      $6 a month and up). Since 2026-12-15 each function is capped at a few concurrent runs (`COUNTER_CONCURRENCY`),
+      which bounds the bill but lets a flood crowd out real counts. Worth it once a flood happens, or with the
+      "Check my website" server (section 5), which needs WAF anyway.
 - [ ] Nonce guide: more stacks if asked (ASP.NET Core, Laravel, SvelteKit, Nuxt, nginx in front of an app).
 - [ ] Other languages come from contributors (decided 2026-11-12): CONTRIBUTING.md explains how to add one (the
       message files, YAML translations, `yarn i18n:status`, the locale list).

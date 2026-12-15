@@ -36,6 +36,14 @@ function bundle(entry: string): string {
  */
 export const ROLE_BOUNDARY = 'CspExplainedSiteRoleBoundary';
 
+/**
+ * How many copies of each public counter (usage, violations) may run at once. Anyone can call them, so a flood would
+ * otherwise start as many as the account allows, and bill them: past this, Lambda turns requests away (429), and
+ * those counts are lost. Each request takes a few milliseconds, so this is hundreds a second. Reserving it needs the
+ * account's concurrency limit above 100 (DEPLOY.md).
+ */
+export const COUNTER_CONCURRENCY = 5;
+
 export interface SiteStackProps extends StackProps {
   /**
    * Repository allowed to deploy through GitHub Actions OIDC, as GitHub writes it in the token's `sub` claim:
@@ -260,6 +268,7 @@ function handler(event) {
       architecture: lambda.Architecture.ARM_64,
       memorySize: 128,
       timeout: Duration.seconds(3),
+      reservedConcurrentExecutions: COUNTER_CONCURRENCY,
       logGroup,
     });
     return { logGroup, url: fn.addFunctionUrl({ authType: lambda.FunctionUrlAuthType.AWS_IAM }) };
