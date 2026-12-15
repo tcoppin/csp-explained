@@ -1,4 +1,4 @@
-import type { ResourceType } from './directives.ts';
+import { withNoncePlaceholder, type ResourceType } from './directives.ts';
 
 /**
  * Reads the messages browsers write in the console when a policy blocks (or, in report-only mode, would block)
@@ -25,8 +25,9 @@ export interface Violation {
   /** The rule the browser checked: the one whose value it quotes (often a fallback such as script-src or default-src). */
   directive?: string;
   /**
-   * That rule as the browser quoted it, name included (Chrome and Firefox; Safari doesn't quote it). From a report,
-   * the whole policy it carries: the line to change is computed on it.
+   * That rule as the browser quoted it, name included (Chrome and Firefox; Safari doesn't quote it), with the page's
+   * nonce written as the placeholder (`withNoncePlaceholder`). From a report, the whole policy it carries: the line to
+   * change is computed on it.
    */
   value?: string;
   /** The rule meant for this kind of resource, when the browser names it (script-src-elem, img-src…). */
@@ -185,7 +186,9 @@ function readOne(text: string, sinksAt: Map<string, string>): Violation | undefi
   if (!/violates|does not appear in|appears in neither|settings (?:blocked|observed)/i.test(text)) return undefined;
 
   const quoted = QUOTED_VALUE.exec(text) ?? SINGLE_QUOTED_VALUE.exec(text);
-  const value = quoted?.[1]?.trim();
+  const quotedValue = quoted?.[1]?.trim();
+  // The page's nonce as the placeholder: the same message from two pages is one, and no line quotes a page's nonce.
+  const value = quotedValue === undefined ? undefined : withNoncePlaceholder(quotedValue);
   // The rest of the message, without the rule's value (which holds addresses and keywords of its own).
   const rest = quoted ? text.replace(quoted[1]!, ' ') : text;
 

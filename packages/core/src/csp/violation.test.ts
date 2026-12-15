@@ -65,7 +65,7 @@ describe('parseViolations', () => {
       url: 'https://cdn.us.heap-api.com/js/heap.js',
       type: 'script',
       directive: 'script-src',
-      value: "script-src 'self' 'nonce-n0nce'",
+      value: "script-src 'self' 'nonce-REPLACE_PER_PAGE'",
       effective: 'script-src-elem',
       reportOnly: false,
     });
@@ -80,7 +80,7 @@ describe('parseViolations', () => {
       kind: 'inline-script',
       type: 'inline-script',
       directive: 'script-src',
-      value: "script-src 'self' 'nonce-n0nce'",
+      value: "script-src 'self' 'nonce-REPLACE_PER_PAGE'",
       hash: "'sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='",
     });
     expect(one(CHROME.inlineStyle)).toMatchObject({ kind: 'inline-style', value: "style-src 'self'", hash: "'sha256-FcQqt3aNlV7AZnGV4zkQRVeCeJOxbMPnQSx258L803E='" });
@@ -88,7 +88,7 @@ describe('parseViolations', () => {
     // The hash in the event handler message is a placeholder.
     expect(one(CHROME.handler)).toMatchObject({ kind: 'inline-handler', directive: 'script-src' });
     expect(one(CHROME.handler).hash).toBeUndefined();
-    expect(one(CHROME.eval)).toMatchObject({ kind: 'eval', type: 'eval', value: "script-src 'self' 'nonce-n0nce'", reportOnly: true });
+    expect(one(CHROME.eval)).toMatchObject({ kind: 'eval', type: 'eval', value: "script-src 'self' 'nonce-REPLACE_PER_PAGE'", reportOnly: true });
   });
 
   it('reads report-only messages and default-src fallbacks', () => {

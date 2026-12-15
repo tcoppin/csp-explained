@@ -3,7 +3,8 @@ import { checkRequirement } from './csp/compat.ts';
 import { resolve } from './csp/fallback.ts';
 import { parseSinglePolicy } from './csp/parser.ts';
 import { DIRECTIVE_TYPE, trustedTypeOf, type BlockedKind, type Violation } from './csp/violation.ts';
-import { browserOf, readReports, withNoncePlaceholder, type ReadReports, type ViolationReport } from './csp/violation-report.ts';
+import { withNoncePlaceholder } from './csp/directives.ts';
+import { browserOf, readReports, type ReadReports, type ViolationReport } from './csp/violation-report.ts';
 import { explainItems, linesOf, type ExplainedViolation, type FixedPolicy, type PolicyLine } from './violations.ts';
 
 /**

@@ -1,4 +1,4 @@
-import { NONCE_PLACEHOLDER } from './directives.ts';
+import { withNoncePlaceholder } from './directives.ts';
 
 /**
  * Reads the violation reports browsers send to a policy's `report-to` or `report-uri` endpoint, as a collector
@@ -368,13 +368,6 @@ function* objectsIn(text: string): Generator<Json> {
     }
   }
 }
-
-/**
- * A policy as a browser quoted it in a report, with each nonce written as the placeholder: the same on every page.
- * A site using nonces sends a new one with every page, so the reports of two pages are about one policy; and a line
- * quoting a page's nonce mustn't be copied, since the server writes a new one every time.
- */
-export const withNoncePlaceholder = (policy: string) => policy.replace(/'nonce-[^'\s]*'/gi, NONCE_PLACEHOLDER);
 
 /**
  * Safari's older reports don't say whether the policy was enforced. Another report under the same policy text

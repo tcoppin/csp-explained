@@ -134,6 +134,13 @@ export const CANONICAL_DIRECTIVE: Record<ResourceType, string> = {
 /** Stands for the random value the server writes into each page (the builder's starting policy); the parser flags it. */
 export const NONCE_PLACEHOLDER = "'nonce-REPLACE_PER_PAGE'";
 
+/**
+ * A policy as a browser quoted it, in a report or a console message, with each nonce written as the placeholder: the
+ * same on every page. A site using nonces sends a new one with every page, so the reports and messages of two pages are
+ * about one policy; and a line quoting a page's nonce mustn't be copied, since the server writes a new one every time.
+ */
+export const withNoncePlaceholder = (policy: string) => policy.replace(/'nonce-[^'\s]*'/gi, NONCE_PLACEHOLDER);
+
 export const KEYWORDS = new Set([
   "'self'",
   "'none'",
