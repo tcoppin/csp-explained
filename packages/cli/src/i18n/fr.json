@@ -90,6 +90,7 @@
         "value": "« {value} » n'est pas une adresse que {tool} peut utiliser pour {field}. Par exemple : {example}."
       },
       "noPolicyFound": "Ces en-têtes ne contiennent pas de Content-Security-Policy : la page n'envoie pas de politique, il n'y a rien à vérifier.",
+      "noPolicyHtml": "Ce HTML ne contient pas de balise <meta> Content-Security-Policy : il n'y a rien à vérifier ici. La plupart des sites envoient leur politique dans un en-tête de réponse : vérifiez la page avec --url, ou lisez ses en-têtes avec curl -sI.",
       "noPolicyRedirect": "Ces en-têtes sont une redirection, sans Content-Security-Policy. Vérifiez la page vers laquelle elle mène : avec curl, ajoutez -L pour suivre les redirections (curl -sIL).",
       "emptyInput": "Ce texte ne contient aucune directive : est-ce bien toute la politique ?",
       "violation": "C'est un message d'erreur, pas votre politique. Il ne montre que la règle qui a bloqué quelque chose ({directive}). Vérifiez la politique complète : l'en-tête Content-Security-Policy ou la balise <meta>.",

@@ -92,6 +92,7 @@
     "haveReports": "Vous recevez déjà des rapports de violation ?",
     "otherStarts": "Autres façons de commencer",
     "noPolicyFound": "Ce site n'envoie pas encore de politique : il n'y a rien à expliquer. [Construisez-en une à partir d'une politique vierge](/build), avec les outils que votre site doit autoriser.",
+    "noPolicyHtml": "Ce HTML ne contient pas de politique dans une balise `<meta>`. La plupart des sites envoient la leur dans un en-tête de réponse : [Trouvez votre politique dans les en-têtes](/find-my-csp), puis collez-la ici.",
     "siteLabel": "Adresse de votre site (facultatif)",
     "siteHint": "Sert à comprendre 'self'. N'est envoyée nulle part.",
     "siteUnreadable": "Cette adresse n'est pas lisible : 'self' est donc vérifié avec un site d'exemple. Essayez par exemple www.example.com.",

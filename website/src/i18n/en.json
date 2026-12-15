@@ -92,6 +92,7 @@
     "haveReports": "Already getting violation reports?",
     "otherStarts": "Other ways to start",
     "noPolicyFound": "This site doesn't send a policy yet, so there's nothing to explain. [Build one from a blank policy](/build), with the tools your site should allow.",
+    "noPolicyHtml": "This HTML has no policy in a `<meta>` tag. Most sites send theirs in a response header instead: [Find your policy in the headers](/find-my-csp), then paste it here.",
     "siteLabel": "Your site address (optional)",
     "siteHint": "Used to understand 'self'. Never sent anywhere.",
     "siteUnreadable": "We can't read this address, so 'self' is checked against an example site. Try something like www.example.com.",

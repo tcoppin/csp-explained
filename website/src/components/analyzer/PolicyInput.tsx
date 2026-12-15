@@ -74,7 +74,7 @@ export function PolicyEditor({ input, parsed, hasPolicy, explained, site, onType
       {!hasPolicy &&
         input.trim() !== '' &&
         (parsed.issues.some((i) => i.code === 'no-policy-found') ? (
-          <p class="issue"><Rich msg="analyzer.noPolicyFound" /></p>
+          <p class="issue"><Rich msg={parsed.issues.some((i) => i.code === 'html-without-policy') ? 'analyzer.noPolicyHtml' : 'analyzer.noPolicyFound'} /></p>
         ) : explained ? (
           <p class="issue">{t('violations.lead')}</p>
         ) : (

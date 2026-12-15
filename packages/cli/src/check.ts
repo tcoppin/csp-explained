@@ -69,6 +69,7 @@ export function readOrigin(t: Translate, typed: string | undefined): Outcome<str
 /** Why there is nothing to check: an error message pasted instead of the policy, or no directive at all. */
 export function noPolicyText(t: Translate, analysis: Pick<Analysis, 'parsed'>): string {
   if (analysis.parsed.issues.some((i) => i.code === 'no-policy-found')) {
+    if (analysis.parsed.issues.some((i) => i.code === 'html-without-policy')) return t('cli.errors.noPolicyHtml');
     // A redirect usually sends no policy: the page it leads to does.
     const redirect = /^\s*HTTP\/[\d.]+\s+3\d\d\b/i.test(analysis.parsed.input) && /^\s*location\s*:/im.test(analysis.parsed.input);
     return t(redirect ? 'cli.errors.noPolicyRedirect' : 'cli.errors.noPolicyFound');
