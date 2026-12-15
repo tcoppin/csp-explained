@@ -68,20 +68,30 @@ function looksLikeHeaders(input: string): boolean {
   return names.length >= 2 && names.every((n) => n !== undefined && !directiveInfo(n));
 }
 
+/**
+ * Whether a line after a CSP header goes on with its policy, as documentation and wrapped copies write a long one:
+ * not when it is blank (the end of the headers), another header, a status line, a tag or an error message.
+ * `script-src: 'self'` is a directive written with a colon, not a header.
+ */
+function continues(line: string): boolean {
+  if (line.trim() === '' || /^\s*</.test(line) || VIOLATION.test(line) || STATUS_LINE.test(line) || HEADER_LINE.test(line)) return false;
+  const name = HEADER.exec(line)?.[1];
+  return name === undefined || directiveInfo(name) !== undefined;
+}
+
 function extractPolicies(input: string): RawPolicy[] {
-  const headers = input
-    .split(/\r?\n/)
+  const lines = input.split(/\r?\n/);
+  const headers: RawPolicy[] = [];
+  for (let i = 0; i < lines.length; i++) {
     // Firefox console errors also start with "Content-Security-Policy:".
-    .filter((l) => !/<meta\b/i.test(l) && !VIOLATION.test(l))
-    .map((l) => HEADER_LINE.exec(l))
-    .filter((m) => m !== null)
-    .flatMap((m) =>
-      splitHeaderValue(m[2]!).map((text) => ({
-        origin: 'header' as const,
-        reportOnly: m[1]!.toLowerCase().endsWith('report-only'),
-        text,
-      })),
-    );
+    const m = /<meta\b/i.test(lines[i]!) || VIOLATION.test(lines[i]!) ? null : HEADER_LINE.exec(lines[i]!);
+    if (!m) continue;
+    const value = [m[2]!];
+    while (i + 1 < lines.length && continues(lines[i + 1]!)) value.push(lines[++i]!);
+    for (const text of splitHeaderValue(value.join('\n'))) {
+      headers.push({ origin: 'header', reportOnly: m[1]!.toLowerCase().endsWith('report-only'), text });
+    }
+  }
   // Headers and <meta> tags can both be present (e.g. the find-my-csp snippet output).
   const found = [...headers, ...extractMetaPolicies(input)];
   if (found.length > 0) return found;
