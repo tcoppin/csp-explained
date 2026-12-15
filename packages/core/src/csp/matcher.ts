@@ -24,12 +24,16 @@ function parseUrl(url: string): ParsedUrl | undefined {
   }
 }
 
-/** CSP3 "scheme-part match": http upgrades to https, ws to wss/http/https, wss to https. */
+/**
+ * Scheme matching as Chromium and Firefox do it: http upgrades to https, ws to wss. CSP3's "scheme-part match" also
+ * lets ws match http and https, and wss match https, as WebKit does; Chromium and Firefox block those (checked on
+ * 2026-12-15), so a socket source never allows a page or a file here: what most visitors' browsers do, and the line
+ * we write for it works in all three.
+ */
 function schemeMatches(expr: string, url: string): boolean {
   if (expr === url) return true;
   if (expr === 'http' && url === 'https') return true;
-  if (expr === 'ws' && (url === 'wss' || url === 'http' || url === 'https')) return true;
-  if (expr === 'wss' && url === 'https') return true;
+  if (expr === 'ws' && url === 'wss') return true;
   return false;
 }
 
