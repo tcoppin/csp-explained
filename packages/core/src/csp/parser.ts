@@ -27,6 +27,30 @@ const NO_POLICY = /^\s*No Content-Security-Policy found\b/i;
 // HTTP response headers (`curl -I`, DevTools): a status line, or only `Name: value` lines.
 const STATUS_LINE = /^\s*HTTP\/[\d.]+\s+\d{3}\b/i;
 const HEADER = /^\s*([A-Za-z0-9!#$%&'*+.^_`|~-]+):\s/;
+/** A header name alone on its line, its value on the next ones (some tools copy them so). */
+const HEADER_NAME_LINE = /^\s*(content-security-policy(?:-report-only)?)\s*$/i;
+/** `curl -v`: the response's lines start with "< ", the request's with "> ", curl's own with "* ". */
+const CURL_VERBOSE = /^< HTTP\/[\d.]+ \d{3}\b/m;
+/** A header set in nginx (`add_header`) or Apache (`Header set`, `add`…): its name, and its quoted value. */
+const CONFIG_LINE = /^\s*(?:add_header|Header\s+(?:always\s+)?(?:set|add|append|merge|setifempty))\s+([A-Za-z0-9!#$%&*+.^_`|~-]+)\s+("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/i;
+
+/**
+ * The input's lines as headers: from `curl -v`, the response's (its request and curl's own lines blank), and a header
+ * set in a line of nginx or Apache configuration as `Name: value`. `config` says whether there was such a line.
+ */
+function headerLines(input: string): { lines: string[]; config: boolean } {
+  let lines = input.split(/\r?\n/);
+  if (CURL_VERBOSE.test(input)) lines = lines.map((l) => (/^<( |$)/.test(l) ? l.slice(2) : /^[>*{}]( |$)/.test(l) ? '' : l));
+  let config = false;
+  lines = lines.map((l) => {
+    const m = CONFIG_LINE.exec(l);
+    if (!m) return l;
+    config = true;
+    return `${m[1]}: ${m[2]!.slice(1, -1).replace(/\\(.)/g, '$1')}`;
+  });
+  return { lines, config };
+}
+
 const VIOLATED_DIRECTIVE = /directive:?\s*["“]([a-z-]+)|in\s+the\s+([a-z-]+)\s+directive|\(“?([a-z-]+)”?\)/i;
 
 /**
@@ -48,7 +72,8 @@ export function parse(input: string): ParseResult {
   }
   // Response headers without a CSP header: the page sends no policy. Their commas would otherwise cut them into
   // dozens of "policies".
-  if (raws.every((r) => r.origin === 'raw') && looksLikeHeaders(input)) {
+  const asHeaders = headerLines(input);
+  if (raws.every((r) => r.origin === 'raw') && (asHeaders.config || looksLikeHeaders(asHeaders.lines))) {
     return { input, policies: [], issues: [{ code: 'empty-input', policyIndex: 0 }, { code: 'no-policy-found', policyIndex: 0 }] };
   }
   // HTML without a CSP <meta> tag: no policy starts with "<".
@@ -63,8 +88,8 @@ export function parse(input: string): ParseResult {
   return { input, policies, issues };
 }
 
-function looksLikeHeaders(input: string): boolean {
-  const lines = input.split(/\r?\n/).filter((l) => l.trim() !== '');
+function looksLikeHeaders(given: string[]): boolean {
+  const lines = given.filter((l) => l.trim() !== '');
   if (lines.length === 0) return false;
   if (STATUS_LINE.test(lines[0]!)) return true;
   // `default-src: 'self'` is a policy with a typo, not a header.
@@ -84,12 +109,14 @@ function continues(line: string): boolean {
 }
 
 function extractPolicies(input: string): RawPolicy[] {
-  const lines = input.split(/\r?\n/);
+  const { lines } = headerLines(input);
   const headers: RawPolicy[] = [];
   for (let i = 0; i < lines.length; i++) {
     // Firefox console errors also start with "Content-Security-Policy:".
-    const m = /<meta\b/i.test(lines[i]!) || VIOLATION.test(lines[i]!) ? null : HEADER_LINE.exec(lines[i]!);
-    if (!m) continue;
+    const line = lines[i]!;
+    const named = HEADER_NAME_LINE.exec(line);
+    const m = /<meta\b/i.test(line) || VIOLATION.test(line) ? null : named ? [line, named[1]!, ''] : HEADER_LINE.exec(line);
+    if (!m || (named && !(i + 1 < lines.length && continues(lines[i + 1]!)))) continue;
     const value = [m[2]!];
     while (i + 1 < lines.length && continues(lines[i + 1]!)) value.push(lines[++i]!);
     for (const text of splitHeaderValue(value.join('\n'))) {

@@ -76,7 +76,7 @@
   },
   "analyzer": {
     "inputLabel": "Collez une Content-Security-Policy",
-    "inputHint": "Une valeur d'en-tête, la ou les lignes d'en-tête complètes, la sortie de curl -I ou une balise <meta> : tout fonctionne.",
+    "inputHint": "Une valeur d'en-tête, la ou les lignes d'en-tête complètes, la sortie de curl -I ou de curl -v, une ligne add_header de nginx ou Header set d'Apache, ou une balise <meta> : tout fonctionne.",
     "placeholder": "default-src 'self'; script-src 'self' www.googletagmanager.com; …",
     "example": "Essayer un exemple",
     "clear": "Effacer",

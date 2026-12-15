@@ -250,6 +250,37 @@ describe('parse', () => {
     expect(parse("img-src 'self' <x>").policies).toHaveLength(1);
   });
 
+  it("reads curl -v's output: the response's headers, not the request's", () => {
+    const verbose = (header: string) =>
+      `* Connected to example.com (93.184.215.14) port 443\n> GET / HTTP/2\n> Host: example.com\n> Accept: */*\n>\n< HTTP/2 200\n< content-type: text/html\n${header}< x-frame-options: DENY\n<\n<!doctype html>\n<html></html>`;
+    const read = parse(verbose("< content-security-policy: default-src 'self'; script-src 'self' https://a.example\n"));
+    expect(read.policies.map((p) => [p.origin, p.text])).toEqual([['header', "default-src 'self'; script-src 'self' https://a.example"]]);
+    expect(read.issues).toEqual([]);
+    expect(parse(verbose('')).issues.map((i) => i.code)).toEqual(['empty-input', 'no-policy-found']);
+  });
+
+  it('reads a header whose name and value are on separate lines, as some tools copy them', () => {
+    for (const [input, reportOnly] of [
+      ["Content-Security-Policy\ndefault-src 'self'; img-src *", false],
+      ["content-security-policy-report-only\n\tdefault-src 'self';\n\timg-src *", true],
+    ] as const) {
+      expect(parse(input).policies.map((p) => [p.origin, p.reportOnly, p.text.replace(/\s+/g, ' ')])).toEqual([['header', reportOnly, "default-src 'self'; img-src *"]]);
+    }
+  });
+
+  it('reads the policy in a line of nginx or Apache configuration', () => {
+    const read = (input: string) => parse(input).policies.map((p) => [p.origin, p.reportOnly, p.text]);
+    expect(read(`add_header Content-Security-Policy "default-src 'self'; img-src https://a.example" always;`)).toEqual([['header', false, "default-src 'self'; img-src https://a.example"]]);
+    expect(read(`    add_header Content-Security-Policy-Report-Only 'default-src \\'self\\'';`)).toEqual([['header', true, "default-src 'self'"]]);
+    expect(read(`Header always set Content-Security-Policy "default-src 'self'; img-src \\"x\\""`)).toEqual([['header', false, `default-src 'self'; img-src "x"`]]);
+    expect(read(`Header set Content-Security-Policy "default-src 'self'"\nHeader add Content-Security-Policy "img-src *"`)).toEqual([
+      ['header', false, "default-src 'self'"],
+      ['header', false, 'img-src *'],
+    ]);
+    // Another header in the configuration is no policy.
+    expect(parse(`add_header X-Frame-Options "DENY" always;`).issues.map((i) => i.code)).toEqual(['empty-input', 'no-policy-found']);
+  });
+
   it('still reads the policy in response headers', () => {
     const result = parse("HTTP/2 200\r\ncache-control: no-cache, private\r\ncontent-security-policy: script-src 'self'\r\n");
     expect(result.policies).toHaveLength(1);
