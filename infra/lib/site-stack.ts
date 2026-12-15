@@ -30,6 +30,12 @@ function bundle(entry: string): string {
   return outputFiles[0]!.text;
 }
 
+/**
+ * The most any of the stack's roles may do (`infra/iam/role-boundary-policy.json`, created by hand: DEPLOY.md). The
+ * CloudFormation execution role creates or changes a role only with it, so no template can make itself an admin role.
+ */
+export const ROLE_BOUNDARY = 'CspExplainedSiteRoleBoundary';
+
 export interface SiteStackProps extends StackProps {
   /**
    * Repository allowed to deploy through GitHub Actions OIDC, as GitHub writes it in the token's `sub` claim:
@@ -56,6 +62,7 @@ export interface SiteStackProps extends StackProps {
 export class SiteStack extends Stack {
   constructor(scope: Construct, id: string, props: SiteStackProps) {
     super(scope, id, props);
+    iam.PermissionsBoundary.of(this).apply(iam.ManagedPolicy.fromManagedPolicyName(this, 'RoleBoundary', ROLE_BOUNDARY));
 
     const bucket = new s3.Bucket(this, 'SiteBucket', {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,

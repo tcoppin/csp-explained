@@ -45,7 +45,6 @@
       "Sid": "StackRoles",
       "Effect": "Allow",
       "Action": [
-        "iam:CreateRole",
         "iam:DeleteRole",
         "iam:GetRole",
         "iam:UpdateRole",
@@ -54,14 +53,28 @@
         "iam:TagRole",
         "iam:UntagRole",
         "iam:ListRoleTags",
-        "iam:PutRolePolicy",
-        "iam:DeleteRolePolicy",
         "iam:GetRolePolicy",
         "iam:ListRolePolicies",
         "iam:ListAttachedRolePolicies",
         "iam:ListInstanceProfilesForRole"
       ],
       "Resource": "arn:aws:iam::873379166683:role/CspExplainedSite-*"
+    },
+    {
+      "Sid": "StackRolesWithinBoundary",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:PutRolePermissionsBoundary"
+      ],
+      "Resource": "arn:aws:iam::873379166683:role/CspExplainedSite-*",
+      "Condition": {
+        "StringEquals": {
+          "iam:PermissionsBoundary": "arn:aws:iam::873379166683:policy/CspExplainedSiteRoleBoundary"
+        }
+      }
     },
     {
       "Sid": "GitHubOidcProvider",
