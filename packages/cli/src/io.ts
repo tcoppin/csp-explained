@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { OWN_CODES } from './text.ts';
 
 /** What the CLI reads and writes, given to `main` so that tests can run it without a terminal. */
 export interface Io {
@@ -53,6 +54,29 @@ async function fetchPage(url: string, version: string): Promise<Page> {
   } else await response.body?.cancel();
   return { url: response.url || url, status: response.status, headers, html };
 }
+
+/**
+ * Control characters: escape sequences (which can set the terminal's title, write a link or clear the screen), a
+ * carriage return (which writes over a line), and what writes text backwards. Our own colours are taken out first.
+ */
+const CONTROL = /\x1b\[[0-9;]*m|[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g;
+const ZWSP = '\u200b';
+
+/**
+ * What is written made safe to show and to log: policies, pages and reports come from anyone (any visitor's browser
+ * sends reports). No control character, but the CLI's own colours when it writes them. No line GitHub Actions would
+ * run as a workflow command: `::` at its start, or `##[` anywhere (the older form), gets a zero-width space between its
+ * two marks, so the text still reads the same.
+ */
+export function safeText(text: string, colour: boolean): string {
+  return text
+    .replace(CONTROL, (m) => (colour && OWN_CODES.has(m) ? m : ''))
+    .replace(/^(\s*):(?=:)/gm, `$1:${ZWSP}`)
+    .replace(/#(?=#\[)/g, `#${ZWSP}`);
+}
+
+/** The same `Io`, writing only `safeText`. */
+export const terminalSafe = (io: Io): Io => ({ ...io, out: (text) => io.out(safeText(text, io.colour)), err: (text) => io.err(safeText(text, io.colour)) });
 
 /** Exit codes: everything passed, a check failed, or the command couldn't run as written. */
 export const EXIT = { ok: 0, failed: 1, usage: 2 } as const;

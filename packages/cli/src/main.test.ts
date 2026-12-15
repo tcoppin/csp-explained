@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { yamlContent } from '../scripts/content.ts';
 import { memoryIo } from './io.ts';
 import { main, VERSION } from './main.ts';
 
 async function run(args: string[], options?: Parameters<typeof memoryIo>[0]) {
   const m = memoryIo(options);
-  const code = await main(args, m.io);
+  // The catalogue from its YAML, as the other tests read it: the packaged one only exists once the core is built.
+  const code = await main(args, m.io, yamlContent);
   return { code, stdout: m.stdout, stderr: m.stderr };
 }
 
@@ -44,5 +46,37 @@ describe('the CLI', () => {
     expect(code).toBe(2);
     expect(stdout).toBe('');
     expect(stderr).toContain(message);
+  });
+});
+
+describe('what the CLI writes from a policy, a page or reports', () => {
+  // Policies, pages and reports come from anyone: a report is sent by any visitor's browser, or by anyone at all.
+  const report = (body: Record<string, string>) =>
+    JSON.stringify([{ type: 'csp-violation', age: 1, url: 'https://shop.example.com/', user_agent: 'Mozilla/5.0 Chrome/120', body: { documentURL: 'https://shop.example.com/', effectiveDirective: 'script-src-elem', originalPolicy: "script-src 'self'", disposition: 'enforce', ...body } }]);
+  const commands = (out: string) => out.split('\n').filter((l) => /^\s*::/.test(l) || l.includes('##['));
+
+  it('never writes control characters: no title, link or screen cleared in the terminal, no text written backwards', async () => {
+    const policy = await run(['check', "script-src 'self' evil\x1b]0;owned\x07.com\r; foo-src x\x1b[2J \u202egnp.live"]);
+    const reports = await run(['violations', '--file', 'r.json'], { files: { '/project/r.json': report({ blockedURL: 'https://evil.example/x', sample: '\x1b]8;;https://evil.example\x07click\x1b]8;;\x07' }) } });
+    for (const { stdout, stderr } of [policy, reports]) expect(stdout + stderr).not.toMatch(/[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/);
+    // What the text said is still there, to read and search for.
+    expect(policy.stdout).toContain('owned.com');
+    expect(reports.stdout).toContain('click');
+  });
+
+  it('keeps its own colours, and only those: nothing that hides text', async () => {
+    const { stdout } = await run(['check', "script-src 'self' \x1b[8mhidden \x1b[30;40mblack"], { colour: true });
+    expect(stdout).toContain('\x1b[31m');
+    expect(stdout).not.toMatch(/\x1b\[(8|30;40)m/);
+    expect(stdout).toContain('hidden');
+  });
+
+  it("never starts a line GitHub Actions would run as a command", async () => {
+    const policy = await run(['check', "script-src 'self'\n::error title=pwned::injected\n  ::add-mask::x\nimg-src ##[warning]v1"]);
+    const reports = await run(['violations', '--file', 'r.json'], {
+      files: { '/project/r.json': report({ documentURL: 'https://shop.example.com/\n::error::doc', blockedURL: 'https://evil.example/x', sample: '\n::stop-commands::token' }) },
+    });
+    for (const { stdout, stderr } of [policy, reports]) expect(commands(stdout + stderr)).toEqual([]);
+    expect(policy.stdout + policy.stderr).toContain('injected');
   });
 });

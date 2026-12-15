@@ -9,14 +9,15 @@ import { runTools } from './tools.ts';
 import { runViolations } from './violations.ts';
 import { helpText } from './help.ts';
 import { cliTranslator, localeOf, LOCALES } from './i18n.ts';
-import { EXIT, type Io } from './io.ts';
+import { EXIT, terminalSafe, type Io } from './io.ts';
 import { COMMANDS, GLOBAL_OPTIONS, isCommand } from './options.ts';
 
 /** The CLI's version: its package.json is one folder up, from `src/` as from `dist/`. */
 export const VERSION = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
 /** Runs the CLI with these arguments, and gives the exit code (`EXIT`). */
-export async function main(args: string[], io: Io, content: ContentSource = packagedContent): Promise<number> {
+export async function main(args: string[], given: Io, content: ContentSource = packagedContent): Promise<number> {
+  const io = terminalSafe(given);
   const command = args[0] && !args[0].startsWith('-') ? args[0] : undefined;
   const rest = command ? args.slice(1) : args;
   const known = command && isCommand(command) ? command : undefined;

@@ -5,6 +5,9 @@ import type { CheckView, FindingView, Tone } from './view.ts';
 const COLOURS: Record<Tone | 'bold', [number, number]> = { good: [32, 39], warn: [33, 39], bad: [31, 39], bold: [1, 22] };
 export const MARK: Record<Tone, string> = { good: '✓', warn: '!', bad: '✗' };
 
+/** Every code `painter` writes: what the CLI writes keeps these, and no other (`terminalSafe`). */
+export const OWN_CODES = new Set(Object.values(COLOURS).flat().map((n) => `\x1b[${n}m`));
+
 /** Bold, or a tone's colour, when the terminal shows colours. */
 export const painter = (colour: boolean) => (style: keyof typeof COLOURS, text: string) => (colour ? `\x1b[${COLOURS[style][0]}m${text}\x1b[${COLOURS[style][1]}m` : text);
 
