@@ -106,8 +106,9 @@ export function toOrigin(site: string): string | undefined {
   try {
     const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`);
     // A host name, an IPv4 or an [IPv6] address: Chrome lets "shop example" through as "shop%20example". Opaque
-    // origins (data:, file:, …) have no host and can't stand for a site either.
-    return /^([a-z0-9_-]+\.)*[a-z0-9_-]+$|^\[[0-9a-f:.]+\]$/.test(url.hostname) ? url.origin : undefined;
+    // origins (data:, file:, a mistyped "htps://", …) can't stand for a site either: their origin is the text "null".
+    const opaque = url.origin === 'null';
+    return !opaque && /^([a-z0-9_-]+\.)*[a-z0-9_-]+$|^\[[0-9a-f:.]+\]$/.test(url.hostname) ? url.origin : undefined;
   } catch {
     return undefined;
   }

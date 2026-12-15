@@ -49,6 +49,13 @@ describe('toOrigin', () => {
     expect(toOrigin('file:///home/me/index.html')).toBeUndefined();
     expect(toOrigin('data:,hi')).toBeUndefined();
   });
+
+  it('turns down a scheme typed wrong, which has no origin (it would read as the text "null")', () => {
+    for (const site of ['htps://shop.example.com', 'htp://shop.example.com', 'foo://shop', 'file://host/x']) {
+      expect(toOrigin(site), site).toBeUndefined();
+      expect(unreadableSite(site), site).toBe(true);
+    }
+  });
 });
 
 describe('unreadableSite', () => {
