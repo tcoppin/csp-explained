@@ -50,7 +50,7 @@ describe('csp-explained violations', () => {
 
   it('adds the hash the browser gave, and without one says where to get it, with the quicker way and its cost', async () => {
     const hashed = await violations([CHROME_INLINE]);
-    expect(hashed.stdout).toContain("script-src 'self' 'nonce-n0nce' 'sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='");
+    expect(hashed.stdout).toContain("script-src 'self' 'nonce-REPLACE_PER_PAGE' 'sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='");
     expect(hashed.stdout).not.toContain(core('violations.weaker.show'));
 
     const safari = await violations([SAFARI_INLINE]);

@@ -112,12 +112,12 @@ test('a pasted console is explained message by message, with the tool behind eac
   // Never 'unsafe-eval': it weakens the policy for everyone, so it waits under its message, folded.
   await expect(lines.locator('figcaption > span')).toHaveText(['Replace your script-src rule with', 'Add this rule to your policy']);
   await expect(lines.locator('pre')).toHaveText([
-    "script-src 'self' 'nonce-n0nce' https://cdn.us.heap-api.com 'sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='",
+    "script-src 'self' 'nonce-REPLACE_PER_PAGE' https://cdn.us.heap-api.com 'sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='",
     "connect-src 'self' https://*.google-analytics.com",
   ]);
   await lines.getByRole('button', { name: 'Copy this' }).first().click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "script-src 'self' 'nonce-n0nce' https://cdn.us.heap-api.com 'sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='",
+    "script-src 'self' 'nonce-REPLACE_PER_PAGE' https://cdn.us.heap-api.com 'sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='",
   );
   await expect(lines).toContainText('Your policy has no connect-src yet, so the browser used default-src.');
 
@@ -139,7 +139,7 @@ test('a pasted console is explained message by message, with the tool behind eac
   await evalItem.getByText('A quicker way, less safe').click();
   await expect(evalItem.locator('.violation-risk')).toContainText("'unsafe-eval' lets every script on the page run code built from text");
   await expect(evalItem.locator('figcaption > span')).toHaveText('If you accept that, replace your script-src rule in your report-only policy with');
-  await expect(evalItem.locator('pre')).toHaveText("script-src 'self' 'nonce-n0nce' 'unsafe-eval'");
+  await expect(evalItem.locator('pre')).toHaveText("script-src 'self' 'nonce-REPLACE_PER_PAGE' 'unsafe-eval'");
   await expect(item(said('violations.what.extension'))).toContainText('Nothing to change in your policy.');
   await expect(item(said('violations.what.extension')).locator('.code-block')).toHaveCount(0);
 

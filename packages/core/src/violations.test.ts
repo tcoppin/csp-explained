@@ -18,13 +18,21 @@ const explainOne = (message: string) => {
 };
 
 describe('explainViolations', () => {
+  it("writes the page's nonce as the placeholder: never a value to copy, and the same message from two pages is one", () => {
+    const message = (nonce: string) =>
+      `Loading the script 'https://cdn.us.heap-api.com/js/heap.js' violates the following Content Security Policy directive: "script-src 'self' 'nonce-${nonce}'". The action has been blocked.`;
+    const { items, lines } = explainViolations(`${message('Zm9vYmFy+/9=')}\n${message('b3RoZXI-_')}`, vendors);
+    expect(items.map((i) => [i.violation.value, i.violation.count])).toEqual([["script-src 'self' 'nonce-REPLACE_PER_PAGE'", 2]]);
+    expect(lines.map((l) => l.line)).toEqual(["script-src 'self' 'nonce-REPLACE_PER_PAGE' https://cdn.us.heap-api.com"]);
+  });
+
   it('names the tool behind a blocked address, and adds the value its documentation gives to the rule the browser quoted', () => {
     const e = explainOne(`Loading the script 'https://cdn.us.heap-api.com/js/heap.js' violates the following Content Security Policy directive: "script-src 'self' 'nonce-n0nce'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.`);
     expect(e.case).toBe('address');
     expect(e.host).toBe('cdn.us.heap-api.com');
     expect(e.tools.map((t) => `${t.vendor.name} › ${t.feature.id}`)).toEqual(['Contentsquare › product-analytics-us', 'Contentsquare › product-analytics-eu']);
     expect(e.fix).toEqual({ add: ['https://cdn.us.heap-api.com'], directive: 'script-src', created: false, inLines: true });
-    expect(e.lines).toEqual(["script-src 'self' 'nonce-n0nce' https://cdn.us.heap-api.com"]);
+    expect(e.lines).toEqual(["script-src 'self' 'nonce-REPLACE_PER_PAGE' https://cdn.us.heap-api.com"]);
   });
 
   it('names Cloudflare Web Analytics behind its script and its data address', () => {
@@ -75,7 +83,7 @@ describe('explainViolations', () => {
   it('adds the hash the browser computed for inline code; a style attribute gets its own rule only as the weaker way', () => {
     const script = explainOne(`Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'nonce-n0nce''. Either the 'unsafe-inline' keyword, a hash ('sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.`);
     expect(script.case).toBe('inline');
-    expect(script.lines).toEqual(["script-src 'self' 'nonce-n0nce' 'sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='"]);
+    expect(script.lines).toEqual(["script-src 'self' 'nonce-REPLACE_PER_PAGE' 'sha256-+8XQnhHQWnHaF/HSXaiQd7BngX+tkgoz78JBKQfBTRg='"]);
     // Safari doesn't give the hash: no fix, the page offers to compute it.
     expect(explainOne(`Refused to execute a script because its hash, its nonce, or 'unsafe-inline' does not appear in the script-src directive of the Content Security Policy.`).fix).toBeUndefined();
     const attr = explainOne(`Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-AsBing+OROn4oj79i1McYY1lPcuhBPrT15PfKUjuHIY='), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.`);
