@@ -1,4 +1,4 @@
-import { compare, DEFAULT_ORIGIN, selectionsOf, type Comparison, type SecurityFinding, type VendorChange } from '@csp-explained/core';
+import { compare, comparisonOverview, DEFAULT_ORIGIN, overviewSentences, selectionsOf, type Comparison, type SecurityFinding, type VendorChange } from '@csp-explained/core';
 import { changeSummary, type Audience, type EffectiveChange, type ParseResult, type PolicyDiff } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import { findingPlace, findingText, riskText } from '@csp-explained/core/reports';
@@ -170,7 +170,10 @@ function toolItem(t: Translate, v: VendorChange): Block {
 /** What one comparison says: what changes, the findings added and fixed, the tools. */
 function comparisonBlocks(comparison: Comparison, t: Translate, audience: Audience, failing: ReturnType<typeof failures>): Block[] {
   const several = comparison.policies.length > 1;
-  const blocks: Block[] = [{ kind: 'heading', text: t('cli.compare.changes') }];
+  // What the whole change comes to first, as on the site; nothing to sum up when the browser reads both alike.
+  const changed = comparison.policies.some((p) => p.status !== 'unchanged');
+  const blocks: Block[] = changed ? overviewSentences(t, comparisonOverview(comparison)).map((text): Block => ({ kind: 'text', text })) : [];
+  blocks.push({ kind: 'heading', text: t('cli.compare.changes') });
   comparison.policies.forEach((pair, i) => {
     if (several) blocks.push({ kind: 'text', text: `**${policyLabel(t, i, Boolean((pair.after ?? pair.before)?.reportOnly))}**` });
     blocks.push(...changeBlocks(t, pair, audience));

@@ -42,6 +42,17 @@ describe('csp-explained compare', () => {
     expect((await compare([BEFORE, SAFE, '--audience', 'simple'])).stdout).not.toContain('decided by');
   });
 
+  it('starts with what the whole change comes to, as the site does', async () => {
+    const { stdout } = await compare([BEFORE, AFTER]);
+    const first = stdout.indexOf(core('compare.overview.riskier', { added: `${core('compare.overview.risk.high', { count: 1 })} and ${core('compare.overview.risk.possible', { count: 1 })}` }));
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(first).toBeLessThan(stdout.indexOf(cli('cli.compare.changes')));
+    // Allowing more holds nothing back: no sentence about checking pages.
+    expect(stdout).not.toContain(core('compare.overview.heldBack', { types: '' }).split(':')[0]!);
+    // Nothing changes, nothing to sum up.
+    expect((await compare([BEFORE, BEFORE])).stdout).not.toContain(core('compare.overview.same'));
+  });
+
   it('says when nothing changes', async () => {
     const { code, stdout } = await compare([BEFORE, `${BEFORE.replaceAll('; ', ';  ')}`]);
     expect(code).toBe(0);

@@ -545,6 +545,19 @@
       "hashesAdded": "Now also this inline code (by hash)",
       "hashesRemoved": "No longer this inline code (by hash)"
     },
+    "overview": {
+      "safer": "This change makes the policy safer: it fixes {fixed}.",
+      "riskier": "This change makes the policy riskier: it adds {added}.",
+      "mixed": "This change fixes {fixed}, but adds {added}.",
+      "same": "This change neither fixes nor adds a security risk.",
+      "risk": {
+        "high": { "one": "{count} high risk", "other": "{count} high risks" },
+        "medium": { "one": "{count} medium risk", "other": "{count} medium risks" },
+        "possible": { "one": "{count} possible risk", "other": "{count} possible risks" }
+      },
+      "heldBack": "Some content allowed before may be blocked now: {types}. Check your pages still work.",
+      "toolsWorse": { "one": "It breaks one of the tools you picked.", "other": "It breaks {count} of the tools you picked." }
+    },
     "notice": {
       "added": "This policy is new: browsers will enforce it.",
       "addedReportOnly": "This report-only policy is new: browsers will report what it disallows, without blocking anything.",

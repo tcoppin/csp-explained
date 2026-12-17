@@ -101,6 +101,9 @@ association for blind and partially sighted people, or a paid accessibility test
   `'unsafe-inline'`, "Fixes a high risk" is heard; after the nonce line, "Adds a medium risk". The "Inline event
   handlers" row reads "Blocked, Fixes a high risk, Check your pages still work, Before: Allowed": check that the order
   makes sense heard, and that "Check your pages still work" is clear without seeing it.
+- **What the whole change comes to** (2026-12-17): with the example, the first thing heard under "What changes" is
+  "This change fixes 1 high risk and 2 possible risks, but adds 1 medium risk.", then which content may be blocked
+  now. Check that it is easy to find again after going through the detail.
 
 ## Reports reader (`/reports`)
 

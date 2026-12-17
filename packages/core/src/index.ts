@@ -35,8 +35,8 @@ export type { Comparison, RequirementChange, Trend, VendorChange } from './compa
 export type { ParseResult, Policy } from './csp/model.ts';
 export { parse } from './csp/parser.ts';
 export { evaluateSecurity } from './csp/security.ts';
-export { behaviourFindings, changeRisks, riskOf } from './risk.ts';
-export type { ChangeRisk, FindingRisk } from './risk.ts';
+export { behaviourFindings, changeRisks, comparisonOverview, overviewSentences, riskOf } from './risk.ts';
+export type { ChangeRisk, ComparisonOverview, FindingRisk } from './risk.ts';
 export type { SecurityFinding } from './csp/security.ts';
 export { explainReports, NOISE_KINDS } from './violation-reports.ts';
 export type { ExplainedReports, NoiseKind, Readiness, ReportGroup, ReportOptions, ReportPolicy, Risk, RiskReason } from './violation-reports.ts';

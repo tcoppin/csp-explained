@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { COMPARE_EXAMPLE } from '../../config';
 import { translator, type Locale } from '../../i18n';
-import { DEFAULT_ORIGIN, selectionsOf, type VendorSelection, compare } from '@csp-explained/core';
+import { DEFAULT_ORIGIN, riskOf, selectionsOf, type VendorSelection, compare } from '@csp-explained/core';
 import type { ContentBundle } from '@csp-explained/core/explanations';
 import type { Audience, ParseResult } from '@csp-explained/core/csp';
 import { track } from '../../scripts/track';
@@ -12,6 +12,7 @@ import { loadAudience, saveAudience, toOrigin } from '../policy/state';
 import { I18n, useT } from '../ui/i18n';
 import { Segmented } from '../ui/Segmented';
 import { TabList, tabPanelProps } from '../ui/Tabs';
+import { ChangeOverview } from './ChangeOverview';
 import { ChangesView } from './ChangesView';
 import { COMPARE_VIEWS, decodeCompareState, encodeCompareState, type CompareView } from '../policy/compare-state';
 import { loadDiffLayout, saveDiffLayout, type DiffLayout } from './diff-layout';
@@ -201,7 +202,8 @@ export default function Compare({ content, locale }: Props) {
     if (v === 'changes' && pairs.every((p) => p.status === 'unchanged')) return { tone: 'ok', text: t('compare.views.same'), short: '=' };
     if (v === 'security') {
       const n = comparison.introduced.length;
-      if (n > 0) return { tone: 'bad', text: t('compare.views.introduced', { count: n }), short: `+${n}` };
+      // Red for a high risk only, as the tags and the overview say it: a medium one is something to look at.
+      if (n > 0) return { tone: riskOf(comparison.introduced) === 'high' ? 'bad' : 'warn', text: t('compare.views.introduced', { count: n }), short: `+${n}` };
       if (comparison.fixed.length > 0) return { tone: 'ok', text: t('compare.views.fixed', { count: comparison.fixed.length }), short: `−${comparison.fixed.length}` };
     }
     if (v === 'tools' && comparison.vendors.length > 0) {
@@ -338,6 +340,7 @@ export default function Compare({ content, locale }: Props) {
 
             {view === 'changes' && (
               <div {...tabPanelProps('compare-view', 'changes')} class="panel">
+                <ChangeOverview comparison={comparison} />
                 {pairSwitch && <div class="panel-head">{pairSwitch}</div>}
                 <ChangesView pair={pair} comparison={comparison} audience={audience} content={content} />
               </div>
