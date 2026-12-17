@@ -62,15 +62,18 @@
   font-weight: 700;
   color: var(--ink-soft);
 }
-.change-added .change-label {
-  color: var(--ok);
-}
+/* Added or removed is a fact, in ink with a mark: whether it helps is said by the risk tags, in words. */
+.change-added .change-label,
 .change-removed .change-label {
-  color: var(--bad);
+  color: var(--ink);
+}
+.change-mark {
+  display: inline-block;
+  min-width: 1em;
 }
 .change-removed code {
   text-decoration: line-through;
-  text-decoration-color: var(--bad);
+  text-decoration-color: var(--ink-soft);
   text-decoration-thickness: 2px;
 }
 /* Both classes: results.css, whose rule keeps it on one line, may come later in the built CSS */

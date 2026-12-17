@@ -81,7 +81,8 @@ test('the example shows each view: changes, both policies, findings and tools', 
   await expect(scripts).toContainText("'strict-dynamic'");
   await expect(scripts).toContainText("Now also what carries the page's nonce");
   await expect(page.getByRole('row', { name: /^Background workers/ })).not.toContainText('nonce');
-  await expect(page.getByRole('row', { name: /^Inline event handlers/ })).toContainText('BlockedBefore: Allowed');
+  // The tags between them say what the change fixes and what to check.
+  await expect(page.getByRole('row', { name: /^Inline event handlers/ })).toContainText('BlockedFixes a high riskCheck your pages still workBefore: Allowed');
 
   // Both policies: inline, or side by side on wider screens only.
   await page.getByRole('tab', { name: /^Both policies/ }).click();
@@ -126,6 +127,29 @@ test('a screen reader hears what was added, removed, and which addition is risky
   const heard = (await readAloud(page, '[role="tabpanel"]')).join(' ').replaceAll(' ,', ',');
   expect(heard).toContain("insertion added: 'unsafe-inline', risky end of insertion");
   expect(heard).toContain('deletion removed: https://a.example end of deletion');
+});
+
+test('what changes states each change plainly, and tags what it fixes, brings or may break', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openComparator(page);
+  await page.getByRole('textbox', { name: 'Before' }).fill("script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'");
+  await page.getByRole('textbox', { name: 'After' }).fill("script-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'");
+  const map = page.locator('.change-map').first();
+  const scripts = map.getByRole('row', { name: /^Scripts/ });
+  await expect(scripts.locator('li', { hasText: "'unsafe-inline'" }).locator('.risk-tag')).toHaveText('Fixes a high risk');
+  await expect(scripts.locator('li', { hasText: 'https://cdn.jsdelivr.net' }).locator('.risk-tag')).toHaveText('Adds a high risk');
+  const handlers = map.getByRole('row', { name: /^Inline event handlers|, Inline event handlers/ });
+  await expect(handlers).toContainText('Blocked');
+  await expect(handlers.locator('.risk-tag')).toHaveText(['Fixes a high risk', 'Check your pages still work']);
+  // Added and removed are facts, in ink with a mark: green and red would say a removal is bad.
+  const ink = await map.locator('th').first().evaluate((e) => getComputedStyle(e).color);
+  for (const label of await map.locator('.change-label, .verdict').all()) expect(await label.evaluate((e) => getComputedStyle(e).color)).toBe(ink);
+  // The marks are for the eye: the labels say it in words.
+  const heard = (await readAloud(page, '.change-map')).join(' ');
+  expect(heard).not.toMatch(/(^|\s)[+−](\s|$)/);
+  expect(heard).toMatch(/No longer from.*'unsafe-inline'.*Fixes a high risk/);
+  expect(heard).toMatch(/Blocked.*Fixes a high risk.*Check your pages still work/);
+  expect(errors).toEqual([]);
 });
 
 test('says when a policy moves from report-only to enforced', async ({ page }) => {

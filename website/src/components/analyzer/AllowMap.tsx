@@ -1,6 +1,8 @@
 import { explainSource, type ContentBundle } from '@csp-explained/core/explanations';
 import { EFFECTIVE_DIRECTIVE, type ResourceType, findDirective, resolve, checkResource, ignoredSources, sourceApplies, type Audience, type Policy } from '@csp-explained/core/csp';
+import { behaviourFindings, type SecurityFinding } from '@csp-explained/core';
 import { highlightClass } from '../policy/PolicyView';
+import { RiskTag } from '../policy/RiskTag';
 import { useT } from '../ui/i18n';
 
 const LOADED: ResourceType[] = ['script', 'style', 'img', 'font', 'connect', 'frame', 'media', 'worker', 'object', 'form', 'base'];
@@ -11,10 +13,13 @@ interface Props {
   origin: string;
   audience: Audience;
   content: ContentBundle;
+  /** The security review's findings, and the position of this policy among those pasted. */
+  findings: SecurityFinding[];
+  policyIndex: number;
 }
 
 /** For each kind of content, where the browser accepts it from, in plain words. */
-export function AllowMap({ policy, origin, audience, content }: Props) {
+export function AllowMap({ policy, origin, audience, content, findings, policyIndex }: Props) {
   const t = useT();
   return (
     <table class="allow-map">
@@ -65,9 +70,9 @@ export function AllowMap({ policy, origin, audience, content }: Props) {
             <tr key={type}>
               <th scope="row">{t(`resources.${type}`)}</th>
               <td>
-                <span class={policy.reportOnly && r.verdict !== 'allowed' ? 'verdict verdict-reported' : `verdict verdict-${r.verdict}`}>
-                  {t(policy.reportOnly && r.verdict !== 'allowed' ? `map.wouldBe.${r.verdict}` : `map.verdict.${r.verdict}`)}
-                </span>
+                {/* A fact, in plain ink: whether it is a risk is the review's to say, in the tag. */}
+                <span class="verdict">{t(policy.reportOnly && r.verdict !== 'allowed' ? `map.wouldBe.${r.verdict}` : `map.verdict.${r.verdict}`)}</span>
+                <RiskTag findings={behaviourFindings(findings, policy, policyIndex, type, origin)} kind="has" />
               </td>
               <td class="via">{r.directive && t('map.via', { directive: r.directive.name })}</td>
             </tr>

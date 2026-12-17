@@ -569,6 +569,27 @@ test('a report-only policy is said to block nothing, above every view and in wha
   expect(errors).toEqual([]);
 });
 
+test('what it allows states each fact plainly, and tags the risks the security review found', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openAnalyzer(page);
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'");
+  await page.getByRole('tab', { name: 'What it allows' }).click();
+  const map = page.locator('.allow-map');
+  const inline = map.getByRole('row', { name: /^Inline code/ });
+  await expect(inline).toContainText('Allowed');
+  await expect(inline.locator('.risk-tag')).toHaveText('High risk');
+  // Blocking eval is no risk: the fact stands alone.
+  const evalRow = map.getByRole('row', { name: /^Code from text/ });
+  await expect(evalRow).toContainText('Blocked');
+  await expect(evalRow.locator('.risk-tag')).toHaveCount(0);
+  // Allowed and blocked are facts, in the ink of the text around them: green or red would read as safe or risky.
+  const ink = await map.locator('th').first().evaluate((e) => getComputedStyle(e).color);
+  for (const verdict of await map.locator('.verdict').all()) expect(await verdict.evaluate((e) => getComputedStyle(e).color)).toBe(ink);
+  const heard = await readAloud(page, '.allow-map');
+  expect(heard.join(' ')).toMatch(/Inline code.*Allowed.*High risk/);
+  expect(errors).toEqual([]);
+});
+
 test('a screen reader hears what the colours and marks of the policy show', async ({ page }) => {
   const errors = watchErrors(page);
   await openAnalyzer(page);

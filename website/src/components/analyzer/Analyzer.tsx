@@ -524,7 +524,7 @@ export default function Analyzer({ content, locale }: Props) {
                   <PolicySwitch parsed={parsed} value={currentIndex} onChange={setPolicyIndex} />
                   <p class="muted">{t('map.intro')}</p>
                 </div>
-                <AllowMap policy={policy} origin={origin} audience={audience} content={content} />
+                <AllowMap policy={policy} origin={origin} audience={audience} content={content} findings={analysis.findings} policyIndex={currentIndex} />
               </div>
             )}
 

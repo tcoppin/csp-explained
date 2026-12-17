@@ -145,6 +145,12 @@
       "ignoredInMeta": "frame-ancestors is ignored in a <meta> tag"
     }
   },
+  "riskTag": {
+    "has": { "high": "High risk", "medium": "Medium risk", "possible": "Possible risk" },
+    "fixes": { "high": "Fixes a high risk", "medium": "Fixes a medium risk", "possible": "Fixes a possible risk" },
+    "adds": { "high": "Adds a high risk", "medium": "Adds a medium risk", "possible": "Adds a possible risk" },
+    "mayBreak": "Check your pages still work"
+  },
   "vendors": {
     "title": "Check my tools",
     "intro": "Pick the tools you use (or want to use) and see whether this policy lets them work.",

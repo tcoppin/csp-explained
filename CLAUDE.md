@@ -223,8 +223,10 @@ what is published to npm.
 - Colours only through the tokens in `website/src/styles/global.css`. Light is aubergine/plum; dark is a
   Monokai-like olive-brown, never navy. The dark token block appears twice (explicit `data-theme` and system
   preference): keep both identical. Text pairs must pass WCAG AA in both themes.
-- Status colours carry meaning: green allowed, yellow/amber warning, vermilion blocked. The accent never
-  replaces a status colour.
+- Status colours carry meaning: green works or safer, yellow/amber worth checking, vermilion blocked or risky. The
+  accent never replaces a status colour. What a policy allows or blocks, and what a change adds or removes, is a fact:
+  plain ink (with + and − marks for changes). Green "Allowed" next to a high-risk `'unsafe-inline'` reads as safe.
+  Risk shows only as a tag where the security review found one (`risk.ts` in the core, `RiskTag` on the site).
 - One question per view: analyzer tabs, Find my CSP method tabs. Prefer progressive disclosure over long pages.
 - Code is shown in a box with a caption saying where it goes and an in-box "Copy this" control: `CodeBlock.astro`
   (static pages) and `CodeBox.tsx` (island). They share the `.code-block` styles in `global.css`.
