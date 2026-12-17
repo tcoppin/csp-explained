@@ -185,6 +185,24 @@ test('the catalogue finds a tool, and a tool page shows each line once with what
   expect(errors).toEqual([]);
 });
 
+test("a tool's page gives the lines first, says which are optional, then what is good to know", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/vendors/adyen');
+  const headings = await page.locator('article h2').allTextContents();
+  // The lines to add come before the notes on how the entry was checked.
+  expect(headings.indexOf('Good to know')).toBeGreaterThan(headings.indexOf('Click to Pay'));
+  expect(headings[0]).toBe('Drop-in and Components');
+  const section = (name: string) => page.locator('section', { has: page.getByRole('heading', { name, exact: true }) });
+  await expect(section('Google Pay')).toContainText('Add these lines only if you use it.');
+  await expect(section('Drop-in and Components')).not.toContainText('only if you use it');
+  await expect(section('Good to know')).toContainText('Checked by hand');
+
+  await page.goto('/fr/vendors/adyen');
+  await expect(page.getByRole('heading', { name: 'Bon à savoir' })).toBeVisible();
+  await expect(page.locator('section', { has: page.getByRole('heading', { name: 'Google Pay', exact: true }) })).toContainText("N'ajoutez ces lignes que si vous l'utilisez.");
+  expect(errors).toEqual([]);
+});
+
 test('the catalogue finds the tool behind an address, and the lines that cover it', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/vendors');

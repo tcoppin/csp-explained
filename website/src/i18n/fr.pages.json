@@ -550,6 +550,8 @@
     "vendorDescription": "Ce dont {name} a besoin dans votre Content-Security-Policy, d'après sa documentation officielle.",
     "check": "Comparer {name} à ma politique",
     "nonceTitle": "L'option plus sûre : les nonces",
+    "notesTitle": "Bon à savoir",
+    "onlyIf": "N'ajoutez ces lignes que si vous l'utilisez.",
     "outdated": "Quelque chose a changé ? [Signaler une fiche obsolète]({url})."
   },
   "nonces": {

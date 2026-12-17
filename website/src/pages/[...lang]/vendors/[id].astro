@@ -63,7 +63,6 @@ const checkLink = localePath(t.locale, `/#v=${vendor.id}:${vendor.features.filte
     }
     <p><a class="button" href={checkLink}>{t(m('check'), { name: vendor.name })}</a></p>
 
-    {vendor.notes && <p>{vendor.notes}</p>}
     {
       vendor.fields?.map((f) => (
         <>
@@ -103,6 +102,8 @@ const checkLink = localePath(t.locale, `/#v=${vendor.id}:${vendor.features.filte
       vendor.features.map((f) => (
         <section>
           <h2>{f.label}</h2>
+          {/* Extras and alternatives: not part of what the Check button adds, nor of every site's policy. */}
+          {!f.default && <p class="only-if">{t(m('onlyIf'))}</p>}
           {f.description && <p>{f.description}</p>}
           <CodeBlock code={linesFor(f).join('\n')} caption={t(m('addToPolicy'))}>
             <ol class="annotated">
@@ -127,6 +128,16 @@ const checkLink = localePath(t.locale, `/#v=${vendor.id}:${vendor.features.filte
           </CodeBlock>
         </section>
       ))
+    }
+
+    {
+      /* After the lines to add: how the entry was checked, and what the documentation leaves to the reader. */
+      vendor.notes && (
+        <section class="notes">
+          <h2>{t(m('notesTitle'))}</h2>
+          <p>{vendor.notes}</p>
+        </section>
+      )
     }
 
     {
@@ -189,6 +200,11 @@ const checkLink = localePath(t.locale, `/#v=${vendor.id}:${vendor.features.filte
   .nonce {
     border-left: 4px solid var(--hl-nonce);
     padding-left: 1rem;
+  }
+  /* A feature to add only if it's used: said before its lines */
+  .only-if {
+    color: var(--ink-soft);
+    font-weight: 700;
   }
   /* Lines the tool no longer documents: quieter than the ones to add */
   .former {
