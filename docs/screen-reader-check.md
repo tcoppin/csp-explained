@@ -77,6 +77,9 @@ association for blind and partially sighted people, or a paid accessibility test
 - **Google's country domains** (2026-11-30): typing `www.google.co.uk`, the lines heard under Google Ads name that
   address. On the Google Ads page, "The 187 domains it can be" is heard as a collapsed control, and its list only
   once open.
+- **A tool's page** (2026-12-17), e.g. `/vendors/adyen`: after the Check button, the headings go straight to the
+  lines to add. Each optional part ("Google Pay", "PayPal"…) starts with "Add these lines only if you use it.", read
+  right after its heading. "Good to know", the notes on the entry, is the last heading before "Something changed?".
 
 ## Directives and keywords (`/directives`, `/keywords/…`)
 

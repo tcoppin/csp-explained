@@ -550,6 +550,8 @@
     "vendorDescription": "What {name} needs in your Content-Security-Policy, from its official documentation.",
     "check": "Check {name} against my policy",
     "nonceTitle": "The safer option: nonces",
+    "notesTitle": "Good to know",
+    "onlyIf": "Add these lines only if you use it.",
     "outdated": "Something changed? [Report an outdated entry]({url})."
   },
   "nonces": {
