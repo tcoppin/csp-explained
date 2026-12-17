@@ -103,19 +103,11 @@
   padding: 0;
   border-top: 1px solid var(--rule);
 }
+/* Each row's level is its badge, in words and colour: the border stays quiet, rather than colouring every
+   blocked row red whatever its level */
 .report-row {
   border-bottom: 1px solid var(--rule);
   border-left: 4px solid var(--rule);
-}
-.report-row.blocked {
-  border-left-color: var(--bad);
-}
-.report-row.reported {
-  border-left-color: var(--warn);
-}
-/* Already allowed by the newest policy: the change worked */
-.report-row.fixed {
-  border-left-color: var(--ok);
 }
 .report-results .report-row > details > summary {
   padding: 0.6rem 0.75rem;
