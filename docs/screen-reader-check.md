@@ -40,6 +40,9 @@ association for blind and partially sighted people, or a paid accessibility test
   heard as "Check", then the two addresses, then "Piwik PRO no longer documents these addresses…". The link to
   Piwik PRO's documentation says it opens in a new tab; "the Piwik PRO page" doesn't. In "Will my tools work?",
   Piwik PRO's options name its three domains, and nothing under piwik.pro.
+- **The actions on the policy** (2026-12-17): after "Your policy", three controls at every width: "Edit", "Copy share
+  link" and "More, collapsed". Opening More reads "expanded", then "Open in the builder", "Compare with another
+  policy" and "Clear". Escape from inside the menu closes it and the focus is back on More.
 - **Tools the policy seems set up for** (2026-12-17): with the example, "Will my tools work?" says "This policy seems
   set up for Google Analytics 4, Google Fonts, and Google Tag Manager", then a "Check them" button. Pressing it, the
   focus lands on the first tool's name ("Google Analytics 4, heading level 3"), and the three results follow.

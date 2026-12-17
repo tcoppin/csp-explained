@@ -26,11 +26,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-/* Phones: the builder and Clear move into a More menu */
-.more {
-  display: none;
+  /* The More menu lines up with the actions' right edge: More alone on a line (French, narrow phones) sits on the left */
   position: relative;
+}
+/* Edit and Share stay in sight; the builder, Compare and Clear wait in a More menu */
+.more {
+  position: static;
 }
 .more summary {
   list-style: none;
@@ -72,9 +73,6 @@
   display: none;
 }
 @media (max-width: 40rem) {
-  .summary-actions .wide-only {
-    display: none;
-  }
   .summary-actions .long-label {
     position: absolute;
     width: 1px;
@@ -89,9 +87,6 @@
   /* Three buttons on one row, in French too */
   .summary-actions .button {
     padding-inline: 0.65em;
-  }
-  .more {
-    display: block;
   }
 }
 /* What the analysis gives, under the heading, before a policy is in */

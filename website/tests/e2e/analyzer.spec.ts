@@ -616,6 +616,41 @@ test('without tools, the report for everyone asks the IT team about what the rev
   expect(errors).toEqual([]);
 });
 
+test('keeps Edit and Share in sight, and the other actions under More', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openAnalyzer(page);
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  const bar = page.locator('.summary-actions');
+  // The same at every width: two actions and More, so Clear doesn't weigh as much as Share.
+  await expect(bar.locator(':scope > :visible')).toHaveCount(3);
+  await expect(bar.getByRole('button', { name: 'Edit' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Copy share link' })).toBeVisible();
+  await expect(bar.getByRole('link', { name: 'Open in the builder' })).toBeHidden();
+
+  const more = bar.locator('.more summary');
+  await more.click();
+  await expect(bar.getByRole('link', { name: 'Open in the builder' })).toBeVisible();
+  await expect(bar.getByRole('link', { name: 'Compare with another policy' })).toBeVisible();
+  await bar.getByRole('link', { name: 'Open in the builder' }).focus();
+  // Escape closes the menu: the focus goes back to More, not to the top of the page.
+  await page.keyboard.press('Escape');
+  await expect(bar.getByRole('link', { name: 'Open in the builder' })).toBeHidden();
+  await expect(more).toBeFocused();
+  // A click elsewhere closes it too.
+  await more.click();
+  await page.getByRole('heading', { name: 'Your policy' }).click();
+  await expect(bar.getByRole('button', { name: 'Clear' })).toBeHidden();
+
+  // In French on a narrow phone, More wraps to the start of a line: its menu still opens on the screen.
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/fr');
+  await page.waitForSelector('astro-island:not([ssr])');
+  await page.getByRole('button', { name: 'Essayer un exemple' }).click();
+  await bar.locator('.more summary').click();
+  expect((await bar.locator('.more-menu').boundingBox())?.x).toBeGreaterThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
 test('offers the tools the policy seems set up for, and checks them in one go', async ({ page, sent }) => {
   const errors = watchErrors(page);
   await openAnalyzer(page);

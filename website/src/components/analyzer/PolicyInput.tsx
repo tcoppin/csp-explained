@@ -125,13 +125,17 @@ export function PolicySummary({ parsed, policy, onEdit, onClear, buildHref, comp
   const t = useT();
   const { copied: shared, copy } = useCopy();
   const ruleCount = parsed.policies.reduce((n, p) => n + p.directives.length, 0);
-  // Phones: the builder and Clear go in a More menu, closed by a click elsewhere or Escape.
+  // The builder, Compare and Clear go in a More menu, closed by a click elsewhere or Escape (which brings the focus
+  // back to More if it was in the menu, rather than leaving it on a control that went away).
   const more = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const close = (e: Event) => {
       const el = more.current;
       if (!el?.open) return;
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !el.contains(e.target as Node)) el.open = false;
+      if (e instanceof KeyboardEvent ? e.key !== 'Escape' : el.contains(e.target as Node)) return;
+      const inMenu = el.contains(document.activeElement);
+      el.open = false;
+      if (inMenu && e instanceof KeyboardEvent) el.querySelector('summary')?.focus();
     };
     document.addEventListener('click', close);
     document.addEventListener('keydown', close);
@@ -173,15 +177,6 @@ export function PolicySummary({ parsed, policy, onEdit, onClear, buildHref, comp
                 </span>
               </>
             )}
-          </button>
-          <a class="button quiet wide-only" href={buildHref}>
-            {t('analyzer.build')}
-          </a>
-          <a class="button quiet wide-only" href={compareHref}>
-            {t('analyzer.compare')}
-          </a>
-          <button type="button" class="button quiet wide-only" onClick={onClear}>
-            {t('analyzer.clear')}
           </button>
           <details class="more" ref={more}>
             <summary class="button quiet">{t('analyzer.more')}</summary>

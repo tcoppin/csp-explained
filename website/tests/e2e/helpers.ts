@@ -81,10 +81,9 @@ export async function pickTool(page: Page, name: string) {
   await page.getByRole('option', { name }).click();
 }
 
-/** An action on the analysed policy: on phones, Open in the builder and Clear are under More. */
+/** An action on the analysed policy: Open in the builder, Compare and Clear are under More. */
 export async function policyAction(page: Page, role: 'button' | 'link', name: string) {
-  const more = page.locator('.summary-actions .more summary');
-  if (await more.isVisible()) await more.click();
+  await page.locator('.summary-actions .more summary').click();
   await page.locator('.summary-actions').getByRole(role, { name }).click();
 }
 
