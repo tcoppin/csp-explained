@@ -123,6 +123,7 @@
       "step3": "Cliquez sur l'onglet **Console**.",
       "step4": "Copiez ce snippet, collez-le dans la console et appuyez sur [[Entrée]].",
       "snippetCaption": "À coller dans la console du navigateur",
+      "showCode": "Voir les {count} lignes",
       "step5": "La politique est maintenant dans votre presse-papiers : [collez-la dans l'analyseur](/).",
       "note": "Le snippet ne fait que lire : il recharge la page où vous êtes, garde sa politique et la copie. Il n'envoie rien nulle part.",
       "safeQuestion": "Est-ce prudent de coller du code dans la console ?",

@@ -11,6 +11,28 @@ test("the find-my-csp snippet's \"no policy\" answer points to the builder", asy
   await expect(page).toHaveURL(/\/build$/);
 });
 
+test('the snippet shows its first lines, all of it on demand, and copies all of it', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/find-my-csp');
+  const box = page.locator('.code-block', { has: page.locator('#snippet') });
+  // A few lines in sight: the rest of the code waits behind a fold, so the step doesn't look like programming.
+  await expect(box.locator('.snippet-preview')).toBeVisible();
+  expect((await box.locator('.snippet-preview').innerText()).split('\n')).toHaveLength(4);
+  const all = box.getByText(/^Show all \d+ lines$/);
+  await expect(box.locator('.snippet-all pre')).toBeHidden();
+  await all.click();
+  await expect(box.locator('.snippet-all pre')).toBeVisible();
+  // The whole code replaces the first lines rather than repeating them.
+  await expect(box.locator('.snippet-preview')).toBeHidden();
+  const full = await box.locator('#snippet').textContent();
+  expect(await box.locator('.snippet-all pre').textContent()).toBe(full);
+
+  await box.getByRole('button', { name: 'Copy this' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(full);
+  expect(full!.split('\n').length).toBeGreaterThan(20);
+  expect(errors).toEqual([]);
+});
+
 test('HTML without a policy says so, and points to the headers, where most sites send theirs', async ({ page }) => {
   await openAnalyzer(page);
   await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill('<!doctype html>\n<html><head><title>Shop</title></head><body></body></html>');
@@ -391,10 +413,10 @@ test('find my CSP shows one method at a time', async ({ page }) => {
 
   // The snippet is visible and copied from inside its box.
   const snippetBox = page.locator('.code-block', { has: page.locator('#snippet') });
-  await expect(snippetBox.locator('pre')).toBeVisible();
+  await expect(snippetBox.locator('.snippet-preview')).toBeVisible();
   await snippetBox.getByRole('button', { name: 'Copy this' }).click();
   await expect(snippetBox.getByRole('button', { name: 'Copied' })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await snippetBox.locator('pre').textContent());
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await snippetBox.locator('#snippet').textContent());
 
   await page.getByRole('tab', { name: /Network tab/ }).click();
   await expect(page).toHaveURL(/#devtools$/);

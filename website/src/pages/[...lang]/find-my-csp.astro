@@ -6,6 +6,8 @@ import Base from '../../layouts/Base.astro';
 import { localeParams, localePath, translatorFor } from '../../i18n';
 import { FIND_CSP_SNIPPET } from '../../lib/snippets/find-csp-console';
 
+const snippetLines = FIND_CSP_SNIPPET.split('\n');
+
 export function getStaticPaths() {
   return localeParams();
 }
@@ -56,7 +58,14 @@ const browser = (id: string, key: string) => m(`devtools.${id}.${key}`);
           <li><Rich t={t} msg={m('console.step3')} /></li>
           <li>
             <Rich t={t} msg={m('console.step4')} />
-            <CodeBlock id="snippet" caption={t(m('console.snippetCaption'))} code={FIND_CSP_SNIPPET} track="copy-snippet" />
+            {/* Its first lines only: a page of code scares readers who only need to copy it. All of it is one click away. */}
+            <CodeBlock id="snippet" caption={t(m('console.snippetCaption'))} code={FIND_CSP_SNIPPET} track="copy-snippet">
+              <pre class="snippet-preview" aria-hidden="true"><code>{snippetLines.slice(0, 3).join('\n')}{'\n  …'}</code></pre>
+              <details class="snippet-all">
+                <summary>{t(m('console.showCode'), { count: snippetLines.length })}</summary>
+                <pre><code>{FIND_CSP_SNIPPET}</code></pre>
+              </details>
+            </CodeBlock>
           </li>
           <li><Rich t={t} msg={m('console.step5')} /></li>
         </ol>
@@ -284,6 +293,23 @@ const browser = (id: string, key: string) => m(`devtools.${id}.${key}`);
   .note {
     border-left: 4px solid var(--hl-nonce);
     padding-left: 0.75rem;
+  }
+  /* The snippet's first lines, then all of it on demand */
+  .snippet-all summary {
+    cursor: pointer;
+    color: var(--action);
+    font-weight: 700;
+    padding: 0.5rem 1rem 0.75rem;
+  }
+  .snippet-all[open] summary {
+    border-bottom: 1px solid var(--rule);
+  }
+  /* Opened, the whole code replaces the first lines rather than repeating them */
+  :global(.code-block):has(.snippet-all[open]) .snippet-preview {
+    display: none;
+  }
+  .snippet-all[open] summary {
+    padding-top: 0.75rem;
   }
   .more {
     margin-top: 0.75rem;

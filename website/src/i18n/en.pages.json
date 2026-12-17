@@ -123,6 +123,7 @@
       "step3": "Click the **Console** tab.",
       "step4": "Copy this snippet, paste it into the console and press [[Enter]].",
       "snippetCaption": "Paste into the browser console",
+      "showCode": "Show all {count} lines",
       "step5": "The policy is now in your clipboard: [paste it into the analyzer](/).",
       "note": "The snippet only reads: it loads the page you're on again, keeps its policy and copies it. It sends nothing anywhere.",
       "safeQuestion": "Is it safe to paste code into the console?",
