@@ -109,6 +109,20 @@ export function PolicyView({ policy, policyIndex, issues, docs, selection, onSel
     parts[next]!.focus();
   };
 
+  const ruleName = (d: Directive, di: number) => (
+    <button
+      type="button"
+      class="tok tok-directive"
+      tabIndex={tabStop === keyOf(di) ? 0 : -1}
+      onFocus={() => setFocused(keyOf(di))}
+      aria-pressed={isSelected(di)}
+      onClick={() => onSelect({ policyIndex, directiveIndex: di })}
+    >
+      {d.name}
+      <SpokenNote text={directiveNote(d)} />
+    </button>
+  );
+
   return (
     <ol
       class="policy"
@@ -123,40 +137,48 @@ export function PolicyView({ policy, policyIndex, issues, docs, selection, onSel
             {noted(d) && <span class="flag flag-note" title={t('issues.title')}>i</span>}
           </span>
           <code class="tokens">
-            <button
-              type="button"
-              class="tok tok-directive"
-              tabIndex={tabStop === keyOf(di) ? 0 : -1}
-              onFocus={() => setFocused(keyOf(di))}
-              aria-pressed={isSelected(di)}
-              onClick={() => onSelect({ policyIndex, directiveIndex: di })}
-            >
-              {d.name}
-              <SpokenNote text={directiveNote(d)} />
-            </button>
+            {/* A rule without values keeps its semicolon on its line too. */}
+            {d.values.length === 0 ? (
+              <span class="tok-end">
+                {ruleName(d, di)}
+                <span class="semi">;</span>
+              </span>
+            ) : (
+              ruleName(d, di)
+            )}
             {d.values.map((v, vi) => {
               const shown = !highlighted || highlighted(d, v);
               const hl = !shown ? 'hl-none' : highlighted ? highlightClass(v) : valueTone(d, v);
               // In the builder the highlight means "added for your site or tools", whatever the kind of value.
               const note = highlighted ? (shown ? t('policyView.added') : '') : valueNote(t, hl);
+              const token = (
+                <button
+                  type="button"
+                  class={`tok ${hl}`}
+                  tabIndex={tabStop === keyOf(di, vi) ? 0 : -1}
+                  onFocus={() => setFocused(keyOf(di, vi))}
+                  aria-pressed={isSelected(di, vi)}
+                  onClick={() => onSelect({ policyIndex, directiveIndex: di, valueIndex: vi })}
+                >
+                  {v.raw}
+                  <SpokenNote text={note} />
+                </button>
+              );
               return (
                 <Fragment key={vi}>
                   {' '}
-                  <button
-                    type="button"
-                    class={`tok ${hl}`}
-                    tabIndex={tabStop === keyOf(di, vi) ? 0 : -1}
-                    onFocus={() => setFocused(keyOf(di, vi))}
-                    aria-pressed={isSelected(di, vi)}
-                    onClick={() => onSelect({ policyIndex, directiveIndex: di, valueIndex: vi })}
-                  >
-                    {v.raw}
-                    <SpokenNote text={note} />
-                  </button>
+                  {/* The last value keeps the semicolon on its line, rather than leaving it alone on the next. */}
+                  {vi === d.values.length - 1 ? (
+                    <span class="tok-end">
+                      {token}
+                      <span class="semi">;</span>
+                    </span>
+                  ) : (
+                    token
+                  )}
                 </Fragment>
               );
             })}
-            <span class="semi">;</span>
           </code>
         </li>
       ))}
