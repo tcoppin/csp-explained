@@ -44,6 +44,9 @@ test('the example groups the reports by problem, riskiest first, with the lines 
     'A script from www.googletagmanager.com',
   ]);
   await expect(page.locator('.report-row-level')).toHaveText(['Check first', 'Check first', 'Then', 'Then', 'Then', 'Less urgent', 'Allowed']);
+  // The badge is the one colour of a row: borders don't paint "Then" and "Less urgent" as red as "Check first".
+  const borders = await page.locator('.report-row').evaluateAll((rows) => rows.map((r) => getComputedStyle(r).borderLeftColor));
+  expect(new Set(borders).size).toBe(1);
   await expect(page.locator('.report-row-meta')).toHaveText(['5 reports', '4 reports', '46 reports', '31 reports', '12 reports', '9 reports', 'since Nov 14, 2026, 14 reports']);
   await expect(page.locator('.report-row .violation').first()).toBeHidden();
   // Opened: why it ranks there, when something sets it apart.
