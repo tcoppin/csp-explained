@@ -476,6 +476,8 @@
     "title": "CSP directives and keywords",
     "description": "Every Content-Security-Policy directive and keyword explained in plain language, for developers and for security teams.",
     "heading": "Every directive and keyword, explained",
+    "oldIntro": "Rules some browsers dropped, or never shipped: you may find them in older policies, but they're no reason to add them.",
+    "oldShow": {"one": "Show the rule", "other": "Show the {count} rules"},
     "categories": {
       "fetch": "What the page can load",
       "document": "The page itself",
@@ -483,7 +485,8 @@
       "reporting": "Reporting",
       "other": "Other protections",
       "keyword": "Keywords",
-      "address": "Kinds of address"
+      "address": "Kinds of address",
+      "old": "Old or never shipped"
     },
     "all": "All directives and keywords",
     "deprecated": "Deprecated or unsupported: browsers ignore it today.",

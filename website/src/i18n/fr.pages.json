@@ -476,6 +476,8 @@
     "title": "Directives et mots-clés CSP",
     "description": "Chaque directive et chaque mot-clé de Content-Security-Policy expliqués en termes simples, pour les développeurs et pour les équipes sécurité.",
     "heading": "Chaque directive et chaque mot-clé, expliqués",
+    "oldIntro": "Des règles que des navigateurs ont abandonnées, ou jamais livrées : vous pouvez en trouver dans d'anciennes politiques, mais rien ne justifie de les ajouter.",
+    "oldShow": {"one": "Voir la règle", "other": "Voir les {count} règles"},
     "categories": {
       "fetch": "Ce que la page peut charger",
       "document": "La page elle-même",
@@ -483,7 +485,8 @@
       "reporting": "Signalement",
       "other": "Autres protections",
       "keyword": "Mots-clés",
-      "address": "Types d'adresse"
+      "address": "Types d'adresse",
+      "old": "Anciennes ou jamais livrées"
     },
     "all": "Toutes les directives et tous les mots-clés",
     "deprecated": "Obsolète ou non prise en charge : les navigateurs l'ignorent aujourd'hui.",

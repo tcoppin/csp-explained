@@ -515,6 +515,25 @@ test('every keyword has its page, linked from the directives', async ({ page }) 
   await expect(page.getByRole('link', { name: 'What it allows' })).toHaveAttribute('href', '/keywords/unsafe-inline');
 });
 
+test('rules browsers dropped or never shipped wait in one folded group, which a search opens', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/directives');
+  const section = (name: string) => page.locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) });
+  const old = section('Old or never shipped');
+  await expect(old.locator('[data-entry] dt code')).toHaveText(['prefetch-src', 'block-all-mixed-content', 'plugin-types', 'navigate-to', 'require-sri-for']);
+  await expect(old.getByRole('link', { name: 'navigate-to' })).toBeHidden();
+  // Deprecated but still how Firefox and Safari report: with the current rules.
+  await expect(section('Reporting').getByRole('link', { name: 'report-uri' })).toBeVisible();
+  await expect(section('What the page can load').getByRole('link', { name: 'prefetch-src' })).toHaveCount(0);
+
+  await old.getByText('Show the 5 rules').click();
+  await expect(old.getByRole('link', { name: 'navigate-to' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('searchbox', { name: 'Find a directive, a keyword or a word' }).fill('navigate-to');
+  await expect(old.getByRole('link', { name: 'navigate-to' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('the directives and keywords can be searched, by name, title or a word of their explanations', async ({ page, browser, baseURL }) => {
   const errors = watchErrors(page);
   await page.goto('/directives');
@@ -547,7 +566,8 @@ test('the directives and keywords can be searched, by name, title or a word of t
   await expect(guides).toBeHidden();
   await expect(page.getByText('No directive or keyword matches.')).toBeVisible();
   await find.fill('');
-  expect(await entries.count()).toBeGreaterThan(50);
+  // Every row is back, the old rules among them, whether their fold is open or not.
+  expect(await page.locator('main [data-group] [data-entry]:not([hidden])').count()).toBeGreaterThan(50);
   await expect(page.getByText('No directive or keyword matches.')).toBeHidden();
 
   // In French, accents or not.

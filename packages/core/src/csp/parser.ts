@@ -342,7 +342,7 @@ export function issuesAt(issues: ParseIssue[], policyIndex: number, directive: D
  * (report-uri: some browsers only report through it), `check` for everything else.
  */
 export function issueLevel(i: Pick<ParseIssue, 'code' | 'directive'>): 'check' | 'note' {
-  return i.code === 'deprecated-directive' && i.directive === 'report-uri' ? 'note' : 'check';
+  return i.code === 'deprecated-directive' && i.directive !== undefined && directiveInfo(i.directive)?.stillNeeded ? 'note' : 'check';
 }
 
 export function distinctIssues(issues: ParseIssue[]): ParseIssue[] {

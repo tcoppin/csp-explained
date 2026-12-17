@@ -18,6 +18,11 @@ export interface DirectiveInfo {
   /** Directives consulted, in order, when this one is absent (excluding itself). */
   fallback: string[];
   deprecated?: boolean;
+  /**
+   * Deprecated, yet still the one some browsers use (report-uri: Firefox and Safari report only through it). Right to
+   * keep: a note rather than something to check, and listed with the current rules rather than the old ones.
+   */
+  stillNeeded?: boolean;
   /** Browsers ignore it when the policy is delivered through a <meta> tag. */
   ignoredInMeta?: boolean;
 }
@@ -58,7 +63,7 @@ const LIST: DirectiveInfo[] = [
   D('form-action', 'navigation', 'source-list'),
   D('frame-ancestors', 'navigation', 'ancestor-source-list', [], { ignoredInMeta: true }),
   // Reporting directives
-  D('report-uri', 'reporting', 'tokens', [], { deprecated: true, ignoredInMeta: true }),
+  D('report-uri', 'reporting', 'tokens', [], { deprecated: true, stillNeeded: true, ignoredInMeta: true }),
   D('report-to', 'reporting', 'tokens', [], { ignoredInMeta: true }),
   // Other
   D('upgrade-insecure-requests', 'other', 'none'),
