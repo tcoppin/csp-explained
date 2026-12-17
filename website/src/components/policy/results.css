@@ -138,7 +138,23 @@
 .allow-map .via {
   color: var(--ink-soft);
   font-size: var(--step--1);
+}
+/* The column wraps between words when room is short (tablets), giving it to the addresses; never inside a name */
+.allow-map .rule-ref {
   white-space: nowrap;
+}
+/* Tablets: the type and the rule columns narrow (their words wrap) so that an address fits on one line, with room
+   to spare: Linux spaces letters a little wider, and a close fit here breaks there. The rule column stays automatic,
+   its text capped: WebKit rounds two percentage columns to a row a fraction of a pixel wider than the table, which
+   then overflows. Phones (40rem and below) stack the columns instead. */
+@media (min-width: 40.0625rem) and (max-width: 60rem) {
+  .allow-map th {
+    width: 20%;
+  }
+  .allow-map .via-text {
+    display: block;
+    max-width: 7rem;
+  }
 }
 @media (max-width: 40rem) {
   .allow-map tr {

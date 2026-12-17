@@ -904,6 +904,36 @@ test('a semicolon stays on the line of the value before it, however the addresse
   expect(errors).toEqual([]);
 });
 
+test('on tablets, the rule column wraps so that an address keeps one line, never breaking a rule name', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openAnalyzer(page);
+  await page
+    .getByRole('textbox', { name: 'Paste a Content-Security-Policy' })
+    .fill("script-src 'self' https://www.googletagmanager.com; connect-src https://*.google-analytics.com; frame-ancestors 'self'");
+  await page.getByRole('tab', { name: 'What it allows' }).click();
+  await page.locator('.allow-map').waitFor();
+  for (let width = 700; width <= 960; width += 4) {
+    await page.setViewportSize({ width, height: 800 });
+    // An address on more than one line is taller than 'self' beside it.
+    const broken = await page.locator('.allow-map .chips .tok').evaluateAll((toks) => {
+      const line = toks.find((t) => t.textContent === "'self'")!.getBoundingClientRect().height;
+      return toks.filter((t) => t.getBoundingClientRect().height > line * 1.5).map((t) => t.textContent);
+    });
+    expect(broken, `at ${width}px`).toEqual([]);
+    const split = await page.locator('.allow-map .rule-ref').evaluateAll((names) => names.filter((n) => n.getClientRects().length > 1).map((n) => n.textContent));
+    expect(split, `at ${width}px`).toEqual([]);
+  }
+  // Phones stack the columns: the rule's line takes the whole width again.
+  await page.setViewportSize({ width: 390, height: 800 });
+  const narrow = await page.locator('.allow-map .via').evaluateAll((cells) => {
+    const row = cells[0]!.closest('tr')!.getBoundingClientRect().width;
+    return cells.filter((c) => c.textContent && c.getBoundingClientRect().width < row - 1).length;
+  });
+  expect(narrow).toBe(0);
+  expect(await tooWide(page, 'what it allows', { selector: '.allow-map' })).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test("the allow map shows the sources 'strict-dynamic' makes the browser ignore", async ({ page }) => {
   await openAnalyzer(page);
   await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("script-src 'nonce-abc' 'strict-dynamic' https://cdn.vendor.test");
