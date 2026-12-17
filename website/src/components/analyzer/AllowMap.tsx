@@ -59,7 +59,7 @@ export function AllowMap({ policy, origin, audience, content, findings, policyIn
                   </ul>
                 )}
               </td>
-              <td class="via">{governing && t('map.via', { directive: governing.name })}</td>
+              <td class="via"><span class="via-text">{governing && <Via name={governing.name} />}</span></td>
             </tr>
           );
         })}
@@ -74,7 +74,7 @@ export function AllowMap({ policy, origin, audience, content, findings, policyIn
                 <span class="verdict">{t(policy.reportOnly && r.verdict !== 'allowed' ? `map.wouldBe.${r.verdict}` : `map.verdict.${r.verdict}`)}</span>
                 <RiskTag findings={behaviourFindings(findings, policy, policyIndex, type, origin)} kind="has" />
               </td>
-              <td class="via">{r.directive && t('map.via', { directive: r.directive.name })}</td>
+              <td class="via"><span class="via-text">{r.directive && <Via name={r.directive.name} />}</span></td>
             </tr>
           );
         })}
@@ -111,7 +111,23 @@ function EmbedRow({ policy, audience, content }: Pick<Props, 'policy' | 'audienc
           </ul>
         )}
       </td>
-      <td class="via">{inMeta ? t('map.embed.ignoredInMeta') : d && t('map.via', { directive: d.name })}</td>
+      <td class="via"><span class="via-text">{inMeta ? t('map.embed.ignoredInMeta') : d && <Via name={d.name} />}</span></td>
     </tr>
+  );
+}
+
+/**
+ * "uses the script-src rule": it may wrap between words where the column is narrow, the rule's name staying whole
+ * rather than breaking at its hyphen.
+ */
+function Via({ name }: { name: string }) {
+  const t = useT();
+  const [before, after] = t('map.via', { directive: '\u0000' }).split('\u0000');
+  return (
+    <>
+      {before}
+      <span class="rule-ref">{name}</span>
+      {after}
+    </>
   );
 }
