@@ -122,6 +122,18 @@ test("the header's row names the five tools, marks the one you're on, and stays 
   expect(errors).toEqual([]);
 });
 
+test("the tools' pages open with the same heading: size, place and space below", async ({ page }) => {
+  const heading = async (path: string) => {
+    await page.goto(path);
+    return page.locator('h1').evaluate((h) => {
+      const next = h.nextElementSibling!.getBoundingClientRect().top - h.getBoundingClientRect().bottom;
+      return { size: getComputedStyle(h).fontSize, top: Math.round(h.getBoundingClientRect().top), next: Math.round(next) };
+    });
+  };
+  const build = await heading('/build');
+  for (const path of ['/', '/compare', '/reports', '/find-my-csp']) expect(await heading(path), path).toEqual(build);
+});
+
 test('pages describe themselves for link previews', async ({ page, request }) => {
   await page.goto('/find-my-csp');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://csp-explained.com/find-my-csp');
