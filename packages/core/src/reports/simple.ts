@@ -3,6 +3,7 @@ import type { Analysis, VendorCheck } from '../analysis.ts';
 import { patchedPolicies } from '../analysis.ts';
 import type { Vendor } from '../catalogue/types.ts';
 import type { DirectiveChange } from '../csp/patch.ts';
+import { findingPlace, riskText, risksToCheck } from './security.ts';
 
 export type MessageFormat = 'email' | 'chat' | 'ticket';
 
@@ -143,4 +144,26 @@ export function itRequest(a: Analysis, t: Translate, opts: ItRequestOptions): st
     out.push('', `_${footer}_`);
   }
   return out.join('\n');
+}
+
+/**
+ * Without tools to ask for, a message asking the IT / security team about what the security review flags in the
+ * policy: the same points as "Things to check", in the same plain words. Undefined when it flags nothing.
+ */
+export function itReview(a: Pick<Analysis, 'findings'>, t: Translate, opts: ItRequestOptions): string | undefined {
+  const findings = risksToCheck(a.findings);
+  if (findings.length === 0) return undefined;
+  const subject = t('report.simple.review.subject');
+  const intro = t('report.simple.review.intro', { site: opts.site || t('report.simple.ourSite') });
+  const lines = findings.map((f) => {
+    const level = t(`report.security.level.${f.level}`) + (f.maybe ? ` (${t('report.security.maybe')})` : '');
+    return `${level}, ${findingPlace(f)}: ${riskText(t, f, 'simple')}`;
+  });
+  const footer = t('report.simple.generatedBy', { site: opts.toolUrl });
+  const closing = t('report.simple.review.closing');
+  if (opts.format === 'email') {
+    return [`${t('report.simple.subjectLabel')} ${subject}`, '', t('report.simple.greeting'), '', intro, '', ...lines.map((l) => `- ${l}`), '', closing, '', t('report.simple.thanks'), '', '--', footer].join('\n');
+  }
+  if (opts.format === 'chat') return [`*${subject}*`, intro, ...lines.map((l) => `• ${l}`), closing, `_${footer}_`].join('\n');
+  return [`## ${subject}`, '', intro, '', ...lines.map((l) => `- ${l}`), '', closing, '', `_${footer}_`].join('\n');
 }

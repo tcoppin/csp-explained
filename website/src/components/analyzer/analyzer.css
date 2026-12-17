@@ -280,6 +280,13 @@
   justify-content: space-between;
   gap: 0 1rem;
 }
+/* Below a message about the policy alone: the tools can be added to it */
+.review-tools {
+  margin: 1.5rem 0;
+}
+.review-tools p {
+  margin: 0 0 0.5rem;
+}
 /* Says when the message waits for, or goes without, another language's tool texts. Kept in the page while
    empty (a live region must exist before it speaks), without taking room. */
 .message-language-note:empty {

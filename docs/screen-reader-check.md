@@ -40,6 +40,10 @@ association for blind and partially sighted people, or a paid accessibility test
   heard as "Check", then the two addresses, then "Piwik PRO no longer documents these addresses…". The link to
   Piwik PRO's documentation says it opens in a new tab; "the Piwik PRO page" doesn't. In "Will my tools work?",
   Piwik PRO's options name its three domains, and nothing under piwik.pro.
+- **The report without tools** (2026-12-17): with the example and no tool picked, "Report" for Everyone holds a message
+  asking the IT team about the points to check. Listen to the message box: each point is heard as "High, script-src
+  'unsafe-inline': …". Below it, "Pick my tools" opens "Will my tools work?" and the focus lands in the tool search,
+  heard as such, not at the top of the page.
 - **Risk tags in "What it allows"** (2026-12-17): paste `script-src 'self' 'unsafe-inline'; object-src 'none'`. The
   "Inline code" row is heard as "Allowed", then "High risk", in one breath with the row; "Code from text (eval)" is
   only "Blocked", with nothing after it. Nothing is said about colour: the words carry it all.
