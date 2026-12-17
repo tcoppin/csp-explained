@@ -1,6 +1,6 @@
 ---
 /*
- * The site header. Desktop: the three tasks, a Learn dropdown and a Menu button. Phones: the brand and Menu.
+ * The site header. Desktop: the five tools, a Learn dropdown and a Menu button. Phones: the brand and Menu.
  * Menu opens the whole site map, each link with a line saying what the page is for. The header stays at the top.
  */
 import { localePath, type Locale, type Translate } from '../../i18n';
@@ -15,12 +15,14 @@ const { t, locale, page } = Astro.props;
 
 const item = (key: string, href: string, also: string[] = []) => ({
   label: t(`site.nav.${key}`),
+  // The header's row has room for five tools only with short names; the menu keeps the full ones.
+  short: t.has(`site.nav.short.${key}`) ? t(`site.nav.short.${key}`) : t(`site.nav.${key}`),
   desc: t(`site.nav.desc.${key}`),
   href: localePath(locale, href),
   // Current for its own page and the pages under it (a directive, a tool), or under the others it stands for.
   current: href === '/' ? page === '/' : [href, ...also].some((h) => page === h || page.startsWith(`${h}/`)),
 });
-const tasks = [item('analyzer', '/'), item('build', '/build'), item('compare', '/compare'), item('find', '/find-my-csp')];
+const tasks = [item('analyzer', '/'), item('build', '/build'), item('compare', '/compare'), item('find', '/find-my-csp'), item('reports', '/reports')];
 const learn = [
   item('whatIs', '/learn'),
   item('directives', '/directives', ['/keywords']),
@@ -30,9 +32,8 @@ const learn = [
 ];
 const reference = [item('vendors', '/vendors'), item('about', '/about')];
 const developers = [item('developers', '/developers'), item('cli', '/cli')];
-// Reading reports is a task for fewer people: in the menu, not in the header's row.
 const groups = [
-  { title: t('site.nav.groups.policy'), items: [...tasks, item('reports', '/reports')] },
+  { title: t('site.nav.groups.policy'), items: tasks },
   { title: t('site.nav.learn'), items: learn },
   { title: t('site.nav.groups.reference'), items: reference },
   { title: t('site.nav.groups.developers'), items: developers },
@@ -49,7 +50,7 @@ const inLearn = learn.some((i) => i.current);
           tasks.map((i) => (
             <li>
               <a href={i.href} aria-current={i.current ? 'page' : undefined}>
-                {i.label}
+                {i.short}
               </a>
             </li>
           ))
@@ -195,6 +196,11 @@ const inLearn = learn.some((i) => i.current);
     align-items: center;
     gap: 1.25rem;
   }
+  /* A name on two lines reads as two items: the row hides (below) before that happens */
+  .tasks > ul > li > a,
+  .learn-button {
+    white-space: nowrap;
+  }
   .tasks > ul > li > a[aria-current='page'],
   .learn-button[data-current] {
     color: var(--ink);
@@ -317,7 +323,15 @@ const inLearn = learn.some((i) => i.current);
       inset: -0.35rem -0.25rem;
     }
   }
-  /* Four tasks and Learn need about 59rem in French */
+  /* Five tools and Learn need about 60rem in English, 65rem in French (measured from 1038px): Menu alone below */
+  @media (max-width: 66rem) {
+    :global(:root:lang(fr)) .tasks {
+      display: none;
+    }
+    :global(:root:lang(fr)) .menu-button {
+      margin-left: auto;
+    }
+  }
   @media (max-width: 60rem) {
     .tasks {
       display: none;
