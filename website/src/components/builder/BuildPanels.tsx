@@ -108,6 +108,7 @@ export function PolicyPreview({ built }: { built: BuiltPolicy }) {
   const t = useT();
   const policy = built.policy;
   if (!policy) return <p class="muted">{t('build.preview.empty')}</p>;
+  const added = built.changes.reduce((n, c) => n + c.added.length, 0);
   return (
     <>
       <code class="preview-policy">
@@ -124,7 +125,8 @@ export function PolicyPreview({ built }: { built: BuiltPolicy }) {
           </span>
         ))}
       </code>
-      <p class="muted">{t('build.preview.summary', { count: built.changes.reduce((n, c) => n + c.added.length, 0) })}</p>
+      {/* Nothing added yet: no line saying so, nor about highlights that aren't there. */}
+      {added > 0 && <p class="muted">{t('build.preview.summary', { count: added })}</p>}
     </>
   );
 }
