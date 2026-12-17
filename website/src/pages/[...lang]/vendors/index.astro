@@ -1,6 +1,5 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import MarginNav from '../../../components/site/MarginNav.astro';
 import { Rich } from '../../../components/ui/Rich';
 import { REPO_URL } from '../../../config';
 import { addressLines, defaultNeeds, groupByCategory, type Vendor } from '@csp-explained/core/catalogue';
@@ -112,24 +111,6 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
       <h2>{t(m('missingTitle'))}</h2>
       <p><Rich t={t} msg={m('missing')} vars={{ url: missingUrl }} /></p>
     </section>
-    <MarginNav title={t(m('categories'))} titleId="categories-title">
-      <ol>
-        {
-          groups.map((g) => (
-            <li data-nav-group={`category-${g.id}`}>
-              <a href={`#category-${g.id}`}>{g.label}</a>{' '}
-              <span class="nav-count">
-                <span aria-hidden="true">{g.vendors.length}</span>
-                <span class="visually-hidden">{t(m('count'), { count: g.vendors.length })}</span>
-              </span>
-            </li>
-          ))
-        }
-      </ol>
-      <p>
-        <a href="#missing">{t(m('missingTitle'))}</a>
-      </p>
-    </MarginNav>
   </div>
 </Base>
 
@@ -146,7 +127,6 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
   const tools = [...document.querySelectorAll<HTMLElement>('[data-name]')];
   const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
   const folds = groups.map((g) => g.querySelector('details')!);
-  const navItems = [...document.querySelectorAll<HTMLElement>('[data-nav-group]')];
   /** Which categories the visitor had open before searching. */
   let opened: boolean[] | undefined;
   const none = document.querySelector<HTMLElement>('[data-no-match]');
@@ -179,8 +159,6 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
       if (uses) uses.hidden = !address || tool.hidden;
     });
     for (const g of groups) g.hidden = !g.querySelector('[data-name]:not([hidden])');
-    // The margin's categories follow: only those left by the search.
-    for (const item of navItems) item.hidden = document.getElementById(item.dataset.navGroup!)?.hidden ?? false;
     if (query) {
       opened ??= folds.map((d) => d.open);
       for (const d of folds) d.open = true;
@@ -213,13 +191,6 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
   };
   addEventListener('hashchange', openCategory);
   openCategory();
-  // Also when the address doesn't change: the same link again, after closing that category.
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-nav-group] a')) {
-    link.addEventListener('click', () => {
-      const fold = document.getElementById(link.hash.slice(1))?.querySelector('details');
-      if (fold) fold.open = true;
-    });
-  }
 
   if (finder && input && status) {
     const run = () => {
@@ -235,12 +206,20 @@ const directiveList = (names: string[]) => new Intl.ListFormat(t.locale, { type:
 </script>
 
 <style>
-  /* Room on the right for the categories (MarginNav) */
-  .catalogue {
-    position: relative;
+  /* The search stays in sight under the header (3.75rem and its border) while the list scrolls: the folds already
+     name every category, so the page needs no second list of them */
+  .finder {
+    position: sticky;
+    top: calc(3.75rem + 1px);
+    z-index: 5;
+    background: var(--paper);
+    padding-block: 0.5rem;
+    /* As wide as the list it covers, not the reading width of a paragraph */
+    max-width: 56rem;
   }
-  .nav-count {
-    color: var(--ink-soft);
+  /* A link to a category lands below the header and the search */
+  section[data-group] {
+    scroll-margin-top: 5.5rem;
   }
   .lead {
     font-size: var(--step-1);

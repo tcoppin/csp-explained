@@ -547,7 +547,6 @@
     "formerTitle": "Addresses {name} no longer documents",
     "formerIntro": "Don't add these lines to a new policy. If yours has them, replace them with the lines above.",
     "formerCaption": "No longer documented",
-    "categories": "Categories",
     "missingTitle": "Missing a tool?",
     "missing": "The catalogue is open. [Suggest a tool]({url}) with a link to its official CSP documentation.",
     "vendorTitle": "{name} and Content-Security-Policy",
