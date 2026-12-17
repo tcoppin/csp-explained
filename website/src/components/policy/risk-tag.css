@@ -1,0 +1,22 @@
+/* A risk the security review found, beside the fact it is about. Words carry the meaning; the colour repeats it. */
+.risk-tag {
+  display: inline-block;
+  max-width: 100%;
+  margin-inline-start: 0.6em;
+  padding: 0 0.55em;
+  border: 1.5px solid currentColor;
+  border-radius: 0.8em;
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: 0.1em;
+}
+.risk-bad {
+  color: var(--bad);
+}
+.risk-warn {
+  color: var(--warn);
+}
+.risk-ok {
+  color: var(--ok);
+}

@@ -339,7 +339,7 @@ export default function Compare({ content, locale }: Props) {
             {view === 'changes' && (
               <div {...tabPanelProps('compare-view', 'changes')} class="panel">
                 {pairSwitch && <div class="panel-head">{pairSwitch}</div>}
-                <ChangesView pair={pair} audience={audience} content={content} />
+                <ChangesView pair={pair} comparison={comparison} audience={audience} content={content} />
               </div>
             )}
 

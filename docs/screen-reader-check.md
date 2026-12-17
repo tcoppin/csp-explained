@@ -40,6 +40,9 @@ association for blind and partially sighted people, or a paid accessibility test
   heard as "Check", then the two addresses, then "Piwik PRO no longer documents these addresses…". The link to
   Piwik PRO's documentation says it opens in a new tab; "the Piwik PRO page" doesn't. In "Will my tools work?",
   Piwik PRO's options name its three domains, and nothing under piwik.pro.
+- **Risk tags in "What it allows"** (2026-12-17): paste `script-src 'self' 'unsafe-inline'; object-src 'none'`. The
+  "Inline code" row is heard as "Allowed", then "High risk", in one breath with the row; "Code from text (eval)" is
+  only "Blocked", with nothing after it. Nothing is said about colour: the words carry it all.
 
 ## Tools page (`/vendors`)
 
@@ -93,6 +96,11 @@ association for blind and partially sighted people, or a paid accessibility test
 ## Compare (`/compare`)
 
 - **Account fields** (2026-11-23): the same fields as in the builder, in the comparator's tools. Google Ads' country domains too (2026-11-30).
+- **What a change fixes, brings or may break** (2026-12-17): with the example, under "What changes", the "+" and "−"
+  marks are not read out: each line starts with its words ("Now also from", "No longer from"). After a removed
+  `'unsafe-inline'`, "Fixes a high risk" is heard; after the nonce line, "Adds a medium risk". The "Inline event
+  handlers" row reads "Blocked, Fixes a high risk, Check your pages still work, Before: Allowed": check that the order
+  makes sense heard, and that "Check your pages still work" is clear without seeing it.
 
 ## Reports reader (`/reports`)
 

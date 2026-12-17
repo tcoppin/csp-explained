@@ -145,6 +145,12 @@
       "ignoredInMeta": "frame-ancestors est ignorée dans une balise <meta>"
     }
   },
+  "riskTag": {
+    "has": { "high": "Risque élevé", "medium": "Risque moyen", "possible": "Risque possible" },
+    "fixes": { "high": "Corrige un risque élevé", "medium": "Corrige un risque moyen", "possible": "Corrige un risque possible" },
+    "adds": { "high": "Ajoute un risque élevé", "medium": "Ajoute un risque moyen", "possible": "Ajoute un risque possible" },
+    "mayBreak": "Vérifiez que vos pages fonctionnent encore"
+  },
   "vendors": {
     "title": "Vérifier mes outils",
     "intro": "Choisissez les outils que vous utilisez (ou voulez utiliser) et voyez si cette politique les laisse fonctionner.",
