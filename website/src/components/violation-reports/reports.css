@@ -223,6 +223,14 @@
     transition: none;
   }
 }
+/* A menu (ui/Menu.tsx) is a button, not a fold: no arrow, and the button's own colours */
+.report-results .menu > summary {
+  display: inline-flex;
+  color: var(--action);
+}
+.report-results .menu > summary::before {
+  content: none;
+}
 
 /* Set apart: what the site didn't cause, one fold at the end, a part per cause */
 .report-noise {

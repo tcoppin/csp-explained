@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'preact/hooks';
 import { localePath, type Translate } from '../../i18n';
 import type { ParseResult, Policy } from '@csp-explained/core/csp';
 import { track } from '../../scripts/track';
 import { useT } from '../ui/i18n';
 import { SiteField } from '../policy/SiteField';
 import { Rich } from '../ui/Rich';
+import { Menu } from '../ui/Menu';
 import { useCopy } from '../ui/useCopy';
 
 /** Why nothing could be analysed: a pasted console error gets its own explanation. */
@@ -125,25 +125,6 @@ export function PolicySummary({ parsed, policy, onEdit, onClear, buildHref, comp
   const t = useT();
   const { copied: shared, copy } = useCopy();
   const ruleCount = parsed.policies.reduce((n, p) => n + p.directives.length, 0);
-  // The builder, Compare and Clear go in a More menu, closed by a click elsewhere or Escape (which brings the focus
-  // back to More if it was in the menu, rather than leaving it on a control that went away).
-  const more = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const close = (e: Event) => {
-      const el = more.current;
-      if (!el?.open) return;
-      if (e instanceof KeyboardEvent ? e.key !== 'Escape' : el.contains(e.target as Node)) return;
-      const inMenu = el.contains(document.activeElement);
-      el.open = false;
-      if (inMenu && e instanceof KeyboardEvent) el.querySelector('summary')?.focus();
-    };
-    document.addEventListener('click', close);
-    document.addEventListener('keydown', close);
-    return () => {
-      document.removeEventListener('click', close);
-      document.removeEventListener('keydown', close);
-    };
-  }, []);
   return (
     <>
       <h1 id="input-title" tabIndex={-1}>
@@ -178,16 +159,14 @@ export function PolicySummary({ parsed, policy, onEdit, onClear, buildHref, comp
               </>
             )}
           </button>
-          <details class="more" ref={more}>
-            <summary class="button quiet">{t('analyzer.more')}</summary>
-            <div class="more-menu">
-              <a href={buildHref}>{t('analyzer.build')}</a>
-              <a href={compareHref}>{t('analyzer.compare')}</a>
-              <button type="button" onClick={onClear}>
-                {t('analyzer.clear')}
-              </button>
-            </div>
-          </details>
+          {/* Edit and Share stay in sight; the rest, Clear among them, waits under More. */}
+          <Menu label={t('analyzer.more')}>
+            <a href={buildHref}>{t('analyzer.build')}</a>
+            <a href={compareHref}>{t('analyzer.compare')}</a>
+            <button type="button" onClick={onClear}>
+              {t('analyzer.clear')}
+            </button>
+          </Menu>
         </div>
       </div>
     </>

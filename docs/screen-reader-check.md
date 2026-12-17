@@ -145,6 +145,10 @@ association for blind and partially sighted people, or a paid accessibility test
 - **"Can you enforce it?"** (2026-11-20), for a report-only batch: heard as a heading, with the verdict ("Not yet",
   "It looks ready", "too soon to say") read first and stressed. After picking a day in "Only the reports since",
   the new verdict is easy to find again (it is above the lines, not announced by itself).
+- **Saving a copy** (2026-12-17): under "Save a copy", "Print or save as PDF", then "Download, collapsed", then "Copy
+  as Markdown". Opening Download reads "expanded" and four buttons: "Web page (.html)", "Markdown (.md)",
+  "Spreadsheet (.csv)", "JSON (.json)". Choosing one starts the download, closes the menu, and the focus is back on
+  Download; Escape does the same without downloading.
 
 ## For developers (`/developers`) and the command line (`/cli`)
 

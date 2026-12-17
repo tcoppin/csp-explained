@@ -718,8 +718,13 @@
           "other": "{count} domaines comptés comme ceux du site : {sites}."
         }
       },
-      "csvButton": "Télécharger le .csv",
-      "jsonButton": "Télécharger le .json"
+      "download": "Télécharger",
+      "as": {
+        "html": "Page web (.html)",
+        "md": "Markdown (.md)",
+        "csv": "Tableur (.csv)",
+        "json": "JSON (.json)"
+      }
     },
     "ownLabel": "{site} est l'un de mes domaines",
     "own": {

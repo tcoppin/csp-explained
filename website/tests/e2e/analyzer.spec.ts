@@ -627,7 +627,7 @@ test('keeps Edit and Share in sight, and the other actions under More', async ({
   await expect(bar.getByRole('button', { name: 'Copy share link' })).toBeVisible();
   await expect(bar.getByRole('link', { name: 'Open in the builder' })).toBeHidden();
 
-  const more = bar.locator('.more summary');
+  const more = bar.locator('.menu summary');
   await more.click();
   await expect(bar.getByRole('link', { name: 'Open in the builder' })).toBeVisible();
   await expect(bar.getByRole('link', { name: 'Compare with another policy' })).toBeVisible();
@@ -646,8 +646,8 @@ test('keeps Edit and Share in sight, and the other actions under More', async ({
   await page.goto('/fr');
   await page.waitForSelector('astro-island:not([ssr])');
   await page.getByRole('button', { name: 'Essayer un exemple' }).click();
-  await bar.locator('.more summary').click();
-  expect((await bar.locator('.more-menu').boundingBox())?.x).toBeGreaterThanOrEqual(0);
+  await bar.locator('.menu summary').click();
+  expect((await bar.locator('.menu-list').boundingBox())?.x).toBeGreaterThanOrEqual(0);
   expect(errors).toEqual([]);
 });
 
