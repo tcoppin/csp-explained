@@ -38,10 +38,10 @@ const t = translatorFor(Astro);
     Astro.slots.has('default') ? (
       <>
         <slot />
-        <pre hidden id={id}><code>{code}</code></pre>
+        <pre hidden id={id} data-code><code>{code}</code></pre>
       </>
     ) : (
-      <pre id={id}><code>{code}</code></pre>
+      <pre id={id} data-code><code>{code}</code></pre>
     )
   }
 </figure>
@@ -52,7 +52,8 @@ const t = translatorFor(Astro);
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
     button.hidden = false;
     const label = button.querySelector('.copy-label');
-    const code = button.closest('.code-block')?.querySelector('pre');
+    // The code itself, even where the slot shows something else (an annotated view, a preview) with its own <pre>.
+    const code = button.closest('.code-block')?.querySelector('pre[data-code]');
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(code?.textContent ?? '');

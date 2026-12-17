@@ -153,6 +153,12 @@ association for blind and partially sighted people, or a paid accessibility test
   "Spreadsheet (.csv)", "JSON (.json)". Choosing one starts the download, closes the menu, and the focus is back on
   Download; Escape does the same without downloading.
 
+## Find my CSP (`/find-my-csp`)
+
+- **The snippet** (2026-12-17), step 4 of the Snippet tab: after "Paste into the browser console" and "Copy this",
+  the first lines aren't read (they only show what the code looks like); "Show all 25 lines, collapsed" follows.
+  Opened, the whole code is read line by line. "Copy this" copies all of it either way.
+
 ## For developers (`/developers`) and the command line (`/cli`)
 
 - **The reference of commands and options** (2026-12-04), at the end of `/cli`: each command is a region named after it
