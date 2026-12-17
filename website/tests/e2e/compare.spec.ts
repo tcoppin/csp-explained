@@ -152,6 +152,37 @@ test('what changes states each change plainly, and tags what it fixes, brings or
   expect(errors).toEqual([]);
 });
 
+test('what changes starts with what the whole change comes to', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openComparator(page);
+  const strict = "script-src 'self'; object-src 'none'; base-uri 'none'";
+  const loose = "script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'";
+  await page.getByRole('textbox', { name: 'Before' }).fill(loose);
+  await page.getByRole('textbox', { name: 'After' }).fill(strict);
+  const overview = page.locator('.change-overview');
+  await expect(overview.locator('p')).toHaveText([
+    'This change makes the policy safer: it fixes 1 high risk.',
+    'Some content allowed before may be blocked now: inline code and inline event handlers. Check your pages still work.',
+  ]);
+  // Before the detail, and before the switch between policies.
+  expect(await overview.evaluate((e) => !!(e.compareDocumentPosition(document.querySelector('.changes')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+
+  await page.getByRole('textbox', { name: 'After' }).fill(loose.replace("'unsafe-inline'", "'unsafe-inline' 'unsafe-eval'"));
+  await expect(overview.locator('p')).toHaveText(['This change makes the policy riskier: it adds 1 possible risk.']);
+  // The Security tab's count is red for a high risk only, like the tags.
+  const count = page.getByRole('tab', { name: /^Security/ }).locator('.count');
+  await expect(count).toHaveClass(/count-warn/);
+  await page.getByRole('textbox', { name: 'Before' }).fill(strict);
+  await expect(count).toHaveClass(/count-bad/);
+  await page.getByRole('textbox', { name: 'Before' }).fill(loose);
+
+  // The browser reads both alike: nothing to sum up.
+  await page.getByRole('textbox', { name: 'After' }).fill(loose);
+  await expect(page.locator('.changes')).toBeVisible();
+  await expect(overview).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('says when a policy moves from report-only to enforced', async ({ page }) => {
   await openComparator(page);
   await page.getByRole('textbox', { name: 'Before' }).fill(`Content-Security-Policy-Report-Only: ${POLICY}`);

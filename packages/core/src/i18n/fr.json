@@ -545,6 +545,19 @@
       "hashesAdded": "Désormais aussi ce code en ligne (par hash)",
       "hashesRemoved": "Plus ce code en ligne (par hash)"
     },
+    "overview": {
+      "safer": "Ce changement rend la politique plus sûre : il corrige {fixed}.",
+      "riskier": "Ce changement rend la politique plus risquée : il ajoute {added}.",
+      "mixed": "Ce changement corrige {fixed}, mais ajoute {added}.",
+      "same": "Ce changement ne corrige ni n'ajoute de risque de sécurité.",
+      "risk": {
+        "high": { "one": "{count} risque élevé", "other": "{count} risques élevés" },
+        "medium": { "one": "{count} risque moyen", "other": "{count} risques moyens" },
+        "possible": { "one": "{count} risque possible", "other": "{count} risques possibles" }
+      },
+      "heldBack": "Des contenus autorisés avant peuvent être bloqués maintenant : {types}. Vérifiez que vos pages fonctionnent encore.",
+      "toolsWorse": { "one": "Il casse un des outils choisis.", "other": "Il casse {count} des outils choisis." }
+    },
     "notice": {
       "added": "Cette politique est nouvelle : les navigateurs l'appliqueront.",
       "addedReportOnly": "Cette politique en mode rapport est nouvelle : les navigateurs signaleront ce qu'elle interdit, sans rien bloquer.",

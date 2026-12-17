@@ -92,6 +92,30 @@
   margin: 0;
 }
 /* About the policy as a whole (enforced now, a meta tag...): stands out without being a status */
+/* What the whole change comes to, above its detail */
+.change-overview {
+  border-left: 4px solid var(--rule);
+  padding: 0.1rem 0 0.1rem 0.75rem;
+  margin: 0 0 1.5rem;
+}
+.change-overview p {
+  margin: 0 0 0.35rem;
+}
+.change-overview p:last-child {
+  margin-bottom: 0;
+}
+.overview-security {
+  font-weight: 700;
+}
+.overview-ok {
+  border-left-color: var(--ok);
+}
+.overview-warn {
+  border-left-color: var(--warn);
+}
+.overview-bad {
+  border-left-color: var(--bad);
+}
 .notice {
   border-left: 4px solid var(--warn);
   padding-left: 0.75rem;
