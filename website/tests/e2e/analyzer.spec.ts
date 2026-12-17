@@ -616,6 +616,32 @@ test('without tools, the report for everyone asks the IT team about what the rev
   expect(errors).toEqual([]);
 });
 
+test('offers the tools the policy seems set up for, and checks them in one go', async ({ page, sent }) => {
+  const errors = watchErrors(page);
+  await openAnalyzer(page);
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  await page.getByRole('tab', { name: /Will my tools work/ }).click();
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toContainText('This policy seems set up for Google Analytics 4, Google Fonts, and Google Tag Manager.');
+  // The intro says what to do once: no second line repeating it.
+  await expect(panel).not.toContainText('Add the tools you use');
+
+  await page.getByRole('button', { name: 'Check them' }).click();
+  await expect(page.locator('.vendor-result h3')).toHaveText(['Google Analytics 4', 'Google Fonts', 'Google Tag Manager']);
+  // The button went away with the offer: the focus goes to the first result, not the top of the page.
+  await expect(page.locator('.vendor-result h3').first()).toBeFocused();
+  await expect(panel).not.toContainText('seems set up for');
+  await expect.poll(sent).toEqual(expect.arrayContaining(['n=tool&tool=google-tag-manager', 'n=tool&tool=google-analytics', 'n=tool&tool=google-fonts']));
+
+  // Nothing to recognise: nothing offered.
+  await page.goto('/about');
+  await openAnalyzer(page);
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("script-src 'self'; img-src 'self' data:");
+  await page.getByRole('tab', { name: /Will my tools work/ }).click();
+  await expect(page.locator('.tool-guess')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('a screen reader hears what the colours and marks of the policy show', async ({ page }) => {
   const errors = watchErrors(page);
   await openAnalyzer(page);

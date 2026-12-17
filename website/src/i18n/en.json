@@ -164,7 +164,8 @@
     "partial": "Partially verified: the official docs list more than what we check today",
     "sources": "Official documentation",
     "reportOutdated": "Report an outdated entry",
-    "none": "Add the tools you use to check them against this policy.",
+    "guess": "This policy seems set up for {tools}.",
+    "guessCheck": { "one": "Check it", "other": "Check them" },
     "verdict": {
       "allowed": "Works with this policy",
       "blocked": "Blocked by this policy",

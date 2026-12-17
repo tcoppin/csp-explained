@@ -280,6 +280,13 @@
   justify-content: space-between;
   gap: 0 1rem;
 }
+/* The tools a pasted policy seems set up for, offered while none is picked */
+.tool-guess {
+  margin: 1.25rem 0;
+}
+.tool-guess p {
+  margin: 0 0 0.5rem;
+}
 /* Below a message about the policy alone: the tools can be added to it */
 .review-tools {
   margin: 1.5rem 0;

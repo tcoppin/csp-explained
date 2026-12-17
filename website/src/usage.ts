@@ -20,7 +20,7 @@ export const USAGE_EVENTS = {
   example: [],
   /** A share link was opened. */
   shared: [],
-  /** A tool was added in the tool picker. */
+  /** A tool was added: in the tool picker, or among the tools a pasted policy seems set up for. */
   tool: ['tool'],
   /** A report was copied: which audience, and which part (message, diff, deploy snippet, Markdown). */
   'copy-report': ['audience', 'kind'],

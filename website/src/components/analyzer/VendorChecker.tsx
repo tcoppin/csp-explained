@@ -8,6 +8,7 @@ import { NewTabLink } from '../ui/NewTabLink';
 import { ToolPicker } from '../policy/ToolPicker';
 import { ToolFields } from '../policy/ToolFields';
 import { ToolWarning } from '../policy/ToolWarning';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useT } from '../ui/i18n';
 
 interface Props {
@@ -15,6 +16,8 @@ interface Props {
   /** vendor id → selected feature ids */
   selected: Record<string, string[]>;
   checks: VendorCheck[];
+  /** The tools the policy seems set up for, offered while none is picked. */
+  guessed: Vendor[];
   audience: Audience;
   onChange: (selected: Record<string, string[]>) => void;
 }
@@ -29,7 +32,7 @@ function requirementText(t: Translate, r: RequirementResult): string {
   return t(`vendors.requirement.${r.verdict}`, { directive });
 }
 
-export function VendorChecker({ vendors, selected, checks, audience, onChange }: Props) {
+export function VendorChecker({ vendors, selected, checks, guessed, audience, onChange }: Props) {
   const t = useT();
   const toggleVendor = (id: string) => {
     const next = { ...selected };
@@ -42,6 +45,24 @@ export function VendorChecker({ vendors, selected, checks, audience, onChange }:
     onChange(next);
   };
 
+  // Adding the guessed tools takes away the button that did it: the focus goes to the first result, only if it was lost.
+  const addingGuessed = useRef(false);
+  const addGuessed = () => {
+    const next = { ...selected };
+    for (const vendor of guessed) {
+      next[vendor.id] = vendor.features.filter((f) => f.default).map((f) => f.id);
+      track('tool', { tool: vendor.id });
+    }
+    addingGuessed.current = true;
+    onChange(next);
+  };
+  useLayoutEffect(() => {
+    if (!addingGuessed.current || checks.length === 0) return;
+    addingGuessed.current = false;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    document.querySelector<HTMLElement>('.vendor-result h3')?.focus();
+  }, [checks.length]);
+
   const toggleFeature = (vendorId: string, featureId: string) => {
     const current = selected[vendorId] ?? [];
     const features = current.includes(featureId) ? current.filter((f) => f !== featureId) : [...current, featureId];
@@ -52,12 +73,21 @@ export function VendorChecker({ vendors, selected, checks, audience, onChange }:
     <div class="vendors">
       <ToolPicker vendors={vendors} selected={Object.keys(selected)} onToggle={toggleVendor} />
 
-      {checks.length === 0 && <p class="muted">{t('vendors.none')}</p>}
+      {checks.length === 0 && guessed.length > 0 && (
+        <div class="tool-guess">
+          <p>{t('vendors.guess', { tools: new Intl.ListFormat(t.locale, { type: 'conjunction' }).format(guessed.map((v) => v.name)) })}</p>
+          <button type="button" class="button quiet" onClick={addGuessed}>
+            {t('vendors.guessCheck', { count: guessed.length })}
+          </button>
+        </div>
+      )}
 
       {checks.map(({ vendor, results, verdict, reported }) => (
         <section key={vendor.id} class={`vendor-result verdict-border-${shownVerdict({ verdict, reported })}`} aria-labelledby={`v-${vendor.id}`}>
           <header>
-            <h3 id={`v-${vendor.id}`}>{vendor.name}</h3>
+            <h3 id={`v-${vendor.id}`} tabIndex={-1}>
+              {vendor.name}
+            </h3>
             <p class={`verdict verdict-${shownVerdict({ verdict, reported })}`}>
               {t(verdict === 'allowed' && reported ? 'vendors.verdict.allowedReported' : `vendors.verdict.${verdict}`)}
             </p>
