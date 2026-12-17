@@ -77,43 +77,29 @@ test('guides list their sections, jump to them, and say what to read next', asyn
   expect(errors).toEqual([]);
 });
 
-test('the catalogue lists its categories in the margin: each opens its tools, and the search narrows the list', async ({ page, isMobile }) => {
+test('the catalogue keeps its search in sight, and a link to a category opens it', async ({ page, isMobile }) => {
   const errors = watchErrors(page);
   await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto('/vendors');
-  const side = page.getByRole('complementary', { name: 'Categories' });
-  if (isMobile) {
-    // No room beside the column: the search and the folds are enough.
-    await expect(side).toBeHidden();
-    expect(errors).toEqual([]);
-    return;
-  }
-  // The count is read as words, not a bare number.
-  const heard = await readAloud(page, '.margin-nav');
-  expect(heard).toContain('link, Session replay & heatmaps');
-  expect(heard).toContain('4 tools');
-  expect(heard.join(' ')).not.toMatch(/heatmaps, 4(?! tools)/);
+  // The folds name every category: no second list of them in the margin.
+  await expect(page.getByRole('complementary', { name: 'Categories' })).toHaveCount(0);
 
-  // A category opens on the way there, also when it was closed after a first visit.
-  const replay = page.locator('#category-session-replay details');
-  for (let i = 0; i < 2; i++) {
-    await side.getByRole('link', { name: 'Session replay & heatmaps' }).click();
-    await expect(replay).toHaveAttribute('open', '');
-    await expect(page.getByRole('link', { name: 'Hotjar', exact: true })).toBeInViewport();
-    await replay.locator('summary').click();
-    await expect(replay).not.toHaveAttribute('open');
-  }
-  // A link from elsewhere (/vendors#category-…) opens it too.
+  // Far down the list, the search is still there, right under the header.
+  const find = page.getByRole('searchbox', { name: 'Find a tool or an address' });
+  await page.locator('#missing').scrollIntoViewIfNeeded();
+  await expect(find).toBeInViewport();
+  const [header, box] = await Promise.all([page.locator('.site-header').boundingBox(), page.locator('.finder').boundingBox()]);
+  expect(Math.abs(box!.y - (header!.y + header!.height))).toBeLessThan(2);
+  await find.fill('hotjar');
+  await expect(page.getByRole('link', { name: 'Hotjar', exact: true })).toBeInViewport();
+
+  // A link from elsewhere (/vendors#category-…) opens its category, below the header and the search.
+  await find.fill('');
   await page.goto('/vendors#category-payments');
-  await expect(page.locator('#category-payments details')).toHaveAttribute('open', '');
-
-  // Searching keeps only the categories that still have tools.
-  await page.getByRole('searchbox', { name: 'Find a tool or an address' }).fill('hotjar');
-  await expect(side.getByRole('link', { name: 'Session replay & heatmaps' })).toBeVisible();
-  await expect(side.getByRole('link', { name: 'Analytics' })).toBeHidden();
-  await page.getByRole('searchbox', { name: 'Find a tool or an address' }).fill('');
-  await expect(side.getByRole('link', { name: 'Analytics' })).toBeVisible();
-  await expect(side.getByRole('link', { name: 'Missing a tool?' })).toHaveAttribute('href', '#missing');
+  const payments = page.locator('#category-payments');
+  await expect(payments.locator('details')).toHaveAttribute('open', '');
+  const [heading, bar] = await Promise.all([payments.locator('summary').boundingBox(), page.locator('.finder').boundingBox()]);
+  expect(heading!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
   expect(errors).toEqual([]);
 });
 

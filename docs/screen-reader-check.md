@@ -70,9 +70,9 @@ association for blind and partially sighted people, or a paid accessibility test
   and its tools' names ("Analytics, 4 tools, Amplitude, …, collapsed"). Moving by headings still reaches every
   category (VoiceOver with Safari is known to drop headings inside a summary: check it there). Enter opens one and
   says expanded. Typing "jquery" in the search opens Libraries and frameworks; clearing it folds that back.
-- **Categories in the margin** (2026-11-24, from 80rem wide): the landmark is heard as "Categories". Each entry reads
-  as the category's link then "4 tools", not a bare number. Following one opens that category and the reader lands
-  on it. While searching, only the categories left are heard.
+- **The search stays in sight** (2026-12-17, replacing "Categories in the margin"): the list of categories in the
+  margin is gone, the folds name them. Far down the list, "Find a tool or an address" is still the field just below
+  the site's navigation; nothing about it should be heard twice.
 - **Public CDNs** (2026-11-23): jsDelivr's line says "Risky for your site". On its page, "Risk:" and the warning are
   heard before "Check jsDelivr against my policy".
 
