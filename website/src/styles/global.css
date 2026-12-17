@@ -231,6 +231,22 @@ body {
   font-family: var(--font);
   font-size: var(--step-0);
   line-height: 1.55;
+  /* At least one window tall, the page's content taking what's left: on a short page the footer sits at the
+     bottom of the window, not halfway up it */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+body > main {
+  flex: 1 0 auto;
+}
+/* On paper a window is a page: printed pages and PDFs keep the plain flow, without a page to fill */
+@media print {
+  body {
+    display: block;
+    min-height: 0;
+  }
 }
 
 h1,

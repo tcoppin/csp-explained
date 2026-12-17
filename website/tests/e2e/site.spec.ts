@@ -134,6 +134,19 @@ test("the tools' pages open with the same heading: size, place and space below",
   for (const path of ['/', '/compare', '/reports', '/find-my-csp']) expect(await heading(path), path).toEqual(build);
 });
 
+test('on a short page the footer sits at the bottom of the window', async ({ page }) => {
+  for (const path of ['/compare', '/reports', '/fr/compare']) {
+    await page.goto(path);
+    const bottom = await page.locator('.site-footer').evaluate((f) => [Math.round(f.getBoundingClientRect().bottom), innerHeight, document.documentElement.scrollHeight]);
+    // Shorter than the window: the footer ends where the window does.
+    if (bottom[2]! <= bottom[1]!) expect(bottom[0], path).toBe(bottom[1]);
+    else expect(bottom[0], path).toBeGreaterThanOrEqual(bottom[1]!);
+  }
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await page.goto('/compare');
+  expect(await page.locator('.site-footer').evaluate((f) => Math.round(f.getBoundingClientRect().bottom))).toBe(1400);
+});
+
 test('pages describe themselves for link previews', async ({ page, request }) => {
   await page.goto('/find-my-csp');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://csp-explained.com/find-my-csp');
