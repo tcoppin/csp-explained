@@ -86,6 +86,42 @@ test('the header leads to every page, Learn and Menu opening one at a time', asy
   expect(errors).toEqual([]);
 });
 
+test("the header's row names the five tools, marks the one you're on, and stays on one line", async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones get the brand and Menu only.');
+  const errors = watchErrors(page);
+  // French names are longer: its row shows from 66rem, English from 60rem (Menu alone below).
+  for (const [path, names, from] of [
+    ['/reports', ['Analyzer', 'Build', 'Compare', 'Find my CSP', 'Reports'], 964],
+    ['/fr/reports', ['Analyseur', 'Construire', 'Comparer', 'Trouver ma CSP', 'Rapports'], 1060],
+  ] as const) {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await page.goto(path);
+    const row = page.getByRole('banner').locator('.tasks > ul > li:not(.learn) > a');
+    await expect(row).toHaveText([...names]);
+    await expect(row.last()).toHaveAttribute('aria-current', 'page');
+    // From the narrowest width that shows the row: every item on one line, between the brand and Menu.
+    await page.setViewportSize({ width: from - 4, height: 700 });
+    await expect(row.first()).toBeHidden();
+    for (let width = from; width <= 1400; width += 8) {
+      await page.setViewportSize({ width, height: 700 });
+      const fits = await page.evaluate(() => {
+        const items = [...document.querySelectorAll('.tasks > ul > li')].map((li) => li.getBoundingClientRect());
+        const brand = document.querySelector('.brand')!.getBoundingClientRect();
+        const menu = document.querySelector('.menu-button')!.getBoundingClientRect();
+        // Menu keeps its place inside the page's margin, rather than being pushed past it.
+        const inside = menu.right <= document.documentElement.clientWidth - brand.left + 1;
+        return items.every((r) => Math.abs(r.top - items[0]!.top) < 2 && r.height < 48) && items[0]!.left > brand.right && items.at(-1)!.right < menu.left && inside;
+      });
+      expect(fits, `${path} at ${width}px`).toBe(true);
+    }
+  }
+  // The menu keeps the full names.
+  await page.goto('/reports');
+  await page.getByRole('banner').getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: /^Read reports / })).toHaveAttribute('aria-current', 'page');
+  expect(errors).toEqual([]);
+});
+
 test('pages describe themselves for link previews', async ({ page, request }) => {
   await page.goto('/find-my-csp');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://csp-explained.com/find-my-csp');

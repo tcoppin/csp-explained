@@ -20,6 +20,10 @@
       "developers": "For developers",
       "cli": "The command line",
       "menu": "Menu",
+      "short": {
+        "build": "Build",
+        "reports": "Reports"
+      },
       "groups": {
         "policy": "Your policy",
         "reference": "Reference",

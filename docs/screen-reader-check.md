@@ -12,6 +12,12 @@ with its date at the end of this file, and remove the checks it covered.
 Who could do it: someone answering the request in the repository's issues, accessibility communities, a local
 association for blind and partially sighted people, or a paid accessibility testing service.
 
+## Every page
+
+- **The header** (2026-12-17), on a wide screen: the site's navigation lists "Analyzer", "Build", "Compare", "Find my
+  CSP", "Reports", then the Learn button. On `/reports`, "Reports" is read as the current page. The short names
+  should still be clear there; the Menu button's list gives the full ones ("Build a policy", "Read reports").
+
 ## Analyzer (home page)
 
 - **Values a strict policy keeps for old browsers** (2026-11-25): with
