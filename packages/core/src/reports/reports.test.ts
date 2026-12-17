@@ -9,7 +9,7 @@ import { parse } from '../csp/parser.ts';
 import { evaluateSecurity, findingKey, type SecurityFinding } from '../csp/security.ts';
 import { deploySnippet, developerReport, headersBesideMeta, metaBesideHeaders, policyDiff, TARGETS } from './developer.ts';
 import { findingText, risksToCheck, riskText, securityReport, suggestsStrictPolicy, summaryLine, toolNote } from './security.ts';
-import { itRequest } from './simple.ts';
+import { itRequest, itReview } from './simple.ts';
 
 const t = translator('en');
 
@@ -34,6 +34,40 @@ describe('analyze', () => {
     expect(a.patches.map((p) => p.policyIndex)).toEqual([0, 1]);
     expect(a.introducedFindings.some((f) => f.policyIndex === 1)).toBe(true);
     expect(a.introducedFindings.every((f) => f.reportOnly === (f.policyIndex === 0))).toBe(true);
+  });
+});
+
+describe('itReview', () => {
+  const risky = analyze("script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'", [], 'https://shop.example.com');
+
+  it('asks the IT team about what "Things to check" lists, in the same plain words', () => {
+    const mail = itReview(risky, t, { format: 'email', site: 'shop.example.com', toolUrl: 'csp.example' })!;
+    expect(mail).toMatch(/^Subject: Website security policy: points to check/);
+    expect(mail).toContain('Content-Security-Policy of shop.example.com');
+    const [finding] = risksToCheck(risky.findings);
+    expect(mail).toContain(`- High, script-src 'unsafe-inline': ${riskText(t, finding!, 'simple')}`);
+    expect(mail).toContain('Could you tell me whether these are known');
+    expect(mail).toContain('Analysis made with csp.example');
+    expect(mail).not.toContain('{');
+  });
+
+  it('says when the review is unsure, and speaks of our website when no address is given', () => {
+    const unsure = analyze("script-src 'self' 'unsafe-eval'; object-src 'none'; base-uri 'none'", []);
+    const ticket = itReview(unsure, t, { format: 'ticket', toolUrl: 'x' })!;
+    expect(ticket).toMatch(/^## /);
+    expect(ticket).toContain("- Medium (possible), script-src 'unsafe-eval':");
+    expect(ticket).toContain('Content-Security-Policy of our website');
+    expect(itReview(unsure, t, { format: 'chat', toolUrl: 'x' })).toMatch(/^\*.*\*\n/);
+  });
+
+  it('writes nothing when the review flags nothing to check', () => {
+    expect(itReview(analyze("script-src 'self'; object-src 'none'; base-uri 'none'", []), t, { format: 'email', toolUrl: 'x' })).toBeUndefined();
+  });
+
+  it('writes French', () => {
+    const mail = itReview(risky, translator('fr'), { format: 'email', toolUrl: 'x' })!;
+    expect(mail).toMatch(/^Objet\u00a0: Politique de sécurité du site\u00a0: points à vérifier/);
+    expect(mail).toContain('- Élevé, script-src');
   });
 });
 

@@ -590,6 +590,32 @@ test('what it allows states each fact plainly, and tags the risks the security r
   expect(errors).toEqual([]);
 });
 
+test('without tools, the report for everyone asks the IT team about what the review flags', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openAnalyzer(page);
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'");
+  await page.getByRole('tab', { name: 'Report' }).click();
+  const message = page.getByRole('textbox', { name: 'Your report' });
+  await expect(message).toHaveValue(/^Subject: Website security policy: points to check/);
+  await expect(message).toHaveValue(/- High, script-src 'unsafe-inline': /);
+  await page.getByRole('radio', { name: 'Slack / Teams' }).click();
+  await expect(message).toHaveValue(/^\*Website security policy: points to check\*/);
+
+  // The tools can be added: the focus goes to their search, not to the top of the page.
+  await page.getByRole('button', { name: 'Pick my tools' }).click();
+  await expect(page.getByRole('tab', { name: /Will my tools work/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('combobox')).toBeFocused();
+
+  // Nothing flagged: nothing to ask about, the report waits for the tools.
+  await page.goto('/about');
+  await openAnalyzer(page);
+  await page.getByRole('textbox', { name: 'Paste a Content-Security-Policy' }).fill("script-src 'self'; object-src 'none'; base-uri 'none'");
+  await page.getByRole('tab', { name: 'Report' }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('This report is built from the tools you want to use.');
+  await expect(message).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('a screen reader hears what the colours and marks of the policy show', async ({ page }) => {
   const errors = watchErrors(page);
   await openAnalyzer(page);

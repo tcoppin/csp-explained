@@ -6,7 +6,7 @@ import { patchedPolicies, type Analysis } from '@csp-explained/core';
 import type { Vendor } from '@csp-explained/core/catalogue';
 import type { DirectiveDoc } from '@csp-explained/core/explanations';
 import type { Audience } from '@csp-explained/core/csp';
-import { deploySnippet, developerReport, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, TARGETS, type Target, securityReport, summaryLine, toolNote, itRequest, withVendorText, type MessageFormat } from '@csp-explained/core/reports';
+import { deploySnippet, developerReport, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, TARGETS, type Target, securityReport, summaryLine, toolNote, itRequest, itReview, withVendorText, type MessageFormat } from '@csp-explained/core/reports';
 import { exportFileName, printTitle, type ExportFormat, type ExportOptions } from '../../lib/reports/export';
 import { track } from '../../scripts/track';
 import { FindingList } from '../policy/FindingList';
@@ -145,18 +145,16 @@ export function ReportPanel({ analysis, audience, site, vendors, directives, exp
   );
 
   if (audience === 'simple') {
-    if (analysis.vendors.length === 0) return noTools;
     const mt = messageLocale === t.locale ? t : translator(messageLocale);
+    const options = { format, site, toolUrl: new URL(localePath(messageLocale, '/'), SITE_URL).href };
+    // Without tools, the message asks about what the security review flags; with nothing flagged, there is nothing to send.
+    const review = analysis.vendors.length === 0 ? itReview(analysis, mt, options) : undefined;
+    if (analysis.vendors.length === 0 && !review) return noTools;
     // Until another language's tool texts arrive, no message: half of it would be in the page's language.
     // If they can't be loaded, the message keeps the tools' texts in the page's language, and says so.
-    const text =
-      texts.state === 'loading'
-        ? ''
-        : itRequest(withVendorText(analysis, texts.state === 'ready' ? texts.vendors : vendors), mt, {
-            format,
-            site,
-            toolUrl: new URL(localePath(messageLocale, '/'), SITE_URL).href,
-          });
+    // A review names no tool: it waits for nothing.
+    const waiting = !review && texts.state === 'loading';
+    const text = review ?? (waiting ? '' : itRequest(withVendorText(analysis, texts.state === 'ready' ? texts.vendors : vendors), mt, options));
     const language = LOCALE_NAMES[messageLocale];
     return (
       <div class="report">
@@ -171,14 +169,22 @@ export function ReportPanel({ analysis, audience, site, vendors, directives, exp
           />
         </div>
         <p class="muted message-language-note" role="status">
-          {texts.state === 'loading' ? t('report.languageLoading', { language }) : texts.state === 'failed' ? t('report.languageFailed', { language }) : ''}
+          {review ? '' : texts.state === 'loading' ? t('report.languageLoading', { language }) : texts.state === 'failed' ? t('report.languageFailed', { language }) : ''}
         </p>
-        {texts.state !== 'loading' && (
+        {!waiting && (
           <>
             <textarea class="code message" readOnly rows={Math.min(28, text.split('\n').length + 1)} value={text} aria-label={t('report.title')} />
             <div class="actions">
               <CopyButton text={text} onCopy={copied('message')} />
             </div>
+            {review && (
+              <div class="review-tools">
+                <p>{t('report.reviewTools')}</p>
+                <button type="button" class="button quiet" onClick={onPickTools}>
+                  {t('report.pickTools')}
+                </button>
+              </div>
+            )}
             <SaveCopy audience={audience} site={site} options={exportOptions} setOptions={onExportOptions} doc={doc({ text, locale: messageLocale })} text={{ format: 'txt', content: text }} />
           </>
         )}

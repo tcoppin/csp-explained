@@ -81,6 +81,11 @@
         "unsafe-eval": "{vendor} demande 'unsafe-eval', qui permet à la page de transformer du texte en code. Ce n'est nécessaire que pour la fonctionnalité « {feature} » et peut être omis si nous ne l'utilisons pas.",
         "wildcard": "{source} autorise tous les sous-domaines de cet éditeur. C'est ce que documente {vendor}."
       },
+      "review": {
+        "subject": "Politique de sécurité du site : points à vérifier",
+        "intro": "J'ai vérifié la Content-Security-Policy de {site} (la règle du navigateur qui liste les services extérieurs que nos pages peuvent utiliser). Elle signale ces points :",
+        "closing": "Pouvez-vous me dire s'ils sont connus, et si un changement est prévu ?"
+      },
       "sources": "Documentation de l'éditeur :",
       "closing": "Pouvez-vous me dire si c'est possible, ou si vous préférez une autre approche ?",
       "thanks": "Merci !",

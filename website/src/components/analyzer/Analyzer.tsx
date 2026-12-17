@@ -310,6 +310,16 @@ export default function Analyzer({ content, locale }: Props) {
     document.getElementById(showEditor ? 'policy-input' : 'input-title')?.focus();
   }, [showEditor]);
 
+  // "Pick my tools" in the report takes away the button it was: the focus goes to the tool search, where the visitor
+  // was headed, and only when it was lost.
+  const pickingTools = useRef(false);
+  useLayoutEffect(() => {
+    if (!pickingTools.current || view !== 'tools') return;
+    pickingTools.current = false;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    document.querySelector<HTMLInputElement>('.tool-picker input')?.focus();
+  }, [view]);
+
   // On phones the explanation is a sheet over the bottom of the screen, opened by a tap and closed by its button,
   // by Escape, or by moving to another view, editing or clearing. On wider screens it's always beside the policy.
   useEffect(() => {
@@ -559,7 +569,10 @@ export default function Analyzer({ content, locale }: Props) {
                   directives={content.directives}
                   exportOptions={exportOptions}
                   onExportOptions={setExportOptions}
-                  onPickTools={() => goTo('tools')}
+                  onPickTools={() => {
+                    pickingTools.current = true;
+                    goTo('tools');
+                  }}
                   onHashes={showHashes}
                 />
               </div>

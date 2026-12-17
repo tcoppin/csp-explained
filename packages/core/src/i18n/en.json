@@ -81,6 +81,11 @@
         "unsafe-eval": "{vendor} asks for 'unsafe-eval', which lets the page turn text into code. It is only needed for the feature \"{feature}\" and could be left out if we don't use it.",
         "wildcard": "{source} allows every subdomain of that vendor. This is what {vendor} documents."
       },
+      "review": {
+        "subject": "Website security policy: points to check",
+        "intro": "I checked the Content-Security-Policy of {site} (the browser rule that lists which outside services our pages can use). It flags these points:",
+        "closing": "Could you tell me whether these are known, and whether a change is planned?"
+      },
       "sources": "Vendor documentation:",
       "closing": "Could you let me know if this is possible, or whether you'd prefer another approach?",
       "thanks": "Thanks!",
