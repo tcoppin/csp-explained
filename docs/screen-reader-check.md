@@ -97,6 +97,9 @@ association for blind and partially sighted people, or a paid accessibility test
 - **Keyword pages** (2026-12-07): on `/keywords/unsafe-eval`, the heading is heard as the keyword with its quotes, then
   its title ("Code from text"), then the three explanations. On `/keywords/nonce` and `/keywords/hash`, check how
   `'nonce-…'` and `'sha256-…'` are read in the heading.
+- **Old or never shipped** (2026-12-17), on `/directives`: a heading of its own after "Other protections", one line
+  on what these rules are, then "Show the 5 rules, collapsed". Searching for one of them (`navigate-to`) opens it, so
+  the result is heard, not hidden.
 
 ## Builder (`/build`)
 

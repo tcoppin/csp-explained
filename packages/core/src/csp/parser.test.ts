@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { distinctIssues, issueLevel, issuesAt, parse } from './parser.ts';
+import { DIRECTIVES } from './directives.ts';
 
 const codes = (input: string) => parse(input).issues.map((i) => i.code);
 
@@ -340,5 +341,11 @@ describe('issueLevel', () => {
     expect(issueLevel({ code: 'deprecated-directive', directive: 'report-uri' })).toBe('note');
     expect(issueLevel({ code: 'deprecated-directive', directive: 'plugin-types' })).toBe('check');
     expect(issueLevel({ code: 'unknown-directive', directive: 'foo-src' })).toBe('check');
+  });
+
+  it('takes it from the directive: of the deprecated ones, only report-uri is still needed', () => {
+    const deprecated = [...DIRECTIVES.values()].filter((d) => d.deprecated);
+    expect(deprecated.filter((d) => d.stillNeeded).map((d) => d.name)).toEqual(['report-uri']);
+    expect(deprecated.filter((d) => !d.stillNeeded).map((d) => d.name).sort()).toEqual(['block-all-mixed-content', 'navigate-to', 'plugin-types', 'prefetch-src', 'require-sri-for']);
   });
 });

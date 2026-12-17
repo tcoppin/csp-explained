@@ -1,7 +1,7 @@
 ---
 import GuideLayout from '../../../layouts/GuideLayout.astro';
 import { localeOf, localeParams, localePath, translatorFor } from '../../../i18n';
-import { DIRECTIVES, type DirectiveCategory } from '@csp-explained/core/csp';
+import { DIRECTIVES, type DirectiveCategory, type DirectiveInfo } from '@csp-explained/core/csp';
 import { contentFor } from '../../../lib/site-content';
 import { KEYWORD_PAGES, type Explanation, type KeywordGroup } from '@csp-explained/core/explanations';
 
@@ -23,15 +23,20 @@ interface Row {
   doc: Explanation | undefined;
 }
 
-/** Every row of the reference: directives by category, then the keywords and the kinds of address. */
-const groups: { label: string; items: Row[] }[] = [
+const directiveRow = (d: DirectiveInfo): Row => ({ names: [d.name], href: `/directives/${d.name}`, deprecated: d.deprecated, doc: content.directives[d.name] });
+/** Rules browsers dropped or never shipped: kept apart and folded, so the current ones read without them. */
+const old = (d: DirectiveInfo) => !!d.deprecated && !d.stillNeeded;
+
+/** Every row of the reference: directives by category, the old ones folded, then the keywords and kinds of address. */
+const groups: { label: string; items: Row[]; folded?: boolean }[] = [
   ...CATEGORIES.map((c) => ({
     label: t(`pages.directives.categories.${c}`),
     items: [...DIRECTIVES.values()]
-      .filter((d) => d.category === c)
+      .filter((d) => d.category === c && !old(d))
       .sort((a, b) => Number(!!a.deprecated) - Number(!!b.deprecated))
-      .map((d) => ({ names: [d.name], href: `/directives/${d.name}`, deprecated: d.deprecated, doc: content.directives[d.name] })),
+      .map(directiveRow),
   })),
+  { label: t('pages.directives.categories.old'), items: [...DIRECTIVES.values()].filter(old).map(directiveRow), folded: true },
   ...KEYWORD_GROUPS.map((g) => ({
     label: t(`pages.directives.categories.${g}`),
     items: KEYWORD_PAGES.filter((k) => k.group === g).map((k) => ({ names: [k.label, k.slug], href: `/keywords/${k.slug}`, doc: content.sources[k.id] })),
@@ -56,6 +61,7 @@ const searchData = (names: string[], title = '', text: string[] = []) => ({
   'data-title': title,
   'data-text': text.join(' '),
 });
+
 ---
 
 <GuideLayout title={t(m('title'))} description={t(m('description'))} heading={t(m('heading'))} next={{ key: 'nonces', href: '/nonces' }}>
@@ -79,24 +85,32 @@ const searchData = (names: string[], title = '', text: string[] = []) => ({
     </nav>
     <p class="muted" data-no-match hidden>{t(m('search.noMatch'))}</p>
     {
-      groups.map((g) => (
-        <section data-group>
-          <h2>{g.label}</h2>
-          <dl>
-            {g.items.map((d) => (
-              <div class={d.deprecated ? 'deprecated' : undefined} data-entry data-label={d.names[0]} {...searchData(d.names, d.doc?.title, d.doc ? [d.doc.simple, d.doc.developer, d.doc.security] : [])}>
-                <dt>
-                  <a href={localePath(t.locale, d.href)}>
-                    <code>{d.names[0]}</code>
-                  </a>
-                  <span class="muted"> {d.doc?.title}</span>
-                </dt>
-                <dd>{d.doc?.simple}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))
+      groups.map((g) => {
+        // The old rules' list is folded, behind a line saying what they are; the others are open lists.
+        const List = g.folded ? 'details' : 'div';
+        return (
+          <section data-group>
+            <h2>{g.label}</h2>
+            {g.folded && <p class="muted">{t(m('oldIntro'))}</p>}
+            <List class={g.folded ? 'old-rules' : undefined} data-fold={g.folded ? '' : undefined}>
+              {g.folded && <summary>{t(m('oldShow'), { count: g.items.length })}</summary>}
+              <dl>
+                {g.items.map((d) => (
+                  <div class={d.deprecated ? 'deprecated' : undefined} data-entry data-label={d.names[0]} {...searchData(d.names, d.doc?.title, d.doc ? [d.doc.simple, d.doc.developer, d.doc.security] : [])}>
+                    <dt>
+                      <a href={localePath(t.locale, d.href)}>
+                        <code>{d.names[0]}</code>
+                      </a>
+                      <span class="muted"> {d.doc?.title}</span>
+                    </dt>
+                    <dd>{d.doc?.simple}</dd>
+                  </div>
+                ))}
+              </dl>
+            </List>
+          </section>
+        );
+      })
     }
 </GuideLayout>
 
@@ -130,6 +144,9 @@ const searchData = (names: string[], title = '', text: string[] = []) => ({
     for (const row of rows) row.el.hidden = !shown.has(row);
     for (const section of sections) {
       section.hidden = !section.querySelector('[data-entry]:not([hidden])');
+      // An old rule found: its fold opens, rather than hiding what the search found.
+      const fold = section.querySelector<HTMLDetailsElement>('[data-fold]');
+      if (fold && query && !section.hidden) fold.open = true;
       // Both contents (the margin and the bar) follow: only the sections left by the search.
       const id = section.querySelector('h2')?.id;
       for (const link of document.querySelectorAll<HTMLElement>(`[data-toc-link="${id}"]`)) link.parentElement!.hidden = section.hidden;
@@ -184,6 +201,11 @@ const searchData = (names: string[], title = '', text: string[] = []) => ({
   .deprecated dd,
   .deprecated .muted {
     color: var(--ink-soft);
+  }
+  .old-rules > summary {
+    cursor: pointer;
+    color: var(--action);
+    font-weight: 700;
   }
   /* The guides a search points to, before the rows it found */
   .guides {
