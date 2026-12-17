@@ -62,6 +62,16 @@ test('builds a policy from nothing, with a catalogue tool and one of our own', a
   expect(errors).toEqual([]);
 });
 
+test('the policy so far says how many values were added only once there are some', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openBuilder(page, '/build#b=allowlist&step=tools');
+  await expect(page.getByText('Your policy so far')).toBeVisible();
+  await expect(page.getByText(/added for your site and tools/)).toHaveCount(0);
+  await pickTool(page, 'Hotjar');
+  await expect(page.getByText(/^Values added for your site and tools: \d+\. They're highlighted\.$/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('a screen reader hears which values were added for the site or its tools', async ({ page }) => {
   await openBuilder(page, '/build#b=allowlist&step=tools');
   await pickTool(page, 'Hotjar');
