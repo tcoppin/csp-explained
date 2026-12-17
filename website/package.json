@@ -16,10 +16,10 @@
     "@astrojs/sitemap": "^3.7.7",
     "@csp-explained/cli": "workspace:*",
     "@csp-explained/core": "workspace:*",
-    "@fontsource/atkinson-hyperlegible-mono": "^5.3.0",
-    "@fontsource/atkinson-hyperlegible-next": "^5.3.0",
+    "@fontsource/atkinson-hyperlegible-mono": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
     "astro": "^7.4.14",
-    "preact": "^11.2.0"
+    "preact": "^11.3.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -30,7 +30,7 @@
     "playwright-core": "1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "private": true
