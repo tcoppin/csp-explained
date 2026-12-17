@@ -861,6 +861,9 @@ test('on phones, the views show numbers, and the explanation opens as a sheet', 
   await expect(read.locator('.count .view-short')).toHaveText('1');
   const status = page.locator('.view-status');
   await expect(status).toHaveText('1 to check');
+  // Said once on screen: the open view's tab doesn't repeat the line under the row as a number.
+  const width = () => read.locator('.count').evaluate((c) => c.getBoundingClientRect().width);
+  expect(await width()).toBeLessThanOrEqual(1);
 
   const sheet = page.locator('.sheet');
   await expect(sheet).toBeHidden();
@@ -874,6 +877,30 @@ test('on phones, the views show numbers, and the explanation opens as a sheet', 
   await expect(page.getByRole('heading', { name: said('issues.title') })).toBeInViewport();
   await page.getByRole('tab', { name: 'What it allows' }).click();
   await expect(status).toBeHidden();
+  // Another view open: the number is back on Read it's tab.
+  expect(await width()).toBeGreaterThan(10);
+  expect(errors).toEqual([]);
+});
+
+test('a semicolon stays on the line of the value before it, however the addresses wrap', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openAnalyzer(page);
+  await page
+    .getByRole('textbox', { name: 'Paste a Content-Security-Policy' })
+    .fill(`script-src 'self' https://www.googletagmanager.com https://a-very-long-subdomain-name-for-testing.cdn.some-analytics-vendor-with-a-long-name.example.com; connect-src https://*.google-analytics.com; upgrade-insecure-requests`);
+  await page.locator('.policy').waitFor();
+  for (let width = 320; width <= 800; width += 6) {
+    await page.setViewportSize({ width, height: 800 });
+    const lone = await page.locator('.policy .semi').evaluateAll((semis) =>
+      semis.filter((s) => s.getBoundingClientRect().top >= s.previousElementSibling!.getBoundingClientRect().bottom - 2).length,
+    );
+    expect(lone, `at ${width}px`).toBe(0);
+    // Keeping it there never squeezes a short value onto two lines.
+    const broken = await page.locator('.policy .tok').evaluateAll((toks) =>
+      toks.filter((t) => t.textContent!.length < 20 && t.getBoundingClientRect().height > 1.5 * parseFloat(getComputedStyle(t).fontSize) * 1.6).map((t) => t.textContent),
+    );
+    expect(broken, `at ${width}px`).toEqual([]);
+  }
   expect(errors).toEqual([]);
 });
 

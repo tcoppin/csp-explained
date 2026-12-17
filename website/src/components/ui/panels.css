@@ -82,6 +82,18 @@ textarea.code:focus {
   .workspace .tablist .count {
     padding: 0 0.4rem;
   }
+  /* The open view's status is said in full under the row: its tab doesn't show it a second time as a number.
+     Screen readers still hear it in the tab's name. */
+  .workspace .tablist [aria-selected='true'] .count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .view-status {
     display: block;
     margin: 0.75rem 0 0;

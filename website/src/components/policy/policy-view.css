@@ -62,6 +62,22 @@
 .semi {
   color: var(--ink-soft);
 }
+/* The last value and its semicolon: one box, the value wrapping inside it with room left for the semicolon.
+   Both widths are one character of the same font, so a value that fits isn't squeezed by a hair. */
+.tok-end {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.tok-end > .tok {
+  max-width: calc(100% - 1ch);
+  white-space: normal;
+}
+.tok-end > .semi {
+  display: inline-block;
+  width: 1ch;
+  font-family: var(--mono);
+}
 
 .tok {
   text-align: left;
