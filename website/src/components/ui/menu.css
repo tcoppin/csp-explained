@@ -1,0 +1,46 @@
+/* A short list of actions under a quiet button (Menu.tsx) */
+.menu {
+  position: relative;
+}
+.menu summary {
+  list-style: none;
+  cursor: pointer;
+}
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+.menu-list {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.35rem);
+  z-index: 5;
+  min-width: 13rem;
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+/* Where it would leave the screen on the right, it opens leftwards from the button's right edge */
+.menu-list.menu-end {
+  left: auto;
+  right: 0;
+}
+.menu-list a,
+.menu-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.menu-list a:hover,
+.menu-list button:hover {
+  background: var(--paper);
+}

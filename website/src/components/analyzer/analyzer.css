@@ -26,47 +26,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  /* The More menu lines up with the actions' right edge: More alone on a line (French, narrow phones) sits on the left */
-  position: relative;
-}
-/* Edit and Share stay in sight; the builder, Compare and Clear wait in a More menu */
-.more {
-  position: static;
-}
-.more summary {
-  list-style: none;
-  cursor: pointer;
-}
-.more summary::-webkit-details-marker {
-  display: none;
-}
-.more-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.35rem);
-  z-index: 5;
-  min-width: 13rem;
-  padding: 0.4rem;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-}
-.more-menu a,
-.more-menu button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 0.6rem;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--ink);
-  font-weight: 700;
-  text-decoration: none;
-}
-.more-menu a:hover,
-.more-menu button:hover {
-  background: var(--paper);
 }
 /* Phones: a shorter label where the full one would push a button onto its own line; screen readers keep the full one */
 .short-label {

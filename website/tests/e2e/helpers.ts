@@ -83,7 +83,7 @@ export async function pickTool(page: Page, name: string) {
 
 /** An action on the analysed policy: Open in the builder, Compare and Clear are under More. */
 export async function policyAction(page: Page, role: 'button' | 'link', name: string) {
-  await page.locator('.summary-actions .more summary').click();
+  await page.locator('.summary-actions .menu summary').click();
   await page.locator('.summary-actions').getByRole(role, { name }).click();
 }
 

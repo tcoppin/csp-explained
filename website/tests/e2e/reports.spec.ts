@@ -335,11 +335,21 @@ test('the results save as PDF, .html and Markdown, with what the visitor chose, 
   await expect(save.getByRole('button', { name: 'Print or save as PDF' })).toBeFocused();
   expect(await page.title()).toBe(title);
 
+  // One main button: the files are under Download, which closes on a choice and keeps the focus.
+  const menu = save.locator('.menu summary');
+  const download = async (name: string) => {
+    await menu.click();
+    await save.getByRole('button', { name }).click();
+  };
+  await expect(save.getByRole('button', { name: 'Spreadsheet (.csv)' })).toBeHidden();
+
   // Without the pages, with the policies: a standalone .html file whose links point to the site.
   await save.getByRole('checkbox', { name: 'Include the pages of each problem' }).uncheck();
   await save.getByRole('checkbox', { name: 'Include the policies in the reports' }).check();
   await save.getByRole('checkbox', { name: 'Include what the reports quoted of the code' }).check();
-  const [html] = await Promise.all([page.waitForEvent('download'), save.getByRole('button', { name: 'Download .html' }).click()]);
+  const [html] = await Promise.all([page.waitForEvent('download'), download('Web page (.html)')]);
+  await expect(save.getByRole('button', { name: 'Markdown (.md)' })).toBeHidden();
+  await expect(menu).toBeFocused();
   expect(html.suggestedFilename()).toMatch(/^csp-violation-reports-\d{4}-\d{2}-\d{2}\.html$/);
   const file = readFileSync((await html.path())!, 'utf8');
   expect(file).toMatch(/^<!doctype html>\n<html lang="en">/);
@@ -356,7 +366,7 @@ test('the results save as PDF, .html and Markdown, with what the visitor chose, 
   await opened.close();
 
   // Markdown: the same document, as a file and copied.
-  const [md] = await Promise.all([page.waitForEvent('download'), save.getByRole('button', { name: 'Download .md' }).click()]);
+  const [md] = await Promise.all([page.waitForEvent('download'), download('Markdown (.md)')]);
   expect(md.suggestedFilename()).toMatch(/^csp-violation-reports-\d{4}-\d{2}-\d{2}\.md$/);
   const markdown = readFileSync((await md.path())!, 'utf8');
   expect(markdown).toMatch(/^\[CSP Explained\]\(https:\/\/csp-explained\.com\/\)\n\n# Violation reports\n/);
@@ -367,14 +377,14 @@ test('the results save as PDF, .html and Markdown, with what the visitor chose, 
   await expect(save.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
   // For a spreadsheet or a tracker: one row or record per problem, with what was asked for.
-  const [csv] = await Promise.all([page.waitForEvent('download'), save.getByRole('button', { name: 'Download .csv' }).click()]);
+  const [csv] = await Promise.all([page.waitForEvent('download'), download('Spreadsheet (.csv)')]);
   expect(csv.suggestedFilename()).toMatch(/^csp-violation-reports-\d{4}-\d{2}-\d{2}\.csv$/);
   const rows = readFileSync((await csv.path())!, 'utf8').trimEnd().split('\r\n');
   // The columns the site asks for, with what the visitor chose (the quoted code and the scripts behind it).
   const columns = ['rank', 'status', 'what', 'blocked', 'directive', 'reports', 'pageCount', 'browsers', 'first', 'last', 'why', 'tools', 'fix', 'samples', 'sources'];
   expect(rows[0]).toBe(columns.map((c) => said(`reportsReader.save.csv.${c}`)).join(','));
   expect(rows[1]!.startsWith(`1,${said('reportsReader.risk.level.high')},${said('violations.what.script', { host: 'cdn.jquery-libs.example' })},`)).toBe(true);
-  const [json] = await Promise.all([page.waitForEvent('download'), save.getByRole('button', { name: 'Download .json' }).click()]);
+  const [json] = await Promise.all([page.waitForEvent('download'), download('JSON (.json)')]);
   const data = JSON.parse(readFileSync((await json.path())!, 'utf8'));
   expect(data.problems[0]).toMatchObject({ rank: 1, status: 'high', host: 'cdn.jquery-libs.example', sources: [{ file: 'https://shop.example.com/assets/theme.js', reports: 5 }] });
   expect(data.policies).toHaveLength(2);

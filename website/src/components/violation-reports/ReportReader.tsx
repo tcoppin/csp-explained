@@ -13,6 +13,7 @@ import { dayName, dayValue, Enforce, Quotes, RiskLine, Stats, Summary } from './
 import { DEFAULT_SAVE, linesTitle, ReportsDocument, reportsDocumentTitle, type SaveOptions } from './ReportsDocument';
 import { downloadFile, documentFile, printDocument } from '../ui/document';
 import { markdownOf } from '../ui/markdown';
+import { Menu } from '../ui/Menu';
 import { useCopy } from '../ui/useCopy';
 import { printTitle } from '../../lib/reports/export';
 import { resultsCsv, resultsJson, type ResultsMeta } from '@csp-explained/core/reports';
@@ -527,49 +528,47 @@ function SaveResults({ r, source, since, trusted, own }: { r: ExplainedReports; 
         >
           {t('report.export.print')}
         </button>
-        <button
-          type="button"
-          class="button quiet"
-          onClick={() => {
-            track('export-reports', { format: 'html' });
-            downloadFile(name('html'), documentFile(doc(), title, t.locale, css), 'text/html');
-          }}
-        >
-          {t('report.export.html')}
-        </button>
-        <button
-          type="button"
-          class="button quiet"
-          onClick={() => {
-            track('export-reports', { format: 'md' });
-            downloadFile(name('md'), markdownOf(doc()), 'text/markdown');
-          }}
-        >
-          {t('report.export.md')}
-        </button>
+        {/* One main way to keep it; the files wait in one menu, for a colleague, a spreadsheet, a tracker or a SIEM. */}
+        <Menu label={t('reportsReader.save.download')}>
+          <button
+            type="button"
+            onClick={() => {
+              track('export-reports', { format: 'html' });
+              downloadFile(name('html'), documentFile(doc(), title, t.locale, css), 'text/html');
+            }}
+          >
+            {t('reportsReader.save.as.html')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              track('export-reports', { format: 'md' });
+              downloadFile(name('md'), markdownOf(doc()), 'text/markdown');
+            }}
+          >
+            {t('reportsReader.save.as.md')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              track('export-reports', { format: 'csv' });
+              downloadFile(name('csv'), resultsCsv(r, t, meta()), 'text/csv');
+            }}
+          >
+            {t('reportsReader.save.as.csv')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              track('export-reports', { format: 'json' });
+              downloadFile(name('json'), resultsJson(r, t, meta()), 'application/json');
+            }}
+          >
+            {t('reportsReader.save.as.json')}
+          </button>
+        </Menu>
         <button type="button" class="button quiet" onClick={() => copy(markdownOf(doc()))}>
           {copied ? t('report.copied') : t('reportsReader.save.copy')}
-        </button>
-        {/* For a spreadsheet, a tracker or a SIEM: one row or record per problem. */}
-        <button
-          type="button"
-          class="button quiet"
-          onClick={() => {
-            track('export-reports', { format: 'csv' });
-            downloadFile(name('csv'), resultsCsv(r, t, meta()), 'text/csv');
-          }}
-        >
-          {t('reportsReader.save.csvButton')}
-        </button>
-        <button
-          type="button"
-          class="button quiet"
-          onClick={() => {
-            track('export-reports', { format: 'json' });
-            downloadFile(name('json'), resultsJson(r, t, meta()), 'application/json');
-          }}
-        >
-          {t('reportsReader.save.jsonButton')}
         </button>
       </div>
       <p class="muted format-hint">{t('reportsReader.save.hint')}</p>
