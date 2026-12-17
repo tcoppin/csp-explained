@@ -409,15 +409,20 @@ const longAddressViews: Record<string, (page: Page, lang: string, check: (where:
   },
 };
 
-/** Every tab, for each audience: some texts are only there for developers and security teams. */
-async function everyTab(page: Page, where: string, check: (where: string) => Promise<void>) {
+/**
+ * Every tab, for each audience: some texts are only there for developers and security teams. The panel too: a value
+ * can stick out of it into the page's margin, which the page alone doesn't show.
+ */
+async function everyTab(page: Page, where: string, check: (where: string, selector?: string) => Promise<void>) {
   const audiences = page.getByRole('radio', { name: /^(Everyone|Developers|Security|Tout le monde|Développeurs|Sécurité)$/ });
   await expect(audiences).toHaveCount(3);
   for (const audience of await audiences.all()) {
     await audience.click();
     for (const tab of await page.getByRole('tab').all()) {
       await tab.click();
-      await check(`${where}, ${await audience.innerText()}, ${await tab.innerText()}`);
+      const view = `${where}, ${await audience.innerText()}, ${await tab.innerText()}`;
+      await check(view);
+      await check(view, '[role="tabpanel"]:not([hidden])');
     }
   }
 }
