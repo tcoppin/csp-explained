@@ -164,7 +164,8 @@
     "partial": "Partiellement vérifié : la documentation officielle liste plus que ce que nous vérifions aujourd'hui",
     "sources": "Documentation officielle",
     "reportOutdated": "Signaler une fiche obsolète",
-    "none": "Ajoutez les outils que vous utilisez pour les comparer à cette politique.",
+    "guess": "Cette politique semble prévue pour {tools}.",
+    "guessCheck": { "one": "Le vérifier", "other": "Les vérifier" },
     "verdict": {
       "allowed": "Fonctionne avec cette politique",
       "blocked": "Bloqué par cette politique",

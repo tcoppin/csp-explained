@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { EXAMPLE_POLICY } from '../../config';
 import { localePath, translator, type Locale } from '../../i18n';
 import { analyze, DEFAULT_ORIGIN, selectionsOf, type VendorSelection, explainViolations } from '@csp-explained/core';
-import { formerAddresses } from '@csp-explained/core/catalogue';
+import { formerAddresses, toolsInPolicy } from '@csp-explained/core/catalogue';
 import type { ContentBundle } from '@csp-explained/core/explanations';
 import { type Audience, type ParseResult, requiresTrustedTypes, resolve, distinctIssues, issueLevel } from '@csp-explained/core/csp';
 import { DEFAULT_EXPORT, type ExportOptions } from '../../lib/reports/export';
@@ -121,6 +121,8 @@ export default function Analyzer({ content, locale }: Props) {
   const analysis = useMemo(() => analyze(input, selections, origin), [input, selections, origin]);
   // Addresses a tool's documentation no longer lists: worth checking whatever tools were picked.
   const former = useMemo(() => formerAddresses(analysis.parsed, content.vendors), [analysis.parsed, content.vendors]);
+  // The tools the policy seems set up for, offered while none is picked.
+  const guessed = useMemo(() => toolsInPolicy(analysis.parsed, content.vendors), [analysis.parsed, content.vendors]);
   const { parsed } = analysis;
   const hasPolicy = input.trim() !== '' && parsed.policies.some((p) => p.directives.length > 0);
   const showEditor = !hasPolicy || editing;
@@ -545,6 +547,7 @@ export default function Analyzer({ content, locale }: Props) {
                   vendors={content.vendors}
                   selected={selectedVendors}
                   checks={analysis.vendors}
+                  guessed={guessed}
                   audience={audience}
                   onChange={setSelectedVendors}
                 />

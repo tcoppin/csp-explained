@@ -26,7 +26,7 @@ To know whether the site is useful, it counts visits and a few actions. That's a
 | `compare` | Two policies pasted or typed by the visitor are compared (once per page load; not the example) | None |
 | `example` | "Try an example" is clicked | None |
 | `shared` | A share link is opened | None |
-| `tool` | A tool is added in the tool picker | The tool's catalogue id |
+| `tool` | A tool is added in the tool picker, or among the tools a pasted policy seems set up for | The tool's catalogue id |
 | `copy-report` | A report is copied | The audience and the part copied (message, diff, deploy snippet, Markdown) |
 | `export-report` | A report is printed or downloaded | The audience and the format (`pdf`, `html`, `md`, `txt`) |
 | `export-reports` | The results of a batch of violation reports are printed, downloaded or copied as Markdown | The format (`pdf`, `html`, `md`, `csv`, `json`, `copy`) |

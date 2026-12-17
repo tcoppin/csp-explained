@@ -11,7 +11,7 @@ export interface FormerAddress {
 }
 
 /** The domain a source names, and whether its subdomains are meant: undefined for anything wider than one domain. */
-function domainOf(source: string): { name: string; wildcard: boolean } | undefined {
+export function domainOf(source: string): { name: string; wildcard: boolean } | undefined {
   const host = parseHostSource(source)?.host;
   if (!host || host === '*') return undefined;
   const wildcard = host.startsWith('*.');
@@ -21,7 +21,7 @@ function domainOf(source: string): { name: string; wildcard: boolean } | undefin
 }
 
 /** Do the two sources share an address: the same host, or one a wildcard that covers the other's? */
-function overlap(a: { name: string; wildcard: boolean }, b: { name: string; wildcard: boolean }): boolean {
+export function overlap(a: { name: string; wildcard: boolean }, b: { name: string; wildcard: boolean }): boolean {
   return a.name === b.name || (b.wildcard && a.name.endsWith(`.${b.name}`)) || (a.wildcard && b.name.endsWith(`.${a.name}`));
 }
 

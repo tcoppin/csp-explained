@@ -1,6 +1,7 @@
 /** Working with catalogue entries. The entries themselves aren't here. */
 export { groupByCategory } from './categories.ts';
 export { formerAddresses } from './former.ts';
+export { toolsInPolicy } from './guess.ts';
 export type { FormerAddress } from './former.ts';
 export { fieldValues, readField, readHosts, resolveVendor, withFieldValue } from './fields.ts';
 export { addressLines, addressOf, matchAddress, sourceMatchesAddress } from './lookup.ts';
