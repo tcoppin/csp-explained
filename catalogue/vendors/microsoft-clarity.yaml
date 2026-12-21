@@ -4,7 +4,7 @@ category: session-replay
 website: https://clarity.microsoft.com
 sources:
   - https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-csp
-lastVerified: 2026-10-29
+lastVerified: 2026-12-21
 confidence: verified
 notes: >-
   Microsoft documents one default-src rule (https://*.clarity.ms https://c.bing.com 'unsafe-inline'), so the
