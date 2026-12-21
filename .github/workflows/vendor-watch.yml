@@ -32,6 +32,8 @@ jobs:
           branch: catalogue/vendor-docs-changed
           title: 'chore(catalogue): vendor CSP documentation changed'
           commit-message: 'chore(catalogue): update vendor documentation snapshots'
+          # The default author is the person who last changed the schedule: the commit would then need their sign-off.
+          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
           add-paths: catalogue/doc-snapshots.json
           body-path: report.md
           labels: catalogue
