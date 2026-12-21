@@ -110,6 +110,8 @@ describe('missingSignOff', () => {
   it("leaves out commits from before the rule (by the author's own date), bots, and merges", () => {
     expect(missingSignOff({ ...me, body: '', authorDate: '2026-11-24T23:20:00-05:00' })).toBe(false);
     expect(missingSignOff({ ...me, body: '', authorEmail: '49699333+dependabot[bot]@users.noreply.github.com' })).toBe(false);
+    // The author the vendor-watch workflow gives its commits.
+    expect(missingSignOff({ ...me, body: '', authorEmail: '41898282+github-actions[bot]@users.noreply.github.com' })).toBe(false);
     expect(missingSignOff({ ...me, body: '', subject: "Merge branch 'main'" })).toBe(false);
   });
 });
