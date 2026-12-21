@@ -314,6 +314,7 @@
     "default-src",
     "https://*.clarity.ms",
     "https://c.bing.com",
+    "https://learn.microsoft.com",
     "https://www.clarity.ms",
     "z.clarity.ms"
   ],
