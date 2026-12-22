@@ -1,7 +1,7 @@
 import { patchedPolicies, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
 import { decidingDirective, distinctIssues, issueLevel, reportingDirective, shownVerdict, type Audience, type ParseIssue, type RequirementResult } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { findingPlace, findingText, headerName, issueText, policyDiff, riskText, risksToCheck, summaryLine, toolNote } from '@csp-explained/core/reports';
+import { findingPlace, findingText, headerName, isSyntaxFinding, issueText, policyDiff, riskText, risksToCheck, summaryLine, toolNote } from '@csp-explained/core/reports';
 import type { CheckResult } from './check.ts';
 
 /** How a line reads: fine, to look at, or failing. Shown by a mark and words, and by colour on a terminal. */
@@ -47,12 +47,13 @@ export interface CheckView {
 export const toolDirective = (r: RequirementResult): string | undefined => (shownVerdict(r) === 'reported' ? reportingDirective(r) : decidingDirective(r));
 
 /**
- * The findings this voice lists: plain risks for everyone, all but notes for developers (except the one saying the
- * review may be incomplete), everything for security.
+ * The findings this voice lists: plain risks for everyone, everything for security. Developers get all but notes
+ * (except the one saying the review may be incomplete) and mistakes in how the policy is written, which "Things to
+ * check" already says in its own words, unless one makes the check fail (`failing`): the result names what failed.
  */
-export function shownFindings(findings: SecurityFinding[], audience: Audience): SecurityFinding[] {
+export function shownFindings(findings: SecurityFinding[], audience: Audience, failing: ReadonlySet<SecurityFinding> = new Set()): SecurityFinding[] {
   if (audience === 'simple') return risksToCheck(findings);
-  return audience === 'security' ? findings : findings.filter((f) => f.level !== 'info' || f.id === 'check-failed');
+  return audience === 'security' ? findings : findings.filter((f) => (f.level !== 'info' || f.id === 'check-failed') && (!isSyntaxFinding(f) || failing.has(f)));
 }
 
 /** How each finding is said, in this voice. */
@@ -76,6 +77,9 @@ export function findingViewer(result: CheckResult, t: Translate, audience: Audie
 export function checkView(result: CheckResult, t: Translate, audience: Audience): CheckView {
   const { analysis: a } = result;
   const findingView = findingViewer(result, t, audience);
+  const failing = new Set(result.failing);
+  // The count says what the list holds: a mistake in how the policy is written is counted where it is listed.
+  const counted = audience === 'security' ? a.findings : a.findings.filter((f) => !isSyntaxFinding(f) || failing.has(f));
 
   const tools = a.vendors.map((v): ToolView => ({
     check: v,
@@ -114,9 +118,9 @@ export function checkView(result: CheckResult, t: Translate, audience: Audience)
     ...(a.parsed.policies.every((p) => p.reportOnly) && { reportOnly: t('report.reportOnly') }),
     tools,
     issues,
-    summary: summaryLine(t, a.findings),
-    ...(a.findings.length === 0 && { noFindings: t('report.security.noFindings') }),
-    findings: shownFindings(a.findings, audience).map(findingView),
+    summary: summaryLine(t, counted),
+    ...(counted.length === 0 && { noFindings: t('report.security.noFindings') }),
+    findings: shownFindings(a.findings, audience, failing).map(findingView),
     ...(change && { change }),
     result: resultOf(result, t),
   };

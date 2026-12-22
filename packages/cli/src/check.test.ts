@@ -91,6 +91,19 @@ describe('csp-explained check', () => {
     }
   });
 
+  it("says a mistake in how the policy is written once, under things to check; only the security review repeats it", async () => {
+    const typo = "default-src 'self'; scritp-src https://a.example; object-src 'none'; base-uri 'none'";
+    const developer = await check([typo]);
+    expect(developer.stdout.match(/scritp-src/g)).toHaveLength(1);
+    expect(developer.stdout).toContain('0 high, 1 medium');
+    const security = await check([typo, '--audience', 'security']);
+    expect(security.stdout.match(/scritp-src/g)!.length).toBeGreaterThan(1);
+    // When it fails the check, the result names it, so it is listed too.
+    const failing = await check([typo, '--fail-on', 'medium']);
+    expect(failing.code).toBe(1);
+    expect(failing.stdout).toContain('Medium: scritp-src');
+  });
+
   it.each([
     ['no policy', [], 'No policy to check'],
     ['two policies', [OPEN, '--file', 'x.txt'], 'Give the policy once'],

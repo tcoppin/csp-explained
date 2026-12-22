@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { SecurityFinding, VendorCheck } from '@csp-explained/core';
 import { decidingCheck, directiveInfo, reportingCheck, shownVerdict, issueLevel, type Audience, type ParseIssue, type Policy, type Span } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
+import { isSyntaxFinding } from '@csp-explained/core/reports';
 import type { CheckResult } from './check.ts';
 import { SITE, sitePage } from './site.ts';
 import { findingViewer, toolDirective, type CheckView } from './view.ts';
@@ -66,9 +67,6 @@ type Level = 'error' | 'warning' | 'note';
 
 /** GitHub's security severity, which sorts security alerts: high is 7 to 8.9, medium 4 to 6.9, low 0.1 to 3.9. */
 const SEVERITY = { high: '8.0', medium: '5.0', low: '3.0', info: '1.0' } as const;
-
-/** The evaluator's findings about the policy's syntax: the parser reports the same, in its own words. */
-const SYNTAX = new Set(['unknown-directive', 'missing-semicolon', 'invalid-keyword']);
 
 /** The first sentence, for a rule's title. */
 const firstSentence = (text: string) => /^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
@@ -187,6 +185,6 @@ function unitResults(
     ...view.issues.map((i) => issueResult(i.issue, i.text)),
     // Every finding, whatever the voice (code scanning filters by level itself), but mistakes in how the policy is
     // written, which the parser's issues already point at.
-    ...a.findings.filter((f) => !SYNTAX.has(f.id)).map((f) => findingResult(f, say(f).text)),
+    ...a.findings.filter((f) => !isSyntaxFinding(f)).map((f) => findingResult(f, say(f).text)),
   ];
 }
