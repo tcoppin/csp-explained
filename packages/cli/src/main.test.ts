@@ -36,6 +36,18 @@ describe('the CLI', () => {
     expect(stdout).toBe(`csp-explained ${VERSION}\nVendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)\n`);
   });
 
+  it('takes the options every command has before the command too', async () => {
+    const policy = "default-src 'self'";
+    const after = await run(['check', policy, '--lang', 'fr']);
+    for (const args of [['--lang', 'fr', 'check', policy], ['--lang=fr', 'check', policy]]) {
+      const before = await run(args);
+      expect(before.code).toBe(after.code);
+      expect(before.stdout).toBe(after.stdout);
+    }
+    // Another option first: no command, said as for any option the CLI doesn't take there.
+    expect((await run(['--format', 'json', 'check', policy])).stderr).toContain("Unknown option '--format'");
+  });
+
   it.each([
     ['no command', [], 'Usage: csp-explained'],
     ['an unknown command', ['nothing-like-this'], 'There is no "nothing-like-this" command'],
