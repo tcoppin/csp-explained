@@ -77,7 +77,7 @@ describe('csp-explained check', () => {
     expect(text.stdout).toContain(`${core('resources.connect')} https://*.hotjar.com: reported by default-src, not blocked`);
 
     const json = JSON.parse((await check([both, '--tool', 'hotjar', '--format', 'json'])).stdout);
-    expect(json.version).toBe(2);
+    expect(json.version).toBe(3);
     expect(json.tools[0]).toMatchObject({ verdict: 'reported', failing: false });
     expect(json.tools[0].requirements.find((r: { source: string }) => r.source === 'https://*.hotjar.com')).toMatchObject({ verdict: 'reported', directive: 'default-src' });
   });
