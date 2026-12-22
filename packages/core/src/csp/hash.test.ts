@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkRequirement } from './compat.ts';
-import { hashSource, inlineBlocks } from './hash.ts';
+import { hashInlineCode, hashSource, inlineBlocks } from './hash.ts';
 import { buildPatches } from './patch.ts';
 import { parse } from './parser.ts';
 
@@ -20,6 +20,36 @@ describe('hashSource', () => {
 
   it('hashes the UTF-8 bytes', async () => {
     expect(await hashSource('console.log("é")')).toBe("'sha256-VTYzPTDQuNPoWL/7G5e/rIEDQUCBzo6SN59iNx2PWNw='");
+  });
+});
+
+describe('hashInlineCode', () => {
+  it('hashes every block and attribute of a page, once each, and says what it left out', async () => {
+    const page = [
+      `<script>${HELLO}</script>`,
+      '<script src="https://cdn.example.com/app.js"></script>',
+      '<script type="application/ld+json">{"@type": "Organization"}</script>',
+      `<button onclick="${HELLO}">Hi</button>`,
+      '<a href="javascript:void(0)">Nothing</a>',
+      `<script>${HELLO}</script>`,
+    ].join('\n');
+    const { hashed, left } = await hashInlineCode(page);
+    expect(hashed.map((h) => h.hash)).toEqual([
+      { kind: 'script', source: HELLO_HASH },
+      { kind: 'handler', source: HELLO_HASH },
+    ]);
+    expect(left.map((l) => l.reason)).toEqual(['external', 'data', 'javascript-link']);
+  });
+
+  it("gives the hashes of a script's integrity attribute, with the script they came from", async () => {
+    const { hashed } = await hashInlineCode('<script src="https://cdn.example.com/a.js" integrity="sha384-abc sha512-def"></script>');
+    expect(hashed.map((h) => h.hash.source)).toEqual(["'sha384-abc'", "'sha512-def'"]);
+    expect(hashed[0]!.block.src).toBe('https://cdn.example.com/a.js');
+  });
+
+  it('takes code without tags as what it is said to be, and leaves it out otherwise', async () => {
+    expect((await hashInlineCode(HELLO, 'style')).hashed).toEqual([{ hash: { kind: 'style', source: HELLO_HASH }, block: { content: HELLO } }]);
+    expect((await hashInlineCode(HELLO)).left).toEqual([{ block: { content: HELLO }, reason: 'untagged' }]);
   });
 });
 

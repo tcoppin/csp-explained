@@ -5,7 +5,7 @@ import { KEYWORDS, NONCE_PLACEHOLDER, type ResourceType } from './csp/directives
 import type { Policy } from './csp/model.ts';
 import { classify, parse, parseSinglePolicy, withoutQuery } from './csp/parser.ts';
 import { buildPatches, type DirectiveChange } from './csp/patch.ts';
-import { HASH_TYPE, type InlineHash } from './csp/hash.ts';
+import { HASH_TYPE, type HashKind, type InlineHash } from './csp/hash.ts';
 import { evaluateSecurity, type SecurityFinding } from './csp/security.ts';
 
 /**
@@ -71,6 +71,24 @@ export const isHashable = (need: SiteNeed): need is HashableNeed => need in HASH
 
 /** The hashes listed for a need; a need present here (even with no hash yet) is allowed by hash only. */
 export type SiteHashes = Partial<Record<HashableNeed, string[]>>;
+
+/** The need a hash answers, by what it allows. */
+export const HASH_NEED = {
+  script: 'inline-scripts',
+  handler: 'inline-handlers',
+  style: 'inline-styles',
+  'style-attr': 'style-attributes',
+} as const satisfies Record<HashKind, HashableNeed>;
+
+/** Hashes added to those listed for each need, each once, as `siteContribution` takes them. */
+export function siteHashesOf(hashes: InlineHash[], listed: SiteHashes = {}): SiteHashes {
+  const out: SiteHashes = Object.fromEntries(Object.entries(listed).map(([need, list]) => [need, [...list]]));
+  for (const { kind, source } of hashes) {
+    const list = (out[HASH_NEED[kind]] ??= []);
+    if (!list.includes(source)) list.push(source);
+  }
+  return out;
+}
 
 export function siteContribution(needs: SiteNeed[], hashes: SiteHashes = {}): Contribution {
   return {

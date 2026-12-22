@@ -156,3 +156,32 @@ export interface InlineHash {
   kind: HashKind;
   source: string;
 }
+
+/** Why a piece of inline code got no hash: as `InlineBlock.skipped` says, or text without tags whose kind isn't known. */
+export type LeftOut = NonNullable<InlineBlock['skipped']> | 'untagged';
+
+export interface HashedCode {
+  /** Each hash once per kind, in the order the code appears, with the code it was found in. */
+  hashed: { hash: InlineHash; block: InlineBlock }[];
+  left: { block: InlineBlock; reason: LeftOut }[];
+}
+
+/**
+ * The hashes that allow the inline code in a text (`inlineBlocks`), as the browser computes them: a `<script src>` with
+ * an `integrity` attribute gives the hashes it lists. `untagged` says what code without tags is; without it, such code
+ * is left out. The same code found twice (a block repeated in a page) gives one hash.
+ */
+export async function hashInlineCode(text: string, untagged?: HashKind): Promise<HashedCode> {
+  const out: HashedCode = { hashed: [], left: [] };
+  const add = (block: InlineBlock, kind: HashKind, source: string) => {
+    if (!out.hashed.some((h) => h.hash.kind === kind && h.hash.source === source)) out.hashed.push({ hash: { kind, source }, block });
+  };
+  for (const block of inlineBlocks(text)) {
+    const kind = block.kind ?? untagged;
+    if (block.skipped) out.left.push({ block, reason: block.skipped });
+    else if (!kind) out.left.push({ block, reason: 'untagged' });
+    else if (block.integrity) for (const source of block.integrity) add(block, kind, source);
+    else add(block, kind, await hashSource(block.content));
+  }
+  return out;
+}

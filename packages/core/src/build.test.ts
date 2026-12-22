@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { askedFor, baselinePolicy, buildPolicy, customContribution, groupPlaced, isValidSource, placedOutcome, siteContribution, vendorContribution, withHashes, type Contribution } from './build.ts';
+import { askedFor, baselinePolicy, buildPolicy, customContribution, groupPlaced, isValidSource, placedOutcome, siteContribution, siteHashesOf, vendorContribution, withHashes, type Contribution } from './build.ts';
 import { parseVendor } from './loader/schema.ts';
 import { parse } from './csp/parser.ts';
 
@@ -150,6 +150,26 @@ describe('buildPolicy with hashes', () => {
     expect(change.created).toBe(true);
     expect(change.added).toEqual([HASH, 'https://cdn.example.org']);
     expect(change.before).toBeUndefined();
+  });
+});
+
+describe('siteHashesOf', () => {
+  it('lists each hash under the need it answers, once, after those already listed', () => {
+    const a = "'sha256-a='";
+    const b = "'sha256-b='";
+    const listed = { 'inline-scripts': [a] };
+    expect(
+      siteHashesOf(
+        [
+          { kind: 'script', source: a },
+          { kind: 'script', source: b },
+          { kind: 'handler', source: a },
+          { kind: 'style-attr', source: b },
+        ],
+        listed,
+      ),
+    ).toEqual({ 'inline-scripts': [a, b], 'inline-handlers': [a], 'style-attributes': [b] });
+    expect(listed).toEqual({ 'inline-scripts': [a] });
   });
 });
 
