@@ -332,21 +332,6 @@
     "add": "Calculer l'empreinte",
     "listLabel": "Empreintes",
     "remove": "Retirer",
-    "skipped": {
-      "external": "Un <script src=…> sans attribut integrity charge un fichier : il est autorisé par l'adresse du fichier. Avec un attribut integrity, les empreintes qu'il liste peuvent l'autoriser à la place.",
-      "data": "Un <script> contenant des données, comme du JSON-LD, ne s'exécute pas et n'a pas besoin d'empreinte.",
-      "empty": "Un bloc ou un attribut vide a été ignoré.",
-      "nothing": "Aucun code intégré trouvé : collez des blocs <script> ou <style>, ou des éléments qui ont des attributs onclick=\"…\" ou style=\"…\".",
-      "javascript-link": "Un lien javascript: a été ignoré : les navigateurs le vérifient comme un bloc <script>, donc son empreinte irait dans script-src, où elle empêche 'unsafe-inline' d'autoriser vos autres scripts intégrés. Un bouton avec un écouteur fonctionne quelle que soit la politique.",
-      "known": "Un bloc déjà dans la liste a été ignoré.",
-      "other": {
-        "script": "Un bloc <script> a été ignoré : il ne va pas dans cette liste.",
-        "style": "Un bloc <style> a été ignoré : il ne va pas dans cette liste.",
-        "handler": "Un gestionnaire d'événement (onclick=\"…\") a été ignoré : il ne va pas dans cette liste.",
-        "style-attr": "Un attribut style=\"…\" a été ignoré : il ne va pas dans cette liste."
-      }
-    },
-    "external": "Un <script src=…> est autorisé par les empreintes de son attribut integrity : gardez l'attribut sur la balise, et mettez les empreintes à jour quand le fichier change.",
     "fix": {
       "title": "Le remplacer par des empreintes",
       "intro": {
@@ -362,6 +347,16 @@
         "style": "Tout autre bloc `<style>` de vos pages a alors aussi besoin de son empreinte. Testez d'abord avec `Content-Security-Policy-Report-Only`.",
         "style-attr": "Les attributs style vont dans `style-src-attr`, avec `'unsafe-hashes'` : tout autre attribut `style=\"…\"` de vos pages cesse de s'appliquer tant que son empreinte n'est pas listée. Testez d'abord avec `Content-Security-Policy-Report-Only`.",
         "styleAttr": "Les attributs `style=\"…\"` continuent de fonctionner : `style-src-attr 'unsafe-inline'` est ajouté pour eux."
+      }
+    },
+    "skipped": {
+      "nothing": "Aucun code intégré trouvé : collez des blocs <script> ou <style>, ou des éléments qui ont des attributs onclick=\"…\" ou style=\"…\".",
+      "known": "Un bloc déjà dans la liste a été ignoré.",
+      "other": {
+        "script": "Un bloc <script> a été ignoré : il ne va pas dans cette liste.",
+        "style": "Un bloc <style> a été ignoré : il ne va pas dans cette liste.",
+        "handler": "Un gestionnaire d'événement (onclick=\"…\") a été ignoré : il ne va pas dans cette liste.",
+        "style-attr": "Un attribut style=\"…\" a été ignoré : il ne va pas dans cette liste."
       }
     }
   },
@@ -458,10 +453,6 @@
       "policy": "Votre politique actuelle",
       "policyHint": "Collez-la ; tout ce qu'elle autorise déjà est conservé.",
       "paste": "Collez votre politique",
-      "otherPolicies": {
-        "one": "Autre politique trouvée : {count}. Le constructeur travaille sur la première appliquée.",
-        "other": "Autres politiques trouvées : {count}. Le constructeur travaille sur la première appliquée."
-      },
       "nonceQuestion": "Votre site peut-il ajouter un nonce à chaque page ?",
       "nonceExplain": {
         "simple": "Un nonce est un code à usage unique que votre serveur écrit dans chaque page et dans ses balises `<script>`. Seuls les scripts qui le portent s'exécutent. Demandez à vos développeurs : en cas de doute, choisissez **Non**.",
@@ -477,7 +468,6 @@
     },
     "site": {
       "question": "Vos pages",
-      "you": "Votre site",
       "unsure": "Vous ne savez pas ? Laissez décoché : la console du navigateur nommera ce qui est bloqué quand vous testerez la politique.",
       "addressHint": "Sert à vérifier ce que couvre 'self'. Laissez vide si vous préférez.",
       "inline": {
@@ -509,38 +499,6 @@
             "technical": "La valeur de chaque attribut est listée par son empreinte `'sha256-…'`, dans `style-src-attr` avec `'unsafe-hashes'`. Les styles posés par un script (`element.style`) ne sont pas concernés."
           }
         }
-      },
-      "needs": {
-        "inline-scripts": {
-          "label": "Contiennent du code écrit directement dans la page",
-          "hint": "Des blocs <script> avec du code dedans, comme un extrait de balise collé dans la page.",
-          "detail": "Éléments <script> dans la page. Autorisés avec 'unsafe-inline', ou avec le nonce."
-        },
-        "inline-handlers": {
-          "label": "Utilisent des attributs du type onclick=\"…\"",
-          "hint": "Des boutons ou liens avec du code dans un attribut. Fréquent sur les sites anciens et certains thèmes.",
-          "detail": "Gestionnaires d'événements dans la page (script-src-attr). Un nonce ne peut pas les couvrir : seulement 'unsafe-inline' ou 'unsafe-hashes'."
-        },
-        "eval": {
-          "label": "Exécutent du code construit à partir de texte",
-          "hint": "Certaines bibliothèques et certains modèles anciens le font. Rare sur les sites récents.",
-          "detail": "eval(), new Function() ou setTimeout avec une chaîne. Demande 'unsafe-eval'."
-        },
-        "inline-styles": {
-          "label": "Contiennent des styles écrits directement dans la page",
-          "hint": "Des blocs <style> dans la page, fréquents avec les constructeurs de pages.",
-          "detail": "Éléments <style> dans la page. Autorisés avec 'unsafe-inline', ou avec le nonce."
-        },
-        "style-attributes": {
-          "label": "Utilisent des attributs style=\"…\"",
-          "hint": "Des éléments mis en forme un par un, fréquent avec les constructeurs de pages et les contenus riches.",
-          "detail": "Attributs style (style-src-attr). Autorisés avec 'unsafe-inline', ou un par un avec 'unsafe-hashes' et leurs empreintes."
-        },
-        "data-images": {
-          "label": "Affichent des images écrites en adresses data:",
-          "hint": "De petites icônes intégrées au code au lieu d'être chargées comme fichiers.",
-          "detail": "Adresses data: dans img-src. Peu risqué pour des images."
-        }
       }
     },
     "tools": {
@@ -568,7 +526,6 @@
       "cancel": "Annuler",
       "edit": "Modifier",
       "remove": "Retirer {name}",
-      "reason": "Vous l'avez ajouté pour {name}.",
       "forget": "Oublier les outils mémorisés dans ce navigateur",
       "group": "Vos propres outils",
       "describe": "Décrire « {query} » vous-même",
@@ -576,14 +533,6 @@
       "newTitle": "Décrire un outil",
       "editTitle": "Modifier {name}",
       "storage": "Les outils que vous décrivez sont gardés dans le lien, et mémorisés dans ce navigateur pour les choisir à nouveau."
-    },
-    "outcome": {
-      "added": "Ajouté à {directive}",
-      "allowed": "Déjà autorisé par {source}",
-      "unrestricted": "Déjà autorisé : rien ne le limite",
-      "needs-nonce": "Demande le nonce : ajoutez-le à la balise <script> de cet outil sur vos pages",
-      "needs-hash": "Bloqué dès que des empreintes sont listées : ce code a besoin de sa propre empreinte, ou d'un nonce",
-      "blocked": "Impossible à autoriser en ajoutant une valeur"
     },
     "preview": {
       "title": "Votre politique pour l'instant",
@@ -598,15 +547,8 @@
       "whoAsked": "Qui l'a demandé",
       "fromStart": "Elle était dans votre point de départ.",
       "copied": "Copiée depuis {directive} à la création de cette ligne, pour que rien de ce qui marchait ne cesse de marcher.",
-      "nonceTitle": "Remplacez le nonce d'exemple",
-      "nonce": "`{placeholder}` représente la valeur que votre serveur doit générer : une nouvelle valeur aléatoire pour **chaque page**, placée aussi dans l'attribut `nonce` de vos balises `<script>`. Une valeur fixe ne protège de rien. [Comment l'ajouter selon votre technologie](/nonces#stacks-title).",
-      "waitingTitle": "En attente du nonce",
-      "partialTitle": "Vérifiez ces outils avant d'appliquer la politique",
-      "partial": "Leur documentation officielle ne dit pas tout ce dont ils ont besoin : {tools}. Mettez d'abord la politique en ligne avec `Content-Security-Policy-Report-Only`, et ajoutez ce que la console du navigateur montre pour eux.",
       "useHashes": "Lister plutôt vos scripts intégrés par empreinte",
-      "fromTools": "nouveau avec vos ajouts",
       "deployTitle": "La mettre en ligne",
-      "reportOnly": "Commencez par `Content-Security-Policy-Report-Only` : rien n'est bloqué, et la console du navigateur liste ce qui le serait. Quand elle reste silencieuse, passez à `Content-Security-Policy`. Pour les recevoir plutôt que lire la console, [mettez en place les rapports](/reporting).",
       "policyCaption": "La politique seule",
       "analyze": "Analyser cette politique",
       "compare": "Comparer avec votre politique actuelle",

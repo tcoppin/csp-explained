@@ -332,21 +332,6 @@
     "add": "Get the hash",
     "listLabel": "Hashes",
     "remove": "Remove",
-    "skipped": {
-      "external": "A <script src=…> without an integrity attribute loads a file: it's allowed by the file's address. With an integrity attribute, the hashes it lists can allow it instead.",
-      "data": "A <script> holding data, such as JSON-LD, doesn't run and needs no hash.",
-      "empty": "An empty block or attribute was left out.",
-      "nothing": "No inline code found: paste <script> or <style> blocks, or elements with onclick=\"…\" or style=\"…\" attributes.",
-      "javascript-link": "A javascript: link was left out: browsers check it like a <script> block, so its hash would go in script-src, where it stops 'unsafe-inline' from allowing your other inline scripts. A button with a listener works under any policy.",
-      "known": "A block already in the list was left out.",
-      "other": {
-        "script": "A <script> block was left out: it doesn't go in this list.",
-        "style": "A <style> block was left out: it doesn't go in this list.",
-        "handler": "An event handler (onclick=\"…\") was left out: it doesn't go in this list.",
-        "style-attr": "A style=\"…\" attribute was left out: it doesn't go in this list."
-      }
-    },
-    "external": "A <script src=…> is allowed by the hashes in its integrity attribute: keep the attribute on the tag, and update the hashes when the file changes.",
     "fix": {
       "title": "Replace it with hashes",
       "intro": {
@@ -362,6 +347,16 @@
         "style": "Every other `<style>` block on your pages then needs its hash too. Test with `Content-Security-Policy-Report-Only` first.",
         "style-attr": "Style attributes go in `style-src-attr`, with `'unsafe-hashes'`: every other `style=\"…\"` attribute on your pages stops applying until its hash is listed. Test with `Content-Security-Policy-Report-Only` first.",
         "styleAttr": "`style=\"…\"` attributes keep working: `style-src-attr 'unsafe-inline'` is added for them."
+      }
+    },
+    "skipped": {
+      "nothing": "No inline code found: paste <script> or <style> blocks, or elements with onclick=\"…\" or style=\"…\" attributes.",
+      "known": "A block already in the list was left out.",
+      "other": {
+        "script": "A <script> block was left out: it doesn't go in this list.",
+        "style": "A <style> block was left out: it doesn't go in this list.",
+        "handler": "An event handler (onclick=\"…\") was left out: it doesn't go in this list.",
+        "style-attr": "A style=\"…\" attribute was left out: it doesn't go in this list."
       }
     }
   },
@@ -458,10 +453,6 @@
       "policy": "Your current policy",
       "policyHint": "Paste it; everything it already allows is kept.",
       "paste": "Paste your policy",
-      "otherPolicies": {
-        "one": "Another policy found: {count}. The builder works on the first enforced one.",
-        "other": "Other policies found: {count}. The builder works on the first enforced one."
-      },
       "nonceQuestion": "Can your site add a nonce to each page?",
       "nonceExplain": {
         "simple": "A nonce is a one-time code your server writes into each page and into its `<script>` tags. Only scripts carrying it run. Ask your developers: if they're not sure, choose **No**.",
@@ -477,7 +468,6 @@
     },
     "site": {
       "question": "Your pages",
-      "you": "Your site",
       "unsure": "Not sure? Leave it unticked: the browser console will name what's blocked when you test the policy.",
       "addressHint": "Used to check what 'self' covers. Leave it empty if you prefer.",
       "inline": {
@@ -509,38 +499,6 @@
             "technical": "Each attribute's value is listed by its `'sha256-…'` hash, in `style-src-attr` with `'unsafe-hashes'`. Styles set from a script (`element.style`) aren't affected."
           }
         }
-      },
-      "needs": {
-        "inline-scripts": {
-          "label": "Have code written directly in the page",
-          "hint": "<script> blocks with code inside, such as a tag snippet pasted into the page.",
-          "detail": "Inline <script> elements. Allowed with 'unsafe-inline', or with the nonce."
-        },
-        "inline-handlers": {
-          "label": "Use onclick=\"…\" attributes",
-          "hint": "Buttons or links with code in an attribute. Common in older sites and some themes.",
-          "detail": "Inline event handlers (script-src-attr). A nonce can't cover them: only 'unsafe-inline' or 'unsafe-hashes'."
-        },
-        "eval": {
-          "label": "Run code built from text",
-          "hint": "Some older libraries and templates do this. Rare in modern sites.",
-          "detail": "eval(), new Function() or setTimeout with a string. Needs 'unsafe-eval'."
-        },
-        "inline-styles": {
-          "label": "Have styles written directly in the page",
-          "hint": "<style> blocks inside the page, common with page builders.",
-          "detail": "Inline <style> elements. Allowed with 'unsafe-inline', or with the nonce."
-        },
-        "style-attributes": {
-          "label": "Use style=\"…\" attributes",
-          "hint": "Elements styled one by one, common with page builders and rich-text content.",
-          "detail": "Style attributes (style-src-attr). Allowed with 'unsafe-inline', or one by one with 'unsafe-hashes' and their hashes."
-        },
-        "data-images": {
-          "label": "Show images written as data: addresses",
-          "hint": "Small icons embedded in the code instead of loaded as files.",
-          "detail": "data: URLs in img-src. Low risk for images."
-        }
       }
     },
     "tools": {
@@ -568,7 +526,6 @@
       "cancel": "Cancel",
       "edit": "Edit",
       "remove": "Remove {name}",
-      "reason": "You added it for {name}.",
       "forget": "Forget the tools saved in this browser",
       "group": "Your own tools",
       "describe": "Describe “{query}” yourself",
@@ -576,14 +533,6 @@
       "newTitle": "Describe a tool",
       "editTitle": "Edit {name}",
       "storage": "The tools you describe are kept in the link, and remembered in this browser so you can pick them again."
-    },
-    "outcome": {
-      "added": "Added to {directive}",
-      "allowed": "Already allowed by {source}",
-      "unrestricted": "Already allowed: nothing restricts it",
-      "needs-nonce": "Needs the nonce: add it to this tool's <script> tag on your pages",
-      "needs-hash": "Blocked once hashes are listed: this code needs a hash of its own, or a nonce",
-      "blocked": "Can't be allowed by adding a value"
     },
     "preview": {
       "title": "Your policy so far",
@@ -598,15 +547,8 @@
       "whoAsked": "Who asked for it",
       "fromStart": "It was in your starting point.",
       "copied": "Copied from {directive} when this line was created, so nothing that worked before stops working.",
-      "nonceTitle": "Replace the nonce placeholder",
-      "nonce": "`{placeholder}` stands for the value your server must generate: a new random one for **every page**, also set as the `nonce` attribute of your `<script>` tags. A fixed value gives no protection. [How to add it on your stack](/nonces#stacks-title).",
-      "waitingTitle": "Waiting on the nonce",
-      "partialTitle": "Check these tools before you enforce the policy",
-      "partial": "Their official documentation doesn't say everything they need: {tools}. Put the policy live with `Content-Security-Policy-Report-Only` first, and add what the browser console shows for them.",
       "useHashes": "List your inline scripts by hash instead",
-      "fromTools": "new with your changes",
       "deployTitle": "Put it live",
-      "reportOnly": "Start with `Content-Security-Policy-Report-Only`: nothing is blocked, and the browser console lists what would be. When it stays quiet, switch to `Content-Security-Policy`. To have them sent to you instead of reading the console, [set up reporting](/reporting).",
       "policyCaption": "The policy on its own",
       "analyze": "Analyze this policy",
       "compare": "Compare with your current policy",

@@ -596,5 +596,77 @@
       "blocked": "Bloqué",
       "needs-nonce": "Seulement avec le nonce de la page"
     }
+  },
+  "build": {
+    "start": {
+      "otherPolicies": {
+        "one": "Autre politique trouvée : {count}. Le constructeur travaille sur la première appliquée.",
+        "other": "Autres politiques trouvées : {count}. Le constructeur travaille sur la première appliquée."
+      }
+    },
+    "site": {
+      "needs": {
+        "inline-scripts": {
+          "label": "Contiennent du code écrit directement dans la page",
+          "hint": "Des blocs <script> avec du code dedans, comme un extrait de balise collé dans la page.",
+          "detail": "Éléments <script> dans la page. Autorisés avec 'unsafe-inline', ou avec le nonce."
+        },
+        "inline-handlers": {
+          "label": "Utilisent des attributs du type onclick=\"…\"",
+          "hint": "Des boutons ou liens avec du code dans un attribut. Fréquent sur les sites anciens et certains thèmes.",
+          "detail": "Gestionnaires d'événements dans la page (script-src-attr). Un nonce ne peut pas les couvrir : seulement 'unsafe-inline' ou 'unsafe-hashes'."
+        },
+        "eval": {
+          "label": "Exécutent du code construit à partir de texte",
+          "hint": "Certaines bibliothèques et certains modèles anciens le font. Rare sur les sites récents.",
+          "detail": "eval(), new Function() ou setTimeout avec une chaîne. Demande 'unsafe-eval'."
+        },
+        "inline-styles": {
+          "label": "Contiennent des styles écrits directement dans la page",
+          "hint": "Des blocs <style> dans la page, fréquents avec les constructeurs de pages.",
+          "detail": "Éléments <style> dans la page. Autorisés avec 'unsafe-inline', ou avec le nonce."
+        },
+        "style-attributes": {
+          "label": "Utilisent des attributs style=\"…\"",
+          "hint": "Des éléments mis en forme un par un, fréquent avec les constructeurs de pages et les contenus riches.",
+          "detail": "Attributs style (style-src-attr). Autorisés avec 'unsafe-inline', ou un par un avec 'unsafe-hashes' et leurs empreintes."
+        },
+        "data-images": {
+          "label": "Affichent des images écrites en adresses data:",
+          "hint": "De petites icônes intégrées au code au lieu d'être chargées comme fichiers.",
+          "detail": "Adresses data: dans img-src. Peu risqué pour des images."
+        }
+      },
+      "you": "Votre site"
+    },
+    "own": {
+      "reason": "Vous l'avez ajouté pour {name}."
+    },
+    "outcome": {
+      "added": "Ajouté à {directive}",
+      "allowed": "Déjà autorisé par {source}",
+      "unrestricted": "Déjà autorisé : rien ne le limite",
+      "needs-nonce": "Demande le nonce : ajoutez-le à la balise <script> de cet outil sur vos pages",
+      "needs-hash": "Bloqué dès que des empreintes sont listées : ce code a besoin de sa propre empreinte, ou d'un nonce",
+      "blocked": "Impossible à autoriser en ajoutant une valeur"
+    },
+    "review": {
+      "nonceTitle": "Remplacez le nonce d'exemple",
+      "nonce": "`{placeholder}` représente la valeur que votre serveur doit générer : une nouvelle valeur aléatoire pour **chaque page**, placée aussi dans l'attribut `nonce` de vos balises `<script>`. Une valeur fixe ne protège de rien. [Comment l'ajouter selon votre technologie](/nonces#stacks-title).",
+      "waitingTitle": "En attente du nonce",
+      "partialTitle": "Vérifiez ces outils avant d'appliquer la politique",
+      "partial": "Leur documentation officielle ne dit pas tout ce dont ils ont besoin : {tools}. Mettez d'abord la politique en ligne avec `Content-Security-Policy-Report-Only`, et ajoutez ce que la console du navigateur montre pour eux.",
+      "reportOnly": "Commencez par `Content-Security-Policy-Report-Only` : rien n'est bloqué, et la console du navigateur liste ce qui le serait. Quand elle reste silencieuse, passez à `Content-Security-Policy`. Pour les recevoir plutôt que lire la console, [mettez en place les rapports](/reporting).",
+      "fromTools": "nouveau avec vos ajouts"
+    }
+  },
+  "hashes": {
+    "skipped": {
+      "external": "Un <script src=…> sans attribut integrity charge un fichier : il est autorisé par l'adresse du fichier. Avec un attribut integrity, les empreintes qu'il liste peuvent l'autoriser à la place.",
+      "data": "Un <script> contenant des données, comme du JSON-LD, ne s'exécute pas et n'a pas besoin d'empreinte.",
+      "empty": "Un bloc ou un attribut vide a été ignoré.",
+      "javascript-link": "Un lien javascript: a été ignoré : les navigateurs le vérifient comme un bloc <script>, donc son empreinte irait dans script-src, où elle empêche 'unsafe-inline' d'autoriser vos autres scripts intégrés. Un bouton avec un écouteur fonctionne quelle que soit la politique."
+    },
+    "external": "Un <script src=…> est autorisé par les empreintes de son attribut integrity : gardez l'attribut sur la balise, et mettez les empreintes à jour quand le fichier change."
   }
 }
