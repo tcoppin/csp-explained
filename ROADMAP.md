@@ -216,7 +216,7 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
   - [x] `build` (2026-12-22): a policy for the site and its tools, as the Build page writes it, from a strict start
         (`--start allowlist|nonce`, `--older-browsers`) or the policy given; `--need` for the site's own pages, inline code
         by hash with `--hash` or from built pages with `--html` (a page, or a folder's pages); `ownTools` in
-        `csp-explained.json`. The policy alone on stdout (or `--deploy`),
+        `csp-explained.json`, which `check`, `explain` and `compare` check too. The policy alone on stdout (or `--deploy`),
         the rest on stderr, each in colour only on a terminal. Fails on what can't be allowed, or a finding the additions
         bring at `--fail-on`.
   - [x] `compare` (2026-12-09): two policies, as the Compare page says it (each kind of content, findings added and

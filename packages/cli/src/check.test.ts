@@ -174,6 +174,15 @@ describe('--tool', () => {
 describe('csp-explained.json', () => {
   const config = (json: object) => ({ '/project/csp-explained.json': JSON.stringify(json) });
 
+  it("checks the tools the catalogue doesn't know, in ownTools, like its own", async () => {
+    const { code, stdout } = await check(["default-src 'self'"], { files: config({ ownTools: [{ name: 'Our CDN', needs: { img: ['https://cdn.shop.example'] } }] }) });
+    expect(code).toBe(1);
+    expect(stdout).toContain(`Our CDN: ${cliTranslator('en')('cli.verdict.blocked')}`);
+    expect(stdout).toContain("img-src 'self' https://cdn.shop.example");
+    const invalid = await check(["default-src 'self'"], { files: config({ ownTools: [{ name: 'Our CDN', needs: { img: ['self'] } }] }) });
+    expect(invalid.code).toBe(2);
+  });
+
   it('gives the options, and the options given on the command line win', async () => {
     const files = { ...config({ file: 'csp/policy.txt', tools: ['hotjar'], lang: 'fr', failOn: 'never' }), '/project/csp/policy.txt': STRICT };
     const fromFile = await check([], { files });

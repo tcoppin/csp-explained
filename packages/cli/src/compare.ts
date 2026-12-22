@@ -1,4 +1,4 @@
-import { compare, comparisonOverview, DEFAULT_ORIGIN, overviewSentences, selectionsOf, type Comparison, type SecurityFinding, type VendorChange } from '@csp-explained/core';
+import { compare, comparisonOverview, DEFAULT_ORIGIN, overviewSentences, ownToolSelection, selectionsOf, type Comparison, type SecurityFinding, type VendorChange } from '@csp-explained/core';
 import { changeSummary, type Audience, type EffectiveChange, type ParseResult, type PolicyDiff } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import { findingPlace, findingText, riskText } from '@csp-explained/core/reports';
@@ -8,7 +8,8 @@ import { docMarkdown, docText, type Block, type Doc } from './doc.ts';
 import { partsOf, type Part, type Parts } from './parts.ts';
 import { choice, pageNotes, readFile, readUrl, type Outcome, type Source } from './input.ts';
 import { EXIT, type Io } from './io.ts';
-import { pickTools, toolErrorText } from './selection.ts';
+import { pickTools, readOwnTools, toolErrorText } from './selection.ts';
+import type { OwnTool } from './config.ts';
 import { shownFindings, VERDICT_TONE, type Tone } from './view.ts';
 
 export const COMPARE_FORMATS = ['text', 'json', 'markdown'] as const;
@@ -22,6 +23,8 @@ export interface CompareOptions {
   /** What was given for each side: a file, a page's address, `-` for what is piped in, or the policy itself. */
   sides: string[];
   tool: string[];
+  /** The config file's `ownTools`. */
+  ownTools: OwnTool[];
   origin?: string;
   failOn?: string;
   audience?: string;
@@ -347,6 +350,11 @@ export async function runCompare(o: CompareOptions, io: Io, t: Translate, conten
     io.err(toolErrorText(t, tools.error));
     return EXIT.usage;
   }
+  const own = readOwnTools(t, o.ownTools);
+  if ('error' in own) {
+    io.err(own.error);
+    return EXIT.usage;
+  }
 
   const read = {} as Record<Side, Read>;
   for (const [i, side] of SIDES.entries()) {
@@ -372,7 +380,7 @@ export async function runCompare(o: CompareOptions, io: Io, t: Translate, conten
   // Without --origin, 'self' is the page's origin when a side is one: the after one first, as the policy to come.
   const page = [read.after.source, read.before.source].find((s) => s.kind === 'url');
   const self = origin?.ok ?? (page?.kind === 'url' ? new URL(page.final).origin : DEFAULT_ORIGIN);
-  const selections = selectionsOf(vendors, tools.picked);
+  const selections = [...selectionsOf(vendors, tools.picked), ...own.ok.map(ownToolSelection)];
   const compared: Compared[] = pairsOf(parts.before, parts.after).map(({ before, after, ...rest }) => ({ ...rest, comparison: compare(before, after, selections, self) }));
   // A side given as a policy must hold one: a configuration's part may send none, which is a change to say.
   for (const side of SIDES) {

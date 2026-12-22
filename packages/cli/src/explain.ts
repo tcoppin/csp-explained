@@ -1,4 +1,4 @@
-import { analyze, selectionsOf, type Analysis } from '@csp-explained/core';
+import { analyze, ownToolSelection, selectionsOf, type Analysis } from '@csp-explained/core';
 import { distinctIssues, issueLevel } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import { developerReport, issueText, itRequest, securityReport, TARGETS, type MessageFormat, type Target } from '@csp-explained/core/reports';
@@ -7,7 +7,8 @@ import type { ContentSource } from './content.ts';
 import { choice, pageOrigin } from './input.ts';
 import { partsOf } from './parts.ts';
 import { EXIT, type Io } from './io.ts';
-import { pickTools, toolErrorText } from './selection.ts';
+import { pickTools, readOwnTools, toolErrorText } from './selection.ts';
+import type { OwnTool } from './config.ts';
 import { sitePage } from './site.ts';
 import { MARK } from './text.ts';
 
@@ -23,6 +24,8 @@ export interface ExplainOptions {
   url?: string;
   configUrl?: string;
   tool: string[];
+  /** The config file's `ownTools`. */
+  ownTools: OwnTool[];
   origin?: string;
   audience?: string;
   message?: string;
@@ -58,8 +61,13 @@ export async function runExplain(o: ExplainOptions, io: Io, t: Translate, conten
     io.err(toolErrorText(t, tools.error));
     return EXIT.usage;
   }
+  const own = readOwnTools(t, o.ownTools);
+  if ('error' in own) {
+    io.err(own.error);
+    return EXIT.usage;
+  }
   // The message to IT and the change to make are about the tools: without them, there is nothing to ask for.
-  if (Object.keys(tools.picked).length === 0 && audience.ok !== 'security') {
+  if (Object.keys(tools.picked).length === 0 && own.ok.length === 0 && audience.ok !== 'security') {
     io.err(t('cli.errors.explain.noTools'));
     return EXIT.usage;
   }
@@ -76,7 +84,7 @@ export async function runExplain(o: ExplainOptions, io: Io, t: Translate, conten
     return EXIT.usage;
   }
   const { parts, config } = read.ok;
-  const selections = selectionsOf(vendors, tools.picked);
+  const selections = [...selectionsOf(vendors, tools.picked), ...own.ok.map(ownToolSelection)];
   // A page's own address is what 'self' stands for there, and the site the message to IT is about.
   const self = pageOrigin(source, o.origin) ?? origin.ok;
   const site = o.origin ?? (source.kind === 'url' ? source.url : undefined);

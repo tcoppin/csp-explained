@@ -179,7 +179,8 @@ and the findings the additions bring. It fails (exit code 1) when something can'
 
 It reads the tools and settings of `csp-explained.json`, not its policy. `ownTools` there lists the tools the catalogue
 doesn't know, with the addresses each one loads from, by kind of content (`script`, `style`, `img`, `font`, `connect`,
-`frame`, `media`, `worker` or `form`): `build` adds what they need.
+`frame`, `media`, `worker` or `form`): `build` adds what they need, and `check`, `explain` and `compare` check them
+like the catalogue's.
 
 ```json
 {

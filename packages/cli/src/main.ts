@@ -92,6 +92,7 @@ export async function main(args: string[], given: Io, content: ContentSource = p
         url: v.url,
         configUrl: c.url,
         tool: v.tool ?? c.tools ?? [],
+        ownTools: c.ownTools ?? [],
         origin: v.origin ?? c.origin,
         failOn: v['fail-on'] ?? c.failOn,
         audience: v.audience ?? c.audience,
@@ -112,6 +113,7 @@ export async function main(args: string[], given: Io, content: ContentSource = p
         url: v.url,
         configUrl: c.url,
         tool: v.tool ?? c.tools ?? [],
+        ownTools: c.ownTools ?? [],
         origin: v.origin ?? c.origin,
         audience: v.audience ?? c.audience,
         message: v.message,
@@ -125,7 +127,7 @@ export async function main(args: string[], given: Io, content: ContentSource = p
   if (known === 'compare') {
     // The config file's tools and settings, not its policy: the two policies are what is given here.
     return runCompare(
-      { sides: positionals, tool: v.tool ?? c.tools ?? [], origin: v.origin ?? c.origin, failOn: v['fail-on'] ?? c.failOn, audience: v.audience ?? c.audience, format: v.format },
+      { sides: positionals, tool: v.tool ?? c.tools ?? [], ownTools: c.ownTools ?? [], origin: v.origin ?? c.origin, failOn: v['fail-on'] ?? c.failOn, audience: v.audience ?? c.audience, format: v.format },
       io,
       t,
       content,
