@@ -646,7 +646,7 @@
       "added": "Added to {directive}",
       "allowed": "Already allowed by {source}",
       "unrestricted": "Already allowed: nothing restricts it",
-      "needs-nonce": "Needs the nonce: add it to this tool's <script> tag on your pages",
+      "needs-nonce": "Needs the nonce: add it to the <script> tags on your pages that hold or load this code",
       "needs-hash": "Blocked once hashes are listed: this code needs a hash of its own, or a nonce",
       "blocked": "Can't be allowed by adding a value"
     },
