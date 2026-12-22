@@ -5,6 +5,7 @@
       "check": "Utilisation : csp-explained check [politique] [options]",
       "explain": "Utilisation : csp-explained explain [politique] [options]",
       "compare": "Utilisation : csp-explained compare <avant> <après> [options]",
+      "build": "Utilisation : csp-explained build [politique] [options]",
       "tools": "Utilisation : csp-explained tools [recherche]",
       "violations": "Utilisation : csp-explained violations [messages] [options]"
     },
@@ -18,6 +19,7 @@
       "check": "Vérifie une politique : les outils indiqués fonctionneront-ils, et quels risques laisse-t-elle. Donnez la politique en texte, avec --file ou par un tube (curl -sI https://votre-site | csp-explained check). Échoue quand un outil est bloqué, ou sur un constat de niveau --fail-on ou plus.",
       "explain": "Écrire le rapport que montre l'onglet Rapport du site, pour votre politique et vos outils : le changement à faire, pour les développeurs (par défaut), le message à envoyer à votre équipe informatique (--audience simple), ou la revue de sécurité (--audience security). Donnez la politique comme pour check. Elle écrit et n'échoue pas : c'est check qui échoue.",
       "compare": "Comparer deux politiques, comme la page Comparer du site : ce qui change pour chaque type de contenu, les constats que le changement ajoute ou corrige, et ce qu'il fait à vos outils. Donnez chaque politique en fichier, en adresse de page, en - pour ce qui arrive par un tube, ou en texte entre guillemets. Elle échoue quand le changement ajoute un constat à --fail-on ou plus, ou retient l'un de vos outils.",
+      "build": "Écrire une politique pour votre site et les outils qu'il utilise, comme la page Construire du site : à partir d'un départ strict (--start), ou de votre politique actuelle donnée comme pour check (- pour ce qui arrive par un tube), avec ce dont vos pages ont besoin (--need, --hash, --html) et ce que demande la documentation de chaque outil. Elle écrit la politique seule sur stdout, et ce dont chaque outil a besoin, ce qui ne marchera toujours pas et les constats qu'apportent les ajouts sur stderr. Elle échoue quand quelque chose ne peut pas être autorisé, ou quand les ajouts apportent un constat à --fail-on ou plus.",
       "tools": "Lister les outils que csp-explained connaît, par catégorie, ou ceux qu'une recherche trouve (par nom, identifiant, initiales ou catégorie). Donnez l'identifiant d'un outil pour voir ses fonctions et adresses, pour écrire --tool.",
       "violations": "Expliquer ce que le navigateur a bloqué : ce qu'est chaque élément, l'outil derrière lui et la ligne qui l'autorise. Donnez les messages de la console, ou les rapports de violation reçus par votre collecteur (JSON, un par ligne, ou CSV), en texte, avec --file ou par un tube. Échoue quand quelque chose de votre site a été bloqué ou signalé ; ce qui ne vient pas de votre site, comme une extension du navigateur, ne fait pas échouer."
     },
@@ -30,7 +32,7 @@
       "origin": "L'adresse de votre site, celle que désigne 'self' (par défaut, une adresse fictive)",
       "fail-on": "Échouer sur les constats de ce niveau ou plus : high (par défaut), medium, low, ou never pour n'échouer sur rien, outils bloqués compris",
       "audience": "Pour qui est le texte : developer (par défaut), simple (tout le monde) ou security",
-      "config": "Lire les options dans ce fichier (par défaut, csp-explained.json dans le dossier courant, s'il existe). Les options données ici l'emportent",
+      "config": "Lire les options dans ce fichier (par défaut, csp-explained.json dans le dossier courant, s'il existe) : outils, ownTools pour les outils que le catalogue ne connaît pas, et réglages. Les options données ici l'emportent",
       "format": "Comment écrire le résultat : text (par défaut), json pour les scripts, markdown pour un résumé de CI ou un commentaire de pull request, ou sarif pour le code scanning de GitHub (avec --file)",
       "violations": {
         "file": "Lire les messages dans ce fichier : ceux de la console du navigateur tels que copiés, ou des rapports de violation tels que votre collecteur les a gardés ou exportés",
@@ -48,7 +50,19 @@
       "since": "Avec des rapports : ne lire que ceux reçus à partir de ce jour, comme après un changement de la politique",
       "message": "Avec --audience simple : comment écrire le message : email (par défaut), chat pour Slack ou Teams, ou ticket pour Jira ou Linear",
       "deploy": "Avec --audience developer : dire aussi où définir la politique, écrit pour ce serveur ou cette plateforme (meta : une balise <meta>)",
-      "url": "Lire la politique de cette page : ses en-têtes Content-Security-Policy et les balises <meta> du HTML qu'elle sert, en une requête depuis votre machine. Une balise ajoutée par son JavaScript n'est pas vue"
+      "url": "Lire la politique de cette page : ses en-têtes Content-Security-Policy et les balises <meta> du HTML qu'elle sert, en une requête depuis votre machine. Une balise ajoutée par son JavaScript n'est pas vue",
+      "build": {
+        "file": "Partir de la politique de ce fichier : la politique seule, des en-têtes HTTP, du HTML avec une balise <meta>, ou la configuration d'un serveur qui définit une politique",
+        "url": "Partir de la politique de cette page : ses en-têtes Content-Security-Policy et les balises <meta> du HTML qu'elle sert, en une requête depuis votre machine",
+        "fail-on": "Échouer sur les constats qu'apportent les ajouts à ce niveau ou plus : high (par défaut), medium, low, ou never pour n'échouer sur rien, besoins impossibles à autoriser compris",
+        "format": "Comment écrire le résultat : text (par défaut : la politique sur stdout, le reste sur stderr), json pour des scripts, ou markdown pour un résumé de CI ou un commentaire de pull request",
+        "deploy": "Écrire la politique là où elle va, pour ce serveur ou cette plateforme, au lieu de la politique seule (meta : une balise <meta>)"
+      },
+      "start": "Partir d'une politique stricte, sans politique à vous : allowlist (par défaut) fait confiance aux scripts selon leur provenance ; nonce à ceux auxquels vos pages donnent leur nonce, avec 'strict-dynamic'",
+      "older-browsers": "Avec --start nonce : ajouter le repli pour les navigateurs trop anciens pour 'strict-dynamic' ('unsafe-inline' https:), que les navigateurs actuels ignorent",
+      "need": "Ce que font vos propres pages et qui demande une exception : inline-scripts, inline-handlers, eval, inline-styles, style-attributes ou data-images. Séparés par des virgules, ou à répéter",
+      "hash": "Autoriser un morceau de code intégré par son empreinte plutôt que tout le code : inline-scripts=sha256-…, comme la console du navigateur la donne. À répéter pour chacun",
+      "html": "Autoriser par empreinte le code intégré de cette page HTML, ou de toutes les pages de ce dossier : chaque bloc <script> et <style>, attribut onclick=\"…\" et style=\"…\", et les empreintes integrity des <script src>. À répéter pour chaque page ou dossier"
     },
     "values": {
       "lang": "en|fr",
@@ -69,7 +83,14 @@
       "since": "AAAA-MM-JJ",
       "message": "email|chat|ticket",
       "deploy": "nginx|apache|cloudfront|netlify|vercel|express|meta",
-      "url": "url"
+      "url": "url",
+      "build": {
+        "format": "text|json|markdown"
+      },
+      "start": "allowlist|nonce",
+      "need": "besoin[,…]",
+      "hash": "besoin=empreinte",
+      "html": "chemin"
     },
     "errors": {
       "usage": "{detail}\nVoir csp-explained{command} --help.",
@@ -100,7 +121,8 @@
         "object": "{path} doit contenir un objet, comme { \"tools\": [\"hotjar\"] }.",
         "key": "{path} contient une option « {key} », qui n'existe pas. Options : {keys}.",
         "string": "Dans {path}, « {key} » doit être du texte.",
-        "tools": "Dans {path}, « tools » doit être une liste d'outils écrits comme pour --tool, comme [\"hotjar:tracking\", \"stripe\"]."
+        "tools": "Dans {path}, « tools » doit être une liste d'outils écrits comme pour --tool, comme [\"hotjar:tracking\", \"stripe\"].",
+        "ownTools": "Dans {path}, « ownTools » doit être une liste d'outils, chacun avec un nom et les adresses de ce qu'il charge, comme [{ \"name\": \"Notre CDN\", \"needs\": { \"script\": [\"https://cdn.example.com\"] } }]."
       },
       "sarifFile": "SARIF montre la politique dans son fichier : donnez-la avec --file, ou comme file dans csp-explained.json.",
       "oneSearch": "Cherchez une chose à la fois, entre guillemets si elle contient des espaces.",
@@ -126,7 +148,20 @@
       },
       "url": "« {url} » n'est pas l'adresse d'une page. Écrivez-la en entier, comme https://boutique.example.",
       "fetch": "Impossible de lire {url} : {detail}.",
-      "noPolicyUrl": "{url} n'envoie pas de Content-Security-Policy : aucune dans ses en-têtes, ni dans une balise <meta> du HTML qu'elle sert. Une balise ajoutée par son JavaScript n'est pas vue ici : le code pour la console de https://csp-explained.com/fr/find-my-csp la trouve dans votre navigateur."
+      "noPolicyUrl": "{url} n'envoie pas de Content-Security-Policy : aucune dans ses en-têtes, ni dans une balise <meta> du HTML qu'elle sert. Une balise ajoutée par son JavaScript n'est pas vue ici : le code pour la console de https://csp-explained.com/fr/find-my-csp la trouve dans votre navigateur.",
+      "build": {
+        "twoStarts": "Donnez une politique de départ, ou --start, pas les deux.",
+        "olderBrowsers": "--older-browsers va avec --start nonce : c'est le repli pour les navigateurs trop anciens pour 'strict-dynamic'.",
+        "hashNeed": "« {spec} » doit nommer le code qu'elle autorise, puis son empreinte : {needs}, comme inline-scripts=sha256-….",
+        "hash": "« {spec} » n'a pas d'empreinte que le navigateur connaît. Écrivez-la comme la console la donne, comme inline-scripts=sha256-….",
+        "notHtml": "{file} n'est pas du HTML : --html lit les blocs <script> et <style> d'une page et ses attributs. Pour un seul morceau de code, donnez son empreinte avec --hash.",
+        "ownType": "{tool} ne peut pas charger « {type} » dans ownTools. Types de contenu : {types}.",
+        "ownSource": "{tool} : les navigateurs ne comprennent pas {values}. Écrivez les adresses comme https://cdn.example.com ou https://*.example.com ; les mots-clés prennent des guillemets, comme 'self'.",
+        "parts": "{file} définit une politique pour plusieurs parties du site : partez de l'une d'elles, donnée en texte ou dans un fichier à part.{parts}",
+        "noPages": "Il n'y a pas de page HTML dans {folder} : donnez le dossier où votre site est construit, ou les pages elles-mêmes.",
+        "stdin": "Rien n'est arrivé par le tube pour -. Envoyez-y la politique, ou donnez-la en texte, avec --file ou avec --url.",
+        "hashLength": "L'empreinte de « {spec} » est trop courte ou trop longue pour son algorithme : elle ne correspondrait à aucun code. Copiez-la en entier, comme la console la donne."
+      }
     },
     "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)",
     "check": {
@@ -156,6 +191,46 @@
       "only": {
         "before": "Seulement dans le fichier d'avant : celui d'après n'envoie pas de politique ici.",
         "after": "Seulement dans le fichier d'après : celui d'avant n'envoyait pas de politique ici."
+      }
+    },
+    "build": {
+      "title": "Content-Security-Policy construite",
+      "policy": "La politique",
+      "added": "Ce dont chacun a besoin",
+      "nothingAsked": "Rien de demandé : nommez vos outils avec --tool, et ce dont vos pages ont besoin avec --need.",
+      "findings": "Nouveau avec vos ajouts",
+      "noFindings": "Les ajouts n'apportent aucun constat.",
+      "remaining": {
+        "one": "{count} constat était déjà dans la politique de départ.",
+        "other": "{count} constats étaient déjà dans la politique de départ."
+      },
+      "live": "Avant de l'appliquer",
+      "footer": "Construite avec csp-explained {version} (https://csp-explained.com).",
+      "html": {
+        "hashes": {
+          "one": "{file} : {count} empreinte de code intégré.",
+          "other": "{file} : {count} empreintes de code intégré."
+        },
+        "none": "{file} : pas de code intégré à hacher.",
+        "folder": {
+          "one": "{folder} : {count} empreinte de code intégré, dans {pages}.",
+          "other": "{folder} : {count} empreintes de code intégré, dans {pages}."
+        },
+        "pages": {
+          "one": "{count} page",
+          "other": "{count} pages"
+        }
+      },
+      "result": {
+        "passed": "Réussi : tout ce qui est demandé est autorisé, et les ajouts n'apportent aucun constat de niveau {level} ou plus.",
+        "blocked": {
+          "one": "{count} besoin ne peut pas être autorisé ({tools})",
+          "other": "{count} besoins ne peuvent pas être autorisés ({tools})"
+        },
+        "introduced": {
+          "one": "{count} nouveau constat de niveau {level} ou plus",
+          "other": "{count} nouveaux constats de niveau {level} ou plus"
+        }
       }
     },
     "config": {

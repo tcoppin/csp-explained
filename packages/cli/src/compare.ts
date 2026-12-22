@@ -130,7 +130,7 @@ function changeBlocks(t: Translate, pair: PolicyDiff, audience: Audience): Block
 const policyLabel = (t: Translate, index: number, reportOnly: boolean) => t('analyzer.policy', { index: index + 1 }) + (reportOnly ? ` (${t('analyzer.reportOnlyShort')})` : '');
 
 /** A finding, as a line: its level, where it is, and what it means in this voice. */
-function findingItem(t: Translate, f: SecurityFinding, audience: Audience, tone: Tone, several: boolean): Block {
+export function findingItem(t: Translate, f: SecurityFinding, audience: Audience, tone: Tone, several: boolean): Block {
   const where = [findingPlace(f), several ? `[${policyLabel(t, f.policyIndex, f.reportOnly)}]` : ''].filter(Boolean).join(' ');
   const level = t(`report.security.level.${f.level}`) + (f.maybe ? ` (${t('report.security.maybe')})` : '');
   const text = audience === 'simple' ? riskText(t, f, 'simple') : findingText(t, f);

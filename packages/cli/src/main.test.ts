@@ -44,6 +44,7 @@ describe('the CLI', () => {
       expect(before.code).toBe(after.code);
       expect(before.stdout).toBe(after.stdout);
     }
+    expect((await run(['--help', 'build'])).stdout).toContain('Usage: csp-explained build');
     // Another option first: no command, said as for any option the CLI doesn't take there.
     expect((await run(['--format', 'json', 'check', policy])).stderr).toContain("Unknown option '--format'");
   });

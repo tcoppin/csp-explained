@@ -31,6 +31,10 @@ csp-explained explain --file headers.txt --tool hotjar --audience simple --messa
 csp-explained explain --file headers.txt --audience security`;
 const COMPARE = `csp-explained compare https://your-site.example deploy/headers.txt --tool hotjar
 git show main:deploy/headers.txt | csp-explained compare - deploy/headers.txt --format markdown`;
+const BUILD = `csp-explained build --tool google-tag-manager --tool stripe --origin https://your-site.example
+csp-explained build --start nonce --tool hotjar --need inline-styles --deploy nginx
+csp-explained build --file deploy/headers.txt --tool stripe > policy.txt
+csp-explained build --html dist/ --tool stripe`;
 const VIOLATIONS = `csp-explained violations --file console.txt
 csp-explained violations --file reports.ndjson --own cdn-shop.net --since 2026-11-13`;
 const CONFIG = `{
@@ -41,6 +45,18 @@ const CONFIG = `{
   "audience": "developer",
   "format": "text",
   "lang": "en"
+}`;
+const OWN_TOOLS = `{
+  "tools": ["stripe"],
+  "ownTools": [
+    {
+      "name": "Our image CDN",
+      "needs": {
+        "img": ["https://cdn.your-site.example"],
+        "font": ["https://cdn.your-site.example"]
+      }
+    }
+  ]
 }`;
 const CI = `name: CSP
 on: [pull_request]
@@ -106,6 +122,12 @@ const sections: { id: string; command?: (typeof commands)[number]; options: Opti
     <CodeBlock caption={t(m('compare.caption'))} code={COMPARE} />
     <p><Rich t={t} msg={m('compare.result')} /></p>
 
+    <h2>{t(m('build.title'))}</h2>
+    <p><Rich t={t} msg={m('build.intro')} /></p>
+    <CodeBlock caption={t(m('build.caption'))} code={BUILD} />
+    <p><Rich t={t} msg={m('build.result')} /></p>
+    <p><Rich t={t} msg={m('build.hashes')} /></p>
+
     <h2>{t(m('violations.title'))}</h2>
     <p><Rich t={t} msg={m('violations.intro')} /></p>
     <CodeBlock caption={t(m('violations.caption'))} code={VIOLATIONS} />
@@ -134,6 +156,8 @@ const sections: { id: string; command?: (typeof commands)[number]; options: Opti
     <p><Rich t={t} msg={m('config.intro')} /></p>
     <CodeBlock caption={t(m('config.caption'))} code={CONFIG} />
     <p><Rich t={t} msg={m('config.rules')} /></p>
+    <p><Rich t={t} msg={m('config.own')} /></p>
+    <CodeBlock caption={t(m('config.ownCaption'))} code={OWN_TOOLS} />
 
     <h2>{t(m('ci.title'))}</h2>
     <p><Rich t={t} msg={m('ci.intro')} /></p>

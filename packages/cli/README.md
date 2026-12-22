@@ -1,7 +1,7 @@
 # @csp-explained/cli
 
-Check a Content-Security-Policy and the tools a site uses, compare two policies, write the report for your team, and
-explain what the browser blocked, in the terminal or in CI: the engine of [CSP Explained](https://csp-explained.com), with its catalogue of third-party tools and its
+Check a Content-Security-Policy and the tools a site uses, build one for your tools, compare two policies, write the
+report for your team, and explain what the browser blocked, in the terminal or in CI: the engine of [CSP Explained](https://csp-explained.com), with its catalogue of third-party tools and its
 plain-language explanations, in English and French.
 
 It collects nothing, and makes no network requests unless you give it a page's address with `--url`: then it makes
@@ -74,7 +74,7 @@ it needs (a wildcard), or leave out what can't be guessed.
 | Exit code | Meaning |
 |---|---|
 | 0 | Passed |
-| 1 | `check`: a tool is blocked, or a finding is at `--fail-on` or above. `compare`: the change adds a finding at `--fail-on` or above, or holds back a tool. `violations`: something from the site was blocked or reported |
+| 1 | `check`: a tool is blocked, or a finding is at `--fail-on` or above. `compare`: the change adds a finding at `--fail-on` or above, or holds back a tool. `build`: something can't be allowed, or the additions bring a finding at `--fail-on` or above. `violations`: something from the site was blocked or reported |
 | 2 | The command couldn't run as written: the message says why |
 
 `--fail-on` is `high` by default: `medium` and `low` are stricter, and `never` fails on nothing, blocked tools
@@ -148,6 +148,53 @@ A server's configuration is compared part by part, as `check` reads it: two file
 It fails (exit code 1) when the change adds a finding at `--fail-on` or above (`high` by default), or holds back one of
 your tools; `--fail-on never` fails on nothing. It reads the tools and settings of `csp-explained.json`, not its
 policy. `--format` is `text`, `json` or `markdown`.
+
+## Build a policy
+
+`build` writes a policy for your site and its tools, as the site's Build page does. It starts from a strict policy
+(`--start allowlist`, the default, or `--start nonce` when your pages can carry a nonce, with `--older-browsers` for
+the fallback of browsers too old for `'strict-dynamic'`), or from your current policy, given as for `check`, with `-`
+for what is piped in (`build` waits for it only then). It adds
+what your own pages need (`--need`) and what each tool's official documentation asks for (`--tool`), and nothing else:
+
+```sh
+csp-explained build --tool google-tag-manager --tool stripe --origin https://your-site.example
+csp-explained build --start nonce --tool hotjar --need inline-styles --deploy nginx
+csp-explained build --file deploy/headers.txt --tool stripe > policy.txt
+curl -sI https://your-site.example | csp-explained build - --tool stripe
+csp-explained build --html dist/ --tool stripe
+```
+
+`--need` takes what your pages do that needs an exception: `inline-scripts`, `inline-handlers`, `eval`,
+`inline-styles`, `style-attributes` or `data-images`. Rather than allowing all inline code with `'unsafe-inline'`,
+list each piece by its hash: `--hash inline-scripts=sha256-…`, as the browser's console gives it, or `--html` with a
+built page or the folder your site is built into, which hashes every `<script>` and `<style>` block, every `onclick="…"`
+and `style="…"` attribute, and takes the `integrity` hashes of each `<script src>`, each hash once.
+
+It writes the policy alone on stdout (or, with `--deploy`, where it goes on your server or platform), and on stderr
+what each tool needs and where it went, what still won't work (code that needs the page's nonce, or a hash of its own),
+and the findings the additions bring. It fails (exit code 1) when something can't be allowed by adding a value, like
+`onclick="…"` attributes under a nonce, which only their hashes can allow, or when the additions bring a finding at
+`--fail-on` or above. `--format` is `text`, `json` or `markdown`; the last two write everything on stdout.
+
+It reads the tools and settings of `csp-explained.json`, not its policy. `ownTools` there lists the tools the catalogue
+doesn't know, with the addresses each one loads from, by kind of content (`script`, `style`, `img`, `font`, `connect`,
+`frame`, `media`, `worker` or `form`): `build` adds what they need.
+
+```json
+{
+  "tools": ["stripe"],
+  "ownTools": [
+    {
+      "name": "Our image CDN",
+      "needs": {
+        "img": ["https://cdn.your-site.example"],
+        "font": ["https://cdn.your-site.example"]
+      }
+    }
+  ]
+}
+```
 
 ## Explain what the browser blocked
 

@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { OWN_CODES } from './text.ts';
 
 /** What the CLI reads and writes, given to `main` so that tests can run it without a terminal. */
@@ -8,10 +9,14 @@ export interface Io {
   /** What was piped in, or undefined when the input is a terminal. */
   stdin(): Promise<string | undefined>;
   readFile(path: string): string;
+  /** The files in a folder and its subfolders, as paths relative to it; undefined when the path isn't a folder. */
+  listFiles(path: string): string[] | undefined;
   env: Record<string, string | undefined>;
   cwd: string;
   /** Whether what is written to `out` may have colours: a terminal, and no `NO_COLOR`. */
   colour: boolean;
+  /** The same for `err`, which may go elsewhere: `build > policy.txt` keeps its notes on the terminal. */
+  errColour: boolean;
   /** Requests a page, following redirects. Throws when there is no answer. */
   fetchPage(url: string): Promise<Page>;
 }
@@ -76,7 +81,7 @@ export function safeText(text: string, colour: boolean): string {
 }
 
 /** The same `Io`, writing only `safeText`. */
-export const terminalSafe = (io: Io): Io => ({ ...io, out: (text) => io.out(safeText(text, io.colour)), err: (text) => io.err(safeText(text, io.colour)) });
+export const terminalSafe = (io: Io): Io => ({ ...io, out: (text) => io.out(safeText(text, io.colour)), err: (text) => io.err(safeText(text, io.errColour)) });
 
 /** Exit codes: everything passed, a check failed, or the command couldn't run as written. */
 export const EXIT = { ok: 0, failed: 1, usage: 2 } as const;
@@ -94,16 +99,27 @@ export function processIo(version: string): Io {
     err: (text) => void process.stderr.write(text.endsWith('\n') ? text : `${text}\n`),
     stdin: readStdin,
     readFile: (path) => readFileSync(path, 'utf8'),
+    listFiles: (path) => {
+      try {
+        if (!statSync(path).isDirectory()) return undefined;
+      } catch {
+        return undefined;
+      }
+      return readdirSync(path, { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile())
+        .map((e) => relative(path, join(e.parentPath, e.name)));
+    },
     env: process.env,
     cwd: process.cwd(),
     // https://no-color.org: any value but an empty one turns colours off.
     colour: Boolean(process.stdout.isTTY) && !process.env.NO_COLOR,
+    errColour: Boolean(process.stderr.isTTY) && !process.env.NO_COLOR,
     fetchPage: (url) => fetchPage(url, version),
   };
 }
 
 /** An `Io` in memory, for tests: what is written collects in `stdout` and `stderr`. */
-export function memoryIo(options: { stdin?: string; files?: Record<string, string>; env?: Record<string, string>; colour?: boolean; pages?: Record<string, Partial<Page>> } = {}) {
+export function memoryIo(options: { stdin?: string; files?: Record<string, string>; env?: Record<string, string>; colour?: boolean; errColour?: boolean; pages?: Record<string, Partial<Page>> } = {}) {
   const written = { stdout: '', stderr: '' };
   const io: Io = {
     out: (text) => void (written.stdout += text.endsWith('\n') ? text : `${text}\n`),
@@ -114,9 +130,14 @@ export function memoryIo(options: { stdin?: string; files?: Record<string, strin
       if (content === undefined) throw Object.assign(new Error(`ENOENT: no such file or directory, open '${path}'`), { code: 'ENOENT' });
       return content;
     },
+    listFiles: (path) => {
+      const inside = Object.keys(options.files ?? {}).filter((f) => f.startsWith(`${path.replace(/\/$/, '')}/`));
+      return inside.length > 0 ? inside.map((f) => f.slice(path.replace(/\/$/, '').length + 1)) : undefined;
+    },
     env: { LANG: 'en_US.UTF-8', ...options.env },
     cwd: '/project',
     colour: options.colour ?? false,
+    errColour: options.errColour ?? false,
     fetchPage: async (url) => {
       const page = options.pages?.[url];
       if (!page) throw new TypeError('fetch failed', { cause: Object.assign(new Error(`getaddrinfo ENOTFOUND ${new URL(url).hostname}`), { code: 'ENOTFOUND' }) });

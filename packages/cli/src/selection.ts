@@ -1,5 +1,9 @@
+import { isValidSource, OWN_TOOL_TYPES, type CustomTool } from '@csp-explained/core';
+import type { ResourceType } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import { readField, readHosts, matchesTool, type Vendor } from '@csp-explained/core/catalogue';
+import type { OwnTool } from './config.ts';
+import type { Outcome } from './input.ts';
 
 /** A `--tool` that can't be used as written, with what to say (`cli.errors.tool.<code>`). */
 export interface ToolError {
@@ -77,4 +81,20 @@ export function pickTools(catalogue: Vendor[], specs: string[]): { picked: Recor
     picked[vendor.id] = [...new Set([...(picked[vendor.id] ?? []), ...chosen, ...fields.map(([name, value]) => `${name}=${encodeURIComponent(value)}`)])];
   }
   return { picked };
+}
+
+/** The config file's own tools, as the core takes them: each kind of content and address one the browser understands. */
+export function readOwnTools(t: Translate, tools: OwnTool[]): Outcome<CustomTool[]> {
+  const out: CustomTool[] = [];
+  for (const [i, tool] of tools.entries()) {
+    const needs: CustomTool['needs'] = [];
+    for (const [type, sources] of Object.entries(tool.needs)) {
+      if (!(OWN_TOOL_TYPES as readonly string[]).includes(type)) return { error: t('cli.errors.build.ownType', { tool: tool.name, type, types: OWN_TOOL_TYPES.join(', ') }) };
+      const invalid = sources.filter((s) => !isValidSource(s));
+      if (invalid.length > 0) return { error: t('cli.errors.build.ownSource', { tool: tool.name, values: invalid.join(' ') }) };
+      needs.push({ type: type as ResourceType, sources });
+    }
+    out.push({ id: `own-${i + 1}`, name: tool.name, needs });
+  }
+  return { ok: out };
 }

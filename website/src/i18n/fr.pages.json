@@ -712,7 +712,7 @@
     "lead": "Ce que ce site fait d'une politique fonctionne aussi dans votre terminal, votre CI et votre propre code, sous forme de deux paquets npm sous licence MIT. Comme le site, ils n'envoient nulle part les politiques que vous vérifiez : le cœur ne fait aucune requête réseau, et la CLI n'en fait une que si vous lui donnez l'adresse d'une page avec `--url`, depuis votre machine.",
     "cli": {
       "title": "La ligne de commande",
-      "intro": "`@csp-explained/cli` vérifie une politique et les outils de votre site, depuis un fichier ou l'adresse de votre site, et fait échouer un job de CI quand un outil serait bloqué ou qu'un risque est trop élevé. Elle compare deux politiques, écrit les rapports de l'analyseur (le changement à faire, le message à l'équipe informatique, la revue de sécurité), et explique ce que le navigateur a bloqué, à partir des messages de la console ou des rapports de violation. Elle écrit du texte, du Markdown pour une pull request, du JSON pour des scripts, ou du SARIF pour le code scanning de GitHub.",
+      "intro": "`@csp-explained/cli` vérifie une politique et les outils de votre site, depuis un fichier ou l'adresse de votre site, et fait échouer un job de CI quand un outil serait bloqué ou qu'un risque est trop élevé. Elle construit une politique pour vos outils, compare deux politiques, écrit les rapports de l'analyseur (le changement à faire, le message à l'équipe informatique, la revue de sécurité), et explique ce que le navigateur a bloqué, à partir des messages de la console ou des rapports de violation. Elle écrit du texte, du Markdown pour une pull request, du JSON pour des scripts, ou du SARIF pour le code scanning de GitHub.",
       "caption": "Dans un terminal, avec Node 22 ou plus récent",
       "more": "[Comment l'utiliser, et toutes ses options](/cli)"
     },
@@ -773,9 +773,9 @@
   },
   "cli": {
     "title": "La commande csp-explained : vérifier une CSP dans votre terminal et en CI",
-    "description": "Vérifiez une Content-Security-Policy et les outils de votre site en ligne de commande, depuis un fichier ou l'adresse de votre site, et faites échouer un job de CI quand un outil serait bloqué. Comparez deux politiques, écrivez les rapports pour votre équipe, et expliquez ce que le navigateur a bloqué : premiers pas, codes de sortie, fichier de configuration, GitHub Actions et toutes les options.",
+    "description": "Vérifiez une Content-Security-Policy et les outils de votre site en ligne de commande, depuis un fichier ou l'adresse de votre site, et faites échouer un job de CI quand un outil serait bloqué. Construisez une politique pour vos outils, comparez deux politiques, écrivez les rapports pour votre équipe, et expliquez ce que le navigateur a bloqué : premiers pas, codes de sortie, fichier de configuration, GitHub Actions et toutes les options.",
     "heading": "La ligne de commande",
-    "lead": "`csp-explained` vérifie une politique et les outils de votre site : chacun fonctionnera-t-il, et quels risques la politique laisse-t-elle ? Elle compare aussi deux politiques, écrit les rapports que le site écrit pour votre équipe, et explique ce que le navigateur a bloqué. Elle tourne sur votre machine et en CI, et n'envoie vos politiques nulle part.",
+    "lead": "`csp-explained` vérifie une politique et les outils de votre site : chacun fonctionnera-t-il, et quels risques la politique laisse-t-elle ? Elle construit aussi une politique pour vos outils, compare deux politiques, écrit les rapports que le site écrit pour votre équipe, et explique ce que le navigateur a bloqué. Elle tourne sur votre machine et en CI, et n'envoie vos politiques nulle part.",
     "start": {
       "title": "Premiers pas",
       "intro": "Elle demande Node 22 ou plus récent. Essayez-la avec `npx`, ou ajoutez-la à votre projet.",
@@ -809,6 +809,13 @@
       "caption": "Avant, puis après",
       "result": "Pour chaque type de contenu, elle dit ce qui devient autorisé ou ne l'est plus, et quelle règle décide ; puis les constats que le changement ajoute ou corrige et, avec `--tool`, ce qu'il fait à chacun de vos outils. Elle échoue quand le changement ajoute un constat à `--fail-on` ou plus, ou retient l'un de vos outils : dans une pull request, elle repère un changement qui affaiblit la politique. La configuration d'un serveur est comparée partie par partie, comme `check` la lit : la même partie du site dans deux fichiers, ou chaque partie avec une politique."
     },
+    "build": {
+      "title": "Construire une politique",
+      "intro": "`csp-explained build` écrit une politique pour votre site et ses outils, comme la page [Construire](/build). Elle part d'une politique stricte (`--start allowlist`, par défaut, ou `--start nonce` quand vos pages peuvent porter un nonce) ou de votre politique actuelle, donnée comme pour `check`, avec `-` pour ce qui arrive par un tube. Elle y ajoute ce dont vos propres pages ont besoin (`--need`) et ce que demande la documentation officielle de chaque outil (`--tool`), et rien d'autre.",
+      "caption": "D'un départ strict, de votre politique actuelle, et avec le code intégré de vos pages",
+      "result": "Elle écrit la politique seule sur stdout, prête à enregistrer dans un fichier, et sur stderr ce dont chaque outil a besoin et où c'est allé, ce qui ne marchera toujours pas (du code qui demande le nonce de la page, ou une empreinte à lui) et les constats qu'apportent les ajouts. `--deploy` l'écrit plutôt là où elle va, pour votre serveur ou votre plateforme. Elle échoue quand quelque chose ne peut pas être autorisé en ajoutant une valeur, ou quand les ajouts apportent un constat à `--fail-on` ou plus.",
+      "hashes": "Plutôt que d'autoriser tout le code intégré avec `'unsafe-inline'`, listez chaque morceau par son empreinte : donnez-en une avec `--hash inline-scripts=sha256-…`, comme la console du navigateur la montre, ou laissez `--html` lire une page construite, ou toutes les pages du dossier où votre site est construit, et calculer l'empreinte de chaque bloc `<script>` et `<style>`, de chaque attribut `onclick=\"…\"` et `style=\"…\"`, et reprendre les empreintes `integrity` de chaque `<script src>`. Quand le code change, son empreinte aussi : construisez de nouveau."
+    },
     "violations": {
       "title": "Expliquer ce que le navigateur a bloqué",
       "intro": "Quand votre politique bloque quelque chose, la console du navigateur le dit, tout comme les rapports de violation que reçoit votre collecteur. Donnez à `csp-explained violations` les messages de la console (de Chrome, Firefox ou Safari, plusieurs à la fois) ou les rapports (du JSON tel que les navigateurs l'envoient, un par ligne depuis vos journaux, ou l'export de votre collecteur en JSON ou CSV), en texte, dans un fichier avec `--file`, ou par un tube.",
@@ -826,7 +833,7 @@
         },
         {
           "term": "`1`",
-          "definition": "`check` : un outil est bloqué, ou un constat atteint `--fail-on` ou plus. `compare` : le changement ajoute un constat à `--fail-on` ou plus, ou retient un outil. `violations` : quelque chose de votre site a été bloqué ou signalé."
+          "definition": "`check` : un outil est bloqué, ou un constat atteint `--fail-on` ou plus. `compare` : le changement ajoute un constat à `--fail-on` ou plus, ou retient un outil. `build` : quelque chose ne peut pas être autorisé, ou les ajouts apportent un constat à `--fail-on` ou plus. `violations` : quelque chose de votre site a été bloqué ou signalé."
         },
         {
           "term": "`2`",
@@ -837,14 +844,16 @@
     },
     "output": {
       "title": "Formats, lecteurs et langues",
-      "text": "`check` écrit du texte par défaut, ou du Markdown, du JSON ou du SARIF avec `--format` ; `compare` et `violations` écrivent du texte, du Markdown ou du JSON ; `explain` écrit son rapport comme le site (en Markdown, ou le message à l'équipe informatique au format que demande `--message`). `check`, `explain` et `compare` écrivent pour les développeurs par défaut, ou pour tout le monde ou les équipes sécurité avec `--audience`. Chaque commande écrit en anglais ou en français avec `--lang`. [Toutes les options](#reference) sont listées plus bas.",
+      "text": "`check` écrit du texte par défaut, ou du Markdown, du JSON ou du SARIF avec `--format` ; `compare`, `build` et `violations` écrivent du texte, du Markdown ou du JSON (`build` écrit la politique seule sur stdout en texte) ; `explain` écrit son rapport comme le site (en Markdown, ou le message à l'équipe informatique au format que demande `--message`). `check`, `explain`, `compare` et `build` écrivent pour les développeurs par défaut, ou pour tout le monde ou les équipes sécurité avec `--audience`. Chaque commande écrit en anglais ou en français avec `--lang`. [Toutes les options](#reference) sont listées plus bas.",
       "json": "Le JSON a un champ `version` : il change quand un champ est renommé, retiré, ou change de sens."
     },
     "config": {
       "title": "Un fichier de configuration",
-      "intro": "`csp-explained.json`, dans le dossier où la commande s'exécute (ou le fichier donné avec `--config`), contient les options de `check` : la commande reste courte en CI. `explain` lit aussi celles qu'elle a, et `compare` ses outils et réglages : ses deux politiques sont celles que vous lui donnez.",
+      "intro": "`csp-explained.json`, dans le dossier où la commande s'exécute (ou le fichier donné avec `--config`), contient les options de `check` : la commande reste courte en CI. `explain` lit aussi celles qu'elle a, et `compare` et `build` leurs outils et réglages : les politiques sur lesquelles elles travaillent sont celles que vous leur donnez.",
       "caption": "csp-explained.json",
-      "rules": "`file` est lu depuis le dossier du fichier de configuration. Pour vérifier plutôt le site tel qu'il est en ligne, donnez son adresse dans `url`. Les options données en ligne de commande l'emportent sur lui, tout comme une politique donnée en texte, avec `--file` ou `--url`, ou par un tube."
+      "rules": "`file` est lu depuis le dossier du fichier de configuration. Pour vérifier plutôt le site tel qu'il est en ligne, donnez son adresse dans `url`. Les options données en ligne de commande l'emportent sur lui, tout comme une politique donnée en texte, avec `--file` ou `--url`, ou par un tube.",
+      "own": "`ownTools` liste les outils que le catalogue ne connaît pas, avec les adresses d'où chacun charge, par type de contenu (`script`, `style`, `img`, `font`, `connect`, `frame`, `media`, `worker` ou `form`). `build` ajoute ce dont ils ont besoin.",
+      "ownCaption": "Les outils que le catalogue ne connaît pas, dans csp-explained.json"
     },
     "ci": {
       "title": "Dans GitHub Actions",
