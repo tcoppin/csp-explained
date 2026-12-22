@@ -852,7 +852,7 @@
       "intro": "`csp-explained.json`, dans le dossier où la commande s'exécute (ou le fichier donné avec `--config`), contient les options de `check` : la commande reste courte en CI. `explain` lit aussi celles qu'elle a, et `compare` et `build` leurs outils et réglages : les politiques sur lesquelles elles travaillent sont celles que vous leur donnez.",
       "caption": "csp-explained.json",
       "rules": "`file` est lu depuis le dossier du fichier de configuration. Pour vérifier plutôt le site tel qu'il est en ligne, donnez son adresse dans `url`. Les options données en ligne de commande l'emportent sur lui, tout comme une politique donnée en texte, avec `--file` ou `--url`, ou par un tube.",
-      "own": "`ownTools` liste les outils que le catalogue ne connaît pas, avec les adresses d'où chacun charge, par type de contenu (`script`, `style`, `img`, `font`, `connect`, `frame`, `media`, `worker` ou `form`). `build` ajoute ce dont ils ont besoin.",
+      "own": "`ownTools` liste les outils que le catalogue ne connaît pas, avec les adresses d'où chacun charge, par type de contenu (`script`, `style`, `img`, `font`, `connect`, `frame`, `media`, `worker` ou `form`). `check`, `explain` et `compare` les vérifient comme ceux du catalogue, et `build` ajoute ce dont ils ont besoin.",
       "ownCaption": "Les outils que le catalogue ne connaît pas, dans csp-explained.json"
     },
     "ci": {

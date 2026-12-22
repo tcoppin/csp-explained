@@ -1,11 +1,12 @@
 import { relative, resolve } from 'node:path';
-import { analyze, DEFAULT_ORIGIN, selectionsOf, type Analysis, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
+import { analyze, DEFAULT_ORIGIN, ownToolSelection, selectionsOf, type Analysis, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
 import { placeInput, readConfigFile, type Audience } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import type { ContentSource } from './content.ts';
 import { choice, pageNotes, pageOrigin, readInput, type Given, type Outcome, type Source } from './input.ts';
 import { EXIT, type Io } from './io.ts';
-import { pickTools, toolErrorText } from './selection.ts';
+import { pickTools, readOwnTools, toolErrorText } from './selection.ts';
+import type { OwnTool } from './config.ts';
 import { jsonReport, placesJson } from './json.ts';
 import { markdownReport } from './markdown.ts';
 import { fileCheck, placesMarkdown, placesText } from './places.ts';
@@ -48,6 +49,8 @@ export interface CheckOptions {
   url?: string;
   configUrl?: string;
   tool: string[];
+  /** The config file's `ownTools`. */
+  ownTools: OwnTool[];
   origin?: string;
   failOn?: string;
   audience?: string;
@@ -111,6 +114,11 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
     io.err(toolErrorText(t, tools.error));
     return EXIT.usage;
   }
+  const own = readOwnTools(t, o.ownTools);
+  if ('error' in own) {
+    io.err(own.error);
+    return EXIT.usage;
+  }
   const policy = await readPolicy({ text: o.policy, file: o.file, url: o.url, fallbackFile: o.configFile, fallbackUrl: o.configUrl }, io, t, t('cli.errors.noPolicy'));
   if ('error' in policy) {
     io.err(policy.error);
@@ -127,7 +135,7 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
     return EXIT.usage;
   }
 
-  const selections = selectionsOf(vendors, tools.picked);
+  const selections = [...selectionsOf(vendors, tools.picked), ...own.ok.map(ownToolSelection)];
   const sarifPath = source.kind === 'file' ? relative(io.cwd, resolve(io.cwd, source.path)) : '';
 
   // A server's or a host's configuration (nginx, Apache, _headers, vercel.json): each part of the site on its own.

@@ -29,6 +29,14 @@ async function analysis(policy: string, tools: string[], origin?: string, locale
 }
 
 describe('csp-explained explain', () => {
+  it("writes the reports for the tools the catalogue doesn't know too, in ownTools", async () => {
+    const files = { '/project/csp-explained.json': JSON.stringify({ ownTools: [{ name: 'Our CDN', needs: { img: ['https://cdn.shop.example'] } }] }) };
+    const { code, stdout } = await explain([POLICY, '--audience', 'simple'], { files });
+    expect(code).toBe(0);
+    expect(stdout).toContain('Our CDN');
+    expect(stdout).toContain('https://cdn.shop.example');
+  });
+
   it('writes the developer report by default: the change to make, as the site words it', async () => {
     const { code, stdout, stderr } = await explain([POLICY, '--tool', 'hotjar']);
     expect(code).toBe(0);

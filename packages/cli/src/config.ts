@@ -15,7 +15,7 @@ export interface OwnTool {
  * What `csp-explained.json` may hold: the options of `check`, written once next to the code. `explain` reads the ones it
  * has too (all but `failOn` and `format`), and `compare` its tools and settings (`tools`, `origin`, `failOn`,
  * `audience`, `lang`): its two policies are given on the command line. `build` reads the tools and settings too: it
- * builds on the policy given on its command line, never on `file` or `url`. `build` also reads `ownTools`.
+ * builds on the policy given on its command line, never on `file` or `url`. All four read `ownTools`.
  */
 export interface Config {
   file?: string;

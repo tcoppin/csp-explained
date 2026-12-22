@@ -22,6 +22,13 @@ const AFTER = "default-src 'self'; script-src 'self' 'unsafe-inline' https://sta
 const SAFE = `${BEFORE}; img-src 'self' https://cdn.shop.example; frame-ancestors 'none'`;
 
 describe('csp-explained compare', () => {
+  it("says what the change does to the tools the catalogue doesn't know, in ownTools", async () => {
+    const files = { '/project/csp-explained.json': JSON.stringify({ ownTools: [{ name: 'Our CDN', needs: { img: ['https://cdn.shop.example'] } }] }) };
+    const { code, stdout } = await compare([`${BEFORE}; img-src https://cdn.shop.example`, BEFORE], { files });
+    expect(code).toBe(1);
+    expect(stdout).toContain(`Our CDN: ${cli('cli.verdict.blocked')}`);
+  });
+
   it('says what changes for each kind of content, and fails on a finding the change adds', async () => {
     const { code, stdout, stderr } = await compare([BEFORE, AFTER]);
     expect(stderr).toBe('');
