@@ -213,7 +213,12 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
         core from npm minutes after the core's run published it, while npm still reviews it. Since 2026-12-04 it asks
         npm every 30 s until the install document lists that core (`scripts/wait-for-package.ts`), and fails after 15
         minutes with what to do.
-  - [ ] More commands, one at a time: `build` (a policy from a list of tools).
+  - [x] `build` (2026-12-22): a policy for the site and its tools, as the Build page writes it, from a strict start
+        (`--start allowlist|nonce`, `--older-browsers`) or the policy given; `--need` for the site's own pages, inline code
+        by hash with `--hash` or from built pages with `--html` (a page, or a folder's pages); `ownTools` in
+        `csp-explained.json`. The policy alone on stdout (or `--deploy`),
+        the rest on stderr, each in colour only on a terminal. Fails on what can't be allowed, or a finding the additions
+        bring at `--fail-on`.
   - [x] `compare` (2026-12-09): two policies, as the Compare page says it (each kind of content, findings added and
         fixed, the tools), each side a file, a page, `-` or text. Fails on a finding added at `--fail-on` or a tool held
         back. Server configurations part by part, as `check` reads them (`explain` too); a `compare` step in the

@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -102,13 +102,9 @@ function run(...cliArgs: string[]): Run {
 function runWith({ input = '', env = { LANG: 'en_US.UTF-8', NO_COLOR: '1' }, cwd = project }: RunOptions, ...cliArgs: string[]): Run {
   // Nothing from this shell's language or colour settings: only what the test gives.
   const { LANG, LC_ALL, LC_MESSAGES, NO_COLOR, FORCE_COLOR, ...rest } = process.env;
-  try {
-    const stdout = execFileSync(join(project, 'node_modules', '.bin', 'csp-explained'), cliArgs, { cwd, encoding: 'utf8', input, stdio: 'pipe', env: { ...rest, ...env } });
-    return { stdout, stderr: '', status: 0 };
-  } catch (e) {
-    const { stdout = '', stderr = '', status = -1 } = e as { stdout?: string; stderr?: string; status?: number };
-    return { stdout, stderr: ours(stderr), status };
-  }
+  // Both outputs whatever the code: `build` writes its notes on stderr when it passes.
+  const { stdout, stderr, status } = spawnSync(join(project, 'node_modules', '.bin', 'csp-explained'), cliArgs, { cwd, encoding: 'utf8', input, stdio: 'pipe', env: { ...rest, ...env } });
+  return { stdout, stderr: ours(stderr), status: status ?? -1 };
 }
 
 await step('contents: only what is meant to be published', () => {
@@ -253,6 +249,26 @@ await step('compare: what changes from one policy to the other, and what fails',
     check(parts.status === 1 && data.parts.map((p) => p.findings.introduced.length > 0).join() === 'false,true', `two configurations: ${parts.stdout.slice(0, 300)}`);
   } catch (e) {
     check(false, `not JSON: ${e instanceof Error ? e.message : e}\n${parts.stdout}${parts.stderr}`);
+  }
+});
+
+await step('build: the policy alone on stdout, hashes from a built site\'s folder, and what fails', () => {
+  // A built site's folder, read with Node's own listing.
+  mkdirSync(join(project, 'dist', 'shop'), { recursive: true });
+  writeFileSync(join(project, 'dist', 'index.html'), `<!doctype html><title>Shop</title><script>alert('Hello, world.');</script>`);
+  writeFileSync(join(project, 'dist', 'shop', 'cart.html'), `<!doctype html><title>Cart</title><button onclick="alert('Hello, world.');">Hi</button>`);
+  const built = run('build', '-t', 'stripe', '--html', 'dist');
+  // The hash of the specification's example, as Node's Web Crypto computes it in the packed core.
+  check(
+    built.status === 0 && built.stdout.startsWith("default-src 'self';") && built.stdout.includes("'sha256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng='") && built.stdout.includes("script-src-attr 'unsafe-hashes' 'sha256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng='") && built.stderr.includes('Stripe.js') && built.stderr.includes('2 pages'),
+    `from a strict start: ${JSON.stringify(built)}`,
+  );
+  const handlers = run('build', '--start', 'nonce', '--need', 'inline-handlers', '--format', 'json');
+  try {
+    const data = JSON.parse(handlers.stdout) as { version: number; passed: boolean; requirements: { outcome: { kind: string } }[] };
+    check(handlers.status === 1 && data.version === 1 && !data.passed && data.requirements.some((r) => r.outcome.kind === 'blocked'), `handlers under a nonce: ${handlers.stdout.slice(0, 300)}`);
+  } catch (e) {
+    check(false, `not JSON: ${e instanceof Error ? e.message : e}\n${handlers.stdout}${handlers.stderr}`);
   }
 });
 

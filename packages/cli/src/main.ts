@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { runBuild } from './build.ts';
 import { runCheck } from './check.ts';
 import { runCompare } from './compare.ts';
 import { runExplain } from './explain.ts';
@@ -49,11 +50,11 @@ export async function main(args: string[], given: Io, content: ContentSource = p
   const { values, positionals } = parsed;
 
   const system = cliTranslator(localeOf(undefined, io.env)!);
-  const v = values as typeof values & { config?: string; file?: string; url?: string; tool?: string[]; origin?: string; 'fail-on'?: string; audience?: string; format?: string; own?: string[]; since?: string; message?: string; deploy?: string };
+  const v = values as typeof values & { config?: string; file?: string; url?: string; tool?: string[]; origin?: string; 'fail-on'?: string; audience?: string; format?: string; own?: string[]; since?: string; message?: string; deploy?: string; start?: string; 'older-browsers'?: boolean; need?: string[]; hash?: string[]; html?: string[] };
 
   // The config file is read before anything else, since it may set the language. Options given here win over it.
   let c: Config = {};
-  if ((known === 'check' || known === 'explain' || known === 'compare') && !values.help && !values.version) {
+  if ((known === 'check' || known === 'explain' || known === 'compare' || known === 'build') && !values.help && !values.version) {
     const read = readConfig(io, system, v.config);
     if ('error' in read) {
       io.err(read.error);
@@ -125,6 +126,32 @@ export async function main(args: string[], given: Io, content: ContentSource = p
     // The config file's tools and settings, not its policy: the two policies are what is given here.
     return runCompare(
       { sides: positionals, tool: v.tool ?? c.tools ?? [], origin: v.origin ?? c.origin, failOn: v['fail-on'] ?? c.failOn, audience: v.audience ?? c.audience, format: v.format },
+      io,
+      t,
+      content,
+      VERSION,
+    );
+  }
+  if (known === 'build') {
+    // The config file's tools and settings, not its policy: what to build on is given here, or one of the starts.
+    return runBuild(
+      {
+        policy: positionals.length > 0 ? positionals.join(' ') : undefined,
+        file: v.file,
+        url: v.url,
+        start: v.start,
+        olderBrowsers: v['older-browsers'] ?? false,
+        need: v.need ?? [],
+        hash: v.hash ?? [],
+        html: v.html ?? [],
+        tool: v.tool ?? c.tools ?? [],
+        ownTools: c.ownTools ?? [],
+        origin: v.origin ?? c.origin,
+        failOn: v['fail-on'] ?? c.failOn,
+        audience: v.audience ?? c.audience,
+        format: v.format,
+        deploy: v.deploy,
+      },
       io,
       t,
       content,

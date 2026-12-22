@@ -5,6 +5,7 @@
       "check": "Usage: csp-explained check [policy] [options]",
       "explain": "Usage: csp-explained explain [policy] [options]",
       "compare": "Usage: csp-explained compare <before> <after> [options]",
+      "build": "Usage: csp-explained build [policy] [options]",
       "tools": "Usage: csp-explained tools [search]",
       "violations": "Usage: csp-explained violations [messages] [options]"
     },
@@ -18,6 +19,7 @@
       "check": "Check a policy: will the tools you list work, and what risks it leaves. Give the policy as text, with --file, or through a pipe (curl -sI https://your-site | csp-explained check). It fails when a tool is blocked, or on a finding at --fail-on or above.",
       "explain": "Write the report the site's Report tab shows, for your policy and tools: the change to make, for developers (the default), the message to send your IT team (--audience simple), or the security review (--audience security). Give the policy as with check. It writes and doesn't fail: check is what fails.",
       "compare": "Compare two policies, as the site's Compare page does: what changes for each kind of content, the findings the change adds or fixes, and what it does to your tools. Give each policy as a file, a page's address, - for what is piped in, or the policy itself in quotes. It fails when the change adds a finding at --fail-on or above, or holds back one of your tools.",
+      "build": "Write a policy for your site and the tools it uses, as the site's Build page does: from a strict start (--start), or from your current policy given as for check (- for what is piped in), with what your pages need (--need, --hash, --html) and what each tool's documentation asks for. It writes the policy alone to stdout, and what each tool needs, what still won't work and the findings the additions bring to stderr. It fails when something can't be allowed, or when the additions bring a finding at --fail-on or above.",
       "tools": "List the tools csp-explained knows, by category, or those a search finds (by name, id, initials or category). Give a tool's id to see its features and addresses, to write --tool.",
       "violations": "Explain what the browser blocked: what each thing is, the tool behind it and the line that allows it. Give the console's messages, or the violation reports your collector received (JSON, one per line, or CSV), as text, with --file, or through a pipe. It fails when something from your site was blocked or reported; what isn't your site's doing, like a browser extension, doesn't fail."
     },
@@ -30,7 +32,7 @@
       "origin": "Your site's address, which 'self' stands for (by default, a placeholder)",
       "fail-on": "Fail on findings at this level or above: high (the default), medium, low, or never to fail on nothing, blocked tools included",
       "audience": "Who the text is for: developer (the default), simple (everyone) or security",
-      "config": "Read the options from this file (by default, csp-explained.json in the current folder, when there is one). Options given here win over it",
+      "config": "Read the options from this file (by default, csp-explained.json in the current folder, when there is one): tools, ownTools for tools the catalogue doesn't know, and settings. Options given here win over it",
       "format": "How to write the result: text (the default), json for scripts, markdown for a CI summary or a pull request comment, or sarif for GitHub code scanning (with --file)",
       "violations": {
         "file": "Read the messages from this file: the browser console's messages as copied, or violation reports as your collector stored or exported them",
@@ -48,7 +50,19 @@
       "since": "With reports: read only those received from this day on, as after a change to the policy",
       "message": "With --audience simple: how to write the message: email (the default), chat for Slack or Teams, or ticket for Jira or Linear",
       "deploy": "With --audience developer: also say where to set the policy, written for this server or platform (meta: a <meta> tag)",
-      "url": "Read the policy from this page: its Content-Security-Policy headers and the <meta> tags of the HTML it serves, in one request from your machine. A tag its JavaScript adds isn't seen"
+      "url": "Read the policy from this page: its Content-Security-Policy headers and the <meta> tags of the HTML it serves, in one request from your machine. A tag its JavaScript adds isn't seen",
+      "build": {
+        "file": "Build on the policy in this file: the policy itself, HTTP headers, HTML with a <meta> tag, or a server's configuration that sets one policy",
+        "url": "Build on this page's policy: its Content-Security-Policy headers and the <meta> tags of the HTML it serves, in one request from your machine",
+        "fail-on": "Fail on findings the additions bring at this level or above: high (the default), medium, low, or never to fail on nothing, needs that can't be allowed included",
+        "format": "How to write the result: text (the default: the policy on stdout, the rest on stderr), json for scripts, or markdown for a CI summary or a pull request comment",
+        "deploy": "Write the policy where it goes, for this server or platform, instead of the policy alone (meta: a <meta> tag)"
+      },
+      "start": "Start from a strict policy, without a policy of your own: allowlist (the default) trusts scripts by where they come from; nonce trusts those your pages give their nonce, with 'strict-dynamic'",
+      "older-browsers": "With --start nonce: add the fallback for browsers too old for 'strict-dynamic' ('unsafe-inline' https:), which current browsers ignore",
+      "need": "What your own pages do that needs an exception: inline-scripts, inline-handlers, eval, inline-styles, style-attributes or data-images. Separate them with commas, or repeat it",
+      "hash": "Allow one piece of inline code by its hash rather than all of it: inline-scripts=sha256-…, as the browser's console gives it. Repeat it for each one",
+      "html": "Allow the inline code of this HTML page by hash, or of every page in this folder: each <script> and <style> block, onclick=\"…\" and style=\"…\" attribute, and the integrity hashes of <script src>. Repeat it for each page or folder"
     },
     "values": {
       "lang": "en|fr",
@@ -69,7 +83,14 @@
       "since": "YYYY-MM-DD",
       "message": "email|chat|ticket",
       "deploy": "nginx|apache|cloudfront|netlify|vercel|express|meta",
-      "url": "url"
+      "url": "url",
+      "build": {
+        "format": "text|json|markdown"
+      },
+      "start": "allowlist|nonce",
+      "need": "need[,…]",
+      "hash": "need=hash",
+      "html": "path"
     },
     "errors": {
       "usage": "{detail}\nSee csp-explained{command} --help.",
@@ -100,7 +121,8 @@
         "object": "{path} should hold an object, like { \"tools\": [\"hotjar\"] }.",
         "key": "{path} has a \"{key}\" option, which doesn't exist. Options: {keys}.",
         "string": "In {path}, \"{key}\" should be text.",
-        "tools": "In {path}, \"tools\" should be a list of tools written as for --tool, like [\"hotjar:tracking\", \"stripe\"]."
+        "tools": "In {path}, \"tools\" should be a list of tools written as for --tool, like [\"hotjar:tracking\", \"stripe\"].",
+        "ownTools": "In {path}, \"ownTools\" should be a list of tools, each with a name and the addresses of what it loads, like [{ \"name\": \"Our CDN\", \"needs\": { \"script\": [\"https://cdn.example.com\"] } }]."
       },
       "sarifFile": "SARIF points at the policy in its file: give it with --file, or as file in csp-explained.json.",
       "oneSearch": "Search for one thing at a time, in quotes if it has spaces.",
@@ -126,7 +148,20 @@
       },
       "url": "\"{url}\" isn't a page's address. Write it in full, like https://shop.example.",
       "fetch": "Couldn't read {url}: {detail}.",
-      "noPolicyUrl": "{url} sends no Content-Security-Policy: none in its headers, nor in a <meta> tag of the HTML it serves. A tag its JavaScript adds isn't seen here: the console snippet of https://csp-explained.com/find-my-csp finds it in your browser."
+      "noPolicyUrl": "{url} sends no Content-Security-Policy: none in its headers, nor in a <meta> tag of the HTML it serves. A tag its JavaScript adds isn't seen here: the console snippet of https://csp-explained.com/find-my-csp finds it in your browser.",
+      "build": {
+        "twoStarts": "Give a policy to build on, or --start, not both.",
+        "olderBrowsers": "--older-browsers is for --start nonce: it is the fallback for browsers too old for 'strict-dynamic'.",
+        "hashNeed": "\"{spec}\" should name the code it allows, then its hash: {needs}, like inline-scripts=sha256-….",
+        "hash": "\"{spec}\" has no hash the browser knows. Write it as the console gives it, like inline-scripts=sha256-….",
+        "notHtml": "{file} isn't HTML: --html reads a page's <script> and <style> blocks and its attributes. For one piece of code, give its hash with --hash.",
+        "ownType": "{tool} can't load \"{type}\" in ownTools. Kinds of content: {types}.",
+        "ownSource": "{tool}: browsers don't understand {values}. Write addresses like https://cdn.example.com or https://*.example.com; keywords need quotes, like 'self'.",
+        "parts": "{file} sets a policy for several parts of the site: build on one of them, given as text or in a file of its own.{parts}",
+        "noPages": "There is no HTML page in {folder}: give the folder your site is built into, or the pages themselves.",
+        "stdin": "Nothing was piped in for -. Pipe the policy in, or give it as text, with --file or with --url.",
+        "hashLength": "The hash in \"{spec}\" is too short or too long for its algorithm, so it would match no code. Copy it whole, as the console gives it."
+      }
     },
     "credit": "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
     "check": {
@@ -156,6 +191,46 @@
       "only": {
         "before": "Only in the before file: the after one sends no policy here.",
         "after": "Only in the after file: the before one sent no policy here."
+      }
+    },
+    "build": {
+      "title": "Content-Security-Policy built",
+      "policy": "The policy",
+      "added": "What each one needs",
+      "nothingAsked": "Nothing asked for: name your tools with --tool, and what your pages need with --need.",
+      "findings": "New with your additions",
+      "noFindings": "The additions bring no findings.",
+      "remaining": {
+        "one": "{count} finding was in the starting policy already.",
+        "other": "{count} findings were in the starting policy already."
+      },
+      "live": "Before you enforce it",
+      "footer": "Built with csp-explained {version} (https://csp-explained.com).",
+      "html": {
+        "hashes": {
+          "one": "{file}: {count} hash of inline code.",
+          "other": "{file}: {count} hashes of inline code."
+        },
+        "none": "{file}: no inline code to hash.",
+        "folder": {
+          "one": "{folder}: {count} hash of inline code, from {pages}.",
+          "other": "{folder}: {count} hashes of inline code, from {pages}."
+        },
+        "pages": {
+          "one": "{count} page",
+          "other": "{count} pages"
+        }
+      },
+      "result": {
+        "passed": "Passed: everything asked for is allowed, and the additions bring no finding rated {level} or above.",
+        "blocked": {
+          "one": "{count} need can't be allowed ({tools})",
+          "other": "{count} needs can't be allowed ({tools})"
+        },
+        "introduced": {
+          "one": "{count} new finding rated {level} or above",
+          "other": "{count} new findings rated {level} or above"
+        }
       }
     },
     "config": {
