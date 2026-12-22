@@ -1,7 +1,7 @@
 import type { Translate } from '@csp-explained/core/i18n';
-import { markdownFooterText, markdownPlain } from './markdown.ts';
+import { markdownFooterText, markdownPlain, resultMarkdown } from './markdown.ts';
 import { markdownText, terminalText } from './site.ts';
-import { MARK, painter } from './text.ts';
+import { MARK, painter, resultLine } from './text.ts';
 import type { Tone } from './view.ts';
 
 /**
@@ -23,7 +23,8 @@ export interface Doc {
   /** The Markdown's title. */
   title: string;
   blocks: Block[];
-  result: { text: string; tone: Tone };
+  /** `never`: nothing was checked (`--fail-on never`), said without a mark. */
+  result: { text: string; tone: Tone | 'never' };
   /** The Markdown's last line: what wrote it, and the credit its sources ask for. */
   footer: { text: string; credit: string };
 }
@@ -63,7 +64,7 @@ export function docText(doc: Doc, t: Translate, colour: boolean): string {
     }
   };
   write(doc.blocks, '  ');
-  out.push('', paint(doc.result.tone, `${MARK[doc.result.tone]} ${doc.result.text}`));
+  out.push('', resultLine(doc.result, colour));
   return `${out.join('\n').replace(/^\n+/, '')}\n`;
 }
 
@@ -71,7 +72,7 @@ export function docText(doc: Doc, t: Translate, colour: boolean): string {
 export function docMarkdown(doc: Doc, t: Translate): string {
   const say = (text: string) => markdownText(t, text);
   const caption = captionOf(t);
-  const out = [`## ${markdownPlain(doc.title)}`, '', `**${MARK[doc.result.tone]} ${markdownPlain(doc.result.text)}**`];
+  const out = [`## ${markdownPlain(doc.title)}`, '', resultMarkdown(doc.result)];
   const write = (blocks: Block[]) => {
     for (const b of blocks) {
       switch (b.kind) {

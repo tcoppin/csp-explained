@@ -68,7 +68,12 @@ describe('csp-explained compare', () => {
     expect(stdout).toContain(`✗ Hotjar: ${cli('cli.verdict.blocked')}\n    ${core('compare.tools.was', { verdict: cli('cli.verdict.allowed') })}`);
     expect(stdout).toContain(`${core('resources.connect')} https://*.hotjar.com: ${cli('cli.verdict.blocked')}`);
     expect(stdout).toContain(cli('cli.compare.result.worse', { count: 1, tools: 'Hotjar' }));
-    expect((await compare([allowed, without, '-t', 'hotjar', '--fail-on', 'never'])).code).toBe(0);
+    const never = await compare([allowed, without, '-t', 'hotjar', '--fail-on', 'never']);
+    expect(never.code).toBe(0);
+    // Nothing was checked: said as check says it, without the mark of a check that passed.
+    expect(never.stdout.endsWith('\nNothing fails with --fail-on never.\n')).toBe(true);
+    const markdown = await compare([allowed, without, '-t', 'hotjar', '--fail-on', 'never', '--format', 'markdown']);
+    expect(markdown.stdout).toContain('\n**Nothing fails with --fail-on never.**\n');
     // The other way round, the change lets the tool work: nothing fails, even at the strictest level.
     const better = await compare([without, allowed, '-t', 'hotjar', '--fail-on', 'low']);
     expect(better.code).toBe(0);
