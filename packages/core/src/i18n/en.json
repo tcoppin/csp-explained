@@ -596,5 +596,77 @@
       "blocked": "Blocked",
       "needs-nonce": "Only with the page's nonce"
     }
+  },
+  "build": {
+    "start": {
+      "otherPolicies": {
+        "one": "Another policy found: {count}. The builder works on the first enforced one.",
+        "other": "Other policies found: {count}. The builder works on the first enforced one."
+      }
+    },
+    "site": {
+      "needs": {
+        "inline-scripts": {
+          "label": "Have code written directly in the page",
+          "hint": "<script> blocks with code inside, such as a tag snippet pasted into the page.",
+          "detail": "Inline <script> elements. Allowed with 'unsafe-inline', or with the nonce."
+        },
+        "inline-handlers": {
+          "label": "Use onclick=\"…\" attributes",
+          "hint": "Buttons or links with code in an attribute. Common in older sites and some themes.",
+          "detail": "Inline event handlers (script-src-attr). A nonce can't cover them: only 'unsafe-inline' or 'unsafe-hashes'."
+        },
+        "eval": {
+          "label": "Run code built from text",
+          "hint": "Some older libraries and templates do this. Rare in modern sites.",
+          "detail": "eval(), new Function() or setTimeout with a string. Needs 'unsafe-eval'."
+        },
+        "inline-styles": {
+          "label": "Have styles written directly in the page",
+          "hint": "<style> blocks inside the page, common with page builders.",
+          "detail": "Inline <style> elements. Allowed with 'unsafe-inline', or with the nonce."
+        },
+        "style-attributes": {
+          "label": "Use style=\"…\" attributes",
+          "hint": "Elements styled one by one, common with page builders and rich-text content.",
+          "detail": "Style attributes (style-src-attr). Allowed with 'unsafe-inline', or one by one with 'unsafe-hashes' and their hashes."
+        },
+        "data-images": {
+          "label": "Show images written as data: addresses",
+          "hint": "Small icons embedded in the code instead of loaded as files.",
+          "detail": "data: URLs in img-src. Low risk for images."
+        }
+      },
+      "you": "Your site"
+    },
+    "own": {
+      "reason": "You added it for {name}."
+    },
+    "outcome": {
+      "added": "Added to {directive}",
+      "allowed": "Already allowed by {source}",
+      "unrestricted": "Already allowed: nothing restricts it",
+      "needs-nonce": "Needs the nonce: add it to this tool's <script> tag on your pages",
+      "needs-hash": "Blocked once hashes are listed: this code needs a hash of its own, or a nonce",
+      "blocked": "Can't be allowed by adding a value"
+    },
+    "review": {
+      "nonceTitle": "Replace the nonce placeholder",
+      "nonce": "`{placeholder}` stands for the value your server must generate: a new random one for **every page**, also set as the `nonce` attribute of your `<script>` tags. A fixed value gives no protection. [How to add it on your stack](/nonces#stacks-title).",
+      "waitingTitle": "Waiting on the nonce",
+      "partialTitle": "Check these tools before you enforce the policy",
+      "partial": "Their official documentation doesn't say everything they need: {tools}. Put the policy live with `Content-Security-Policy-Report-Only` first, and add what the browser console shows for them.",
+      "reportOnly": "Start with `Content-Security-Policy-Report-Only`: nothing is blocked, and the browser console lists what would be. When it stays quiet, switch to `Content-Security-Policy`. To have them sent to you instead of reading the console, [set up reporting](/reporting).",
+      "fromTools": "new with your changes"
+    }
+  },
+  "hashes": {
+    "skipped": {
+      "external": "A <script src=…> without an integrity attribute loads a file: it's allowed by the file's address. With an integrity attribute, the hashes it lists can allow it instead.",
+      "data": "A <script> holding data, such as JSON-LD, doesn't run and needs no hash.",
+      "empty": "An empty block or attribute was left out.",
+      "javascript-link": "A javascript: link was left out: browsers check it like a <script> block, so its hash would go in script-src, where it stops 'unsafe-inline' from allowing your other inline scripts. A button with a listener works under any policy."
+    },
+    "external": "A <script src=…> is allowed by the hashes in its integrity attribute: keep the attribute on the tag, and update the hashes when the file changes."
   }
 }
