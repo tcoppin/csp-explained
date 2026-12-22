@@ -209,7 +209,7 @@ export function compareDoc(compared: Compared[], files: string[], t: Translate, 
 }
 
 function resultOf(t: Translate, failing: ReturnType<typeof failures>, failOn: FailOn): Doc['result'] {
-  if (failOn === 'never') return { text: t('cli.result.never'), tone: 'good' };
+  if (failOn === 'never') return { text: t('cli.result.never'), tone: 'never' };
   const level = t(`report.security.level.${failOn}`).toLowerCase();
   const reasons = [
     ...(failing.introduced.length > 0 ? [t('cli.compare.result.introduced', { count: failing.introduced.length, level })] : []),
