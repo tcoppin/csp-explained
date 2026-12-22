@@ -646,7 +646,7 @@
       "added": "Ajouté à {directive}",
       "allowed": "Déjà autorisé par {source}",
       "unrestricted": "Déjà autorisé : rien ne le limite",
-      "needs-nonce": "Demande le nonce : ajoutez-le à la balise <script> de cet outil sur vos pages",
+      "needs-nonce": "Demande le nonce : ajoutez-le aux balises <script> de vos pages qui contiennent ou chargent ce code",
       "needs-hash": "Bloqué dès que des empreintes sont listées : ce code a besoin de sa propre empreinte, ou d'un nonce",
       "blocked": "Impossible à autoriser en ajoutant une valeur"
     },
