@@ -219,6 +219,15 @@ const IGNORED_IN_REPORT_ONLY = new Set(['sandbox', 'upgrade-insecure-requests'])
 const HASH_LENGTH: Record<string, number> = { sha256: 43, sha384: 64, sha512: 86 };
 
 /**
+ * Whether a hash source (`'sha256-…'`, quoted) has a digest as long as its algorithm gives: a shorter or longer one
+ * matches no code, so the browser blocks what it was meant to allow.
+ */
+export function hashFits(raw: string): boolean {
+  const [algorithm, digest = ''] = raw.replace(/^'|'$/g, '').split(/-(.*)/s) as [string, string?];
+  return digest.replace(/=+$/, '').length === HASH_LENGTH[algorithm.toLowerCase()];
+}
+
+/**
  * 'strict-dynamic' only trusts scripts loaded by a script that carries the nonce or a listed hash: without either in
  * the same directive, no script runs. default-src counts only where it decides for scripts (no script-src).
  */
@@ -246,8 +255,7 @@ function collectValueIssues(d: Directive, policyIndex: number, issues: ParseIssu
     } else if (v.kind === 'nonce' && isNoncePlaceholder(v.raw)) {
       issues.push({ code: 'placeholder-nonce', policyIndex, directive: d.name, value: v.raw, span: v.span });
     } else if (v.kind === 'hash') {
-      const [algorithm, digest] = v.raw.slice(1, -1).split(/-(.*)/s) as [string, string];
-      if (digest.replace(/=+$/, '').length !== HASH_LENGTH[algorithm.toLowerCase()]) {
+      if (!hashFits(v.raw)) {
         issues.push({ code: 'hash-length', policyIndex, directive: d.name, value: v.raw, span: v.span });
       }
     } else if (v.kind === 'host' && KEYWORDS.has(`'${v.value}'`)) {

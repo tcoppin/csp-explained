@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distinctIssues, issueLevel, issuesAt, parse } from './parser.ts';
+import { distinctIssues, hashFits, issueLevel, issuesAt, parse } from './parser.ts';
 import { DIRECTIVES } from './directives.ts';
 
 const codes = (input: string) => parse(input).issues.map((i) => i.code);
@@ -26,6 +26,14 @@ describe('parse', () => {
     // Without padding, and in base64url, the length is the same.
     expect(codes("script-src 'sha256-qznLcsROx4GACP2dm0UCKCzCG-HiZ1guq6ZZDob_Tng'")).toEqual([]);
     expect(codes(`style-src 'sha384-${'A'.repeat(64)}' 'sha512-${'A'.repeat(86)}=='`)).toEqual([]);
+  });
+
+  it('tells a hash of the right length, with or without its quotes', () => {
+    expect(hashFits("'sha256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng='")).toBe(true);
+    expect(hashFits('SHA256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng')).toBe(true);
+    expect(hashFits("'sha256-abc'")).toBe(false);
+    expect(hashFits(`'sha384-${'A'.repeat(43)}='`)).toBe(false);
+    expect(hashFits("'md5-abc'")).toBe(false);
   });
 
   it("flags a domain name whose encoded form (xn--) isn't valid, and keeps the valid ones quiet", () => {

@@ -60,8 +60,13 @@ export function toolNote(t: Translate, f: SecurityFinding, a: Pick<Analysis, 've
   return withNonce.length > 0 ? `${needed} ${t('report.security.nonceWay', { tools: list(withNonce.map((v) => v.name)) })}` : needed;
 }
 
-// Mistakes in how the policy is written: "Things to check" already lists them from our parser, in its own words.
 const SYNTAX = new Set(['unknown-directive', 'missing-semicolon', 'invalid-keyword']);
+
+/**
+ * A finding about how the policy is written (a directive's name, a missing semicolon, a keyword without quotes): our
+ * parser's issues ("Things to check") already say it, in their own words. Only the full security review repeats it.
+ */
+export const isSyntaxFinding = (f: Pick<SecurityFinding, 'id'>) => SYNTAX.has(f.id);
 
 /**
  * The findings "Things to check" lists, high first, once per kind of risk (two policies with the same weakness are

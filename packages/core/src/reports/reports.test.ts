@@ -8,7 +8,7 @@ import { CHANGED_HANDS } from '../csp/changed-hands.ts';
 import { parse } from '../csp/parser.ts';
 import { evaluateSecurity, findingKey, type SecurityFinding } from '../csp/security.ts';
 import { deploySnippet, developerReport, headersBesideMeta, metaBesideHeaders, policyDiff, TARGETS } from './developer.ts';
-import { findingText, risksToCheck, riskText, securityReport, suggestsStrictPolicy, summaryLine, toolNote } from './security.ts';
+import { findingText, isSyntaxFinding, risksToCheck, riskText, securityReport, suggestsStrictPolicy, summaryLine, toolNote } from './security.ts';
 import { itRequest, itReview } from './simple.ts';
 
 const t = translator('en');
@@ -34,6 +34,15 @@ describe('analyze', () => {
     expect(a.patches.map((p) => p.policyIndex)).toEqual([0, 1]);
     expect(a.introducedFindings.some((f) => f.policyIndex === 1)).toBe(true);
     expect(a.introducedFindings.every((f) => f.reportOnly === (f.policyIndex === 0))).toBe(true);
+  });
+});
+
+describe('isSyntaxFinding', () => {
+  it("tells the evaluator's findings about how the policy is written, which the parser's issues already say", () => {
+    const a = analyze("default-src 'self'; scritp-src https://a.example; script-src 'unsafe-inline'", []);
+    expect(a.parsed.issues.map((i) => i.code)).toContain('unknown-directive');
+    expect(a.findings.filter(isSyntaxFinding).map((f) => f.id)).toEqual(['unknown-directive']);
+    expect(a.findings.some((f) => !isSyntaxFinding(f) && f.id === 'script-unsafe-inline')).toBe(true);
   });
 });
 
