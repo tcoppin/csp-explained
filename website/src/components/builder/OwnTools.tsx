@@ -1,13 +1,7 @@
 import { useState } from 'preact/hooks';
-import { isValidSource, type CustomTool } from '@csp-explained/core';
+import { isValidSource, OWN_TOOL_TYPES, type CustomTool } from '@csp-explained/core';
 import { CANONICAL_DIRECTIVE, type ResourceType } from '@csp-explained/core/csp';
 import { useT } from '../ui/i18n';
-
-/**
- * What an own tool can load, in the order people think of it. Labels: `resources.*`, followed by the directive
- * name (never translated), which is how vendor documentation usually names them.
- */
-const TYPES: ResourceType[] = ['script', 'style', 'img', 'font', 'connect', 'frame', 'media', 'worker', 'form'];
 
 interface Row {
   type: ResourceType;
@@ -57,7 +51,7 @@ export function OwnToolEditor({ initial, isNew, onSave, onCancel }: EditorProps)
         {rows.map((r, i) => (
           <div key={i} class="own-row">
             <select aria-label={t('build.own.type')} value={r.type} onChange={(e) => update(i, { type: e.currentTarget.value as ResourceType })}>
-              {TYPES.map((type) => (
+              {OWN_TOOL_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {t(`resources.${type}`)} ({CANONICAL_DIRECTIVE[type]})
                 </option>
