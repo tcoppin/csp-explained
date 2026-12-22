@@ -15,11 +15,25 @@ import { COMMANDS, GLOBAL_OPTIONS, isCommand } from './options.ts';
 /** The CLI's version: its package.json is one folder up, from `src/` as from `dist/`. */
 export const VERSION = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
+/**
+ * Where the command is: the first argument, or after options every command takes (`csp-explained --lang fr check …`).
+ * Any other option first means there is none.
+ */
+function commandAt(args: string[]): number | undefined {
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === '--lang') i++;
+    else if (!arg.startsWith('--lang=') && !['-h', '--help', '-v', '--version'].includes(arg)) return arg.startsWith('-') ? undefined : i;
+  }
+  return undefined;
+}
+
 /** Runs the CLI with these arguments, and gives the exit code (`EXIT`). */
 export async function main(args: string[], given: Io, content: ContentSource = packagedContent): Promise<number> {
   const io = terminalSafe(given);
-  const command = args[0] && !args[0].startsWith('-') ? args[0] : undefined;
-  const rest = command ? args.slice(1) : args;
+  const at = commandAt(args);
+  const command = at === undefined ? undefined : args[at];
+  const rest = at === undefined ? args : [...args.slice(0, at), ...args.slice(at + 1)];
   const known = command && isCommand(command) ? command : undefined;
   const own = known ? COMMANDS[known] : {};
 
