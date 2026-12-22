@@ -89,7 +89,7 @@ describe('csp-explained check with a configuration file', () => {
 
     const { stdout } = await check(['--file', 'nginx.conf', '--format', 'json'], { 'nginx.conf': NGINX });
     const json = JSON.parse(stdout);
-    expect(json).toMatchObject({ version: 2, passed: false, config: { format: 'nginx', notes: [{ code: 'not-inherited', line: 6 }] } });
+    expect(json).toMatchObject({ version: 3, passed: false, config: { format: 'nginx', notes: [{ code: 'not-inherited', line: 6 }] } });
     expect(json.policies).toBeUndefined();
     expect(json.places.map((p: { scope: string[]; line: number; passed: boolean; policies: unknown[] }) => [p.scope.length, p.line, p.passed, p.policies.length])).toEqual([
       [1, 1, true, 1],

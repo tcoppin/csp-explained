@@ -9,9 +9,10 @@ import { findingViewer, toolDirective, type CheckView } from './view.ts';
 
 /**
  * The format's version. The JSON is an interface: renaming or removing a field, or changing what one means, is a
- * breaking change of the CLI and a new version here. Adding a field isn't.
+ * breaking change of the CLI and a new version here. Adding a field isn't. Version 3 counts policies from 1, as `compare`
+ * does and as people do ("policy 2").
  */
-export const JSON_VERSION = 2;
+export const JSON_VERSION = 3;
 
 /**
  * Everything `check` found, for scripts: the data (ids, levels, verdicts, as the core names them) and, beside it, the
@@ -71,7 +72,7 @@ function checkJson(result: CheckResult, view: CheckView, t: Translate, audience:
     id: f.id,
     level: f.level,
     maybe: f.maybe,
-    policy: f.policyIndex,
+    policy: f.policyIndex + 1,
     reportOnly: f.reportOnly,
     directive: f.directive,
     value: f.value ?? null,
@@ -79,7 +80,7 @@ function checkJson(result: CheckResult, view: CheckView, t: Translate, audience:
     text: say(f).text,
   });
   return {
-    policies: a.parsed.policies.map((p, index) => ({ index, origin: p.origin, reportOnly: p.reportOnly, header: headerName(p.reportOnly), text: p.text })),
+    policies: a.parsed.policies.map((p, index) => ({ index: index + 1, origin: p.origin, reportOnly: p.reportOnly, header: headerName(p.reportOnly), text: p.text })),
     tools: view.tools.map((tool) => ({
       id: tool.check.vendor.id,
       name: tool.check.vendor.name,
@@ -96,13 +97,13 @@ function checkJson(result: CheckResult, view: CheckView, t: Translate, audience:
       })),
       nonce: tool.nonce ?? null,
     })),
-    issues: a.parsed.issues.map((i) => ({ code: i.code, level: issueLevel(i), policy: i.policyIndex, directive: i.directive ?? null, value: i.value ?? null, text: issueText(t, i) })),
+    issues: a.parsed.issues.map((i) => ({ code: i.code, level: issueLevel(i), policy: i.policyIndex + 1, directive: i.directive ?? null, value: i.value ?? null, text: issueText(t, i) })),
     findings: a.findings.map(finding),
     change:
       a.patches.length > 0
         ? {
             diff: view.change?.diff ?? '',
-            policies: patchedPolicies(a).map((p, index) => ({ index, header: headerName(p.reportOnly), text: p.text, changed: p.changed })),
+            policies: patchedPolicies(a).map((p, index) => ({ index: index + 1, header: headerName(p.reportOnly), text: p.text, changed: p.changed })),
             introducedFindings: a.introducedFindings.map(finding),
           }
         : null,

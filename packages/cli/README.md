@@ -87,7 +87,8 @@ included. A tool that only needs the page's nonce, or that a report-only policy 
 - `--audience developer` (the default), `simple` for everyone, or `security`.
 - `--lang en` or `fr`. By default, your system's language when it is one of them, otherwise English.
 
-The JSON has a `version` field: it changes when fields are renamed or removed, or change meaning.
+The JSON has a `version` field: it changes when fields are renamed or removed, or change meaning. Every command's JSON
+counts policies from 1, as its text does ("policy 2"); `check`'s counted them from 0 before its version 3.
 
 ### A config file
 

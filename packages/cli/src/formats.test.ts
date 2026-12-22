@@ -21,15 +21,15 @@ describe('--format json', () => {
     expect(code).toBe(1);
     const json = JSON.parse(stdout);
     expect(json).toMatchObject({ version: JSON_VERSION, passed: false, failOn: 'high', language: 'en', audience: 'developer', origin: 'https://shop.example' });
-    expect(json.policies).toEqual([{ index: 0, origin: 'raw', reportOnly: false, header: 'Content-Security-Policy', text: OPEN }]);
+    expect(json.policies).toEqual([{ index: 1, origin: 'raw', reportOnly: false, header: 'Content-Security-Policy', text: OPEN }]);
     const [hotjar] = json.tools;
     expect(hotjar).toMatchObject({ id: 'hotjar', name: 'Hotjar', features: ['tracking'], verdict: 'blocked', failing: true, text: 'blocked by this policy', nonce: null });
     expect(hotjar.requirements).toContainEqual({ type: 'script', source: 'https://static.hotjar.com', verdict: 'blocked', directive: 'script-src' });
     expect(hotjar.requirements).toContainEqual({ type: 'inline-style', source: "'unsafe-inline'", verdict: 'blocked', directive: 'default-src' });
     expect(json.issues).toContainEqual(expect.objectContaining({ code: 'missing-quotes', level: 'check', directive: 'script-src', value: 'self' }));
-    expect(json.findings).toContainEqual(expect.objectContaining({ id: 'script-unsafe-inline', level: 'high', failing: true, policy: 0, directive: 'script-src', value: "'unsafe-inline'" }));
+    expect(json.findings).toContainEqual(expect.objectContaining({ id: 'script-unsafe-inline', level: 'high', failing: true, policy: 1, directive: 'script-src', value: "'unsafe-inline'" }));
     expect(json.change.diff).toContain('+ connect-src');
-    expect(json.change.policies[0]).toMatchObject({ index: 0, header: 'Content-Security-Policy', changed: true });
+    expect(json.change.policies[0]).toMatchObject({ index: 1, header: 'Content-Security-Policy', changed: true });
     expect(json.change.introducedFindings.length).toBeGreaterThan(0);
     expect(json.result).toBe('Failed: 1 tool blocked (Hotjar) and 1 finding rated high or above.');
   });
