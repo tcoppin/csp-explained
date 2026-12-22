@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { askedFor, baselinePolicy, buildPolicy, customContribution, groupPlaced, isValidSource, placedOutcome, siteContribution, siteHashesOf, vendorContribution, withHashes, type Contribution } from './build.ts';
+import { askedFor, baselinePolicy, buildPolicy, customContribution, groupPlaced, isValidSource, ownToolSelection, placedOutcome, siteContribution, siteHashesOf, vendorContribution, withHashes, type Contribution } from './build.ts';
 import { parseVendor } from './loader/schema.ts';
 import { parse } from './csp/parser.ts';
+import { analyze } from './analysis.ts';
 
 const SELF = 'https://shop.example.com';
 
@@ -150,6 +151,18 @@ describe('buildPolicy with hashes', () => {
     expect(change.created).toBe(true);
     expect(change.added).toEqual([HASH, 'https://cdn.example.org']);
     expect(change.before).toBeUndefined();
+  });
+});
+
+describe('ownToolSelection', () => {
+  const tool = { id: 'own-1', name: 'Our CDN', needs: [{ type: 'img' as const, sources: ['https://cdn.shop.example', 'self'] }, { type: 'font' as const, sources: ['nothing valid'] }] };
+
+  it('checks a tool the catalogue doesn\'t know like one it does, with the addresses browsers understand', () => {
+    const a = analyze("default-src 'self'", [ownToolSelection(tool)], SELF);
+    expect(a.vendors[0]!.vendor.name).toBe('Our CDN');
+    expect(a.vendors[0]!.verdict).toBe('blocked');
+    expect(a.vendors[0]!.results.map((r) => r.requirement.source)).toEqual(['https://cdn.shop.example']);
+    expect(a.patches[0]!.after).toBe("default-src 'self'; img-src 'self' https://cdn.shop.example");
   });
 });
 

@@ -1,5 +1,6 @@
 import { DEFAULT_ORIGIN, sameFinding, type VendorSelection } from './analysis.ts';
 import { requirementsOf } from './catalogue/requirements.ts';
+import type { Feature, Vendor } from './catalogue/types.ts';
 import { checkRequirement, checkRequirements, type Requirement, type RequirementResult } from './csp/compat.ts';
 import { KEYWORDS, NONCE_PLACEHOLDER, type ResourceType } from './csp/directives.ts';
 import type { Policy } from './csp/model.ts';
@@ -101,6 +102,9 @@ export function siteContribution(needs: SiteNeed[], hashes: SiteHashes = {}): Co
   };
 }
 
+/** What a tool the catalogue doesn't know can load, in the order people think of it. */
+export const OWN_TOOL_TYPES = ['script', 'style', 'img', 'font', 'connect', 'frame', 'media', 'worker', 'form'] as const satisfies readonly ResourceType[];
+
 /** A tool the catalogue doesn't know, described by the visitor. */
 export interface CustomTool {
   id: string;
@@ -111,6 +115,17 @@ export interface CustomTool {
 /** What a catalogue tool asks for, with the features picked (as `selectionsOf` gives them). */
 export function vendorContribution({ vendor, features }: VendorSelection): Contribution {
   return { by: { kind: 'vendor', id: vendor.id, label: vendor.name }, requirements: features.flatMap(requirementsOf) };
+}
+
+/**
+ * An own tool as the analysis takes the catalogue's: one feature, under the tool's name, with the addresses browsers
+ * understand. It has no documentation, so nothing about it says how to give it the nonce.
+ */
+export function ownToolSelection(tool: CustomTool): VendorSelection {
+  const requirements = tool.needs.map((n) => ({ type: n.type, sources: n.sources.filter(isValidSource), reason: '' })).filter((r) => r.sources.length > 0);
+  const feature: Feature = { id: 'own', label: tool.name, default: true, requirements };
+  const vendor: Vendor = { id: tool.id, name: tool.name, category: 'other', website: '', sources: [], lastVerified: '', confidence: 'verified', features: [feature] };
+  return { vendor, features: [feature] };
 }
 
 export function customContribution(tool: CustomTool): Contribution {
