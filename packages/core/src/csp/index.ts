@@ -11,8 +11,8 @@ export { CANONICAL_DIRECTIVE, directiveInfo, DIRECTIVES, EFFECTIVE_DIRECTIVE, KE
 export type { DirectiveCategory, DirectiveInfo, ResourceType } from './directives.ts';
 export { findDirective, requiresTrustedTypes, resolve } from './fallback.ts';
 export type { Resolution } from './fallback.ts';
-export { hashSource, inlineBlocks, isAttributeKind } from './hash.ts';
-export type { HashKind, InlineBlock, InlineHash, InlineKind } from './hash.ts';
+export { hashInlineCode, hashSource, inlineBlocks, isAttributeKind } from './hash.ts';
+export type { HashedCode, HashKind, InlineBlock, InlineHash, InlineKind, LeftOut } from './hash.ts';
 export { checkResource, ignoredSources, sourceApplies } from './matcher.ts';
 export type { MatchResult, Verdict } from './matcher.ts';
 export type { Audience, Directive, IssueCode, ParseIssue, ParseResult, Policy, PolicyOrigin, SourceExpression, Span } from './model.ts';

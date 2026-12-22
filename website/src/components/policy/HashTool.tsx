@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { withHashes } from '@csp-explained/core';
-import { hashSource, inlineBlocks, isAttributeKind, type HashKind, type InlineHash, type InlineKind, type Audience } from '@csp-explained/core/csp';
+import { hashInlineCode, isAttributeKind, type HashKind, type InlineHash, type InlineKind, type Audience } from '@csp-explained/core/csp';
 import { CodeBox } from '../ui/CodeBox';
 import { useT } from '../ui/i18n';
 import { Rich } from '../ui/Rich';
@@ -48,30 +48,20 @@ export function HashTool({ id, kinds, hashes, onChange }: Props) {
   const add = async () => {
     const found: InlineHash[] = [];
     const skipped: string[] = [];
-    // The same code as a block and as an attribute has one hash, needed in two rules.
-    const same = (kind: HashKind, source: string) => (h: InlineHash) => h.kind === kind && h.source === source;
-    const keep = (kind: HashKind, source: string) => {
-      if (!hashes.some(same(kind, source)) && !found.some(same(kind, source))) found.push({ kind, source });
-      else skipped.push(t('hashes.skipped.known'));
-    };
-    const blocks = inlineBlocks(text);
-    if (blocks.length === 0) skipped.push(t('hashes.skipped.nothing'));
-    for (const block of blocks) {
-      const blockKind = block.kind ?? (chooses ? untagged : kinds[0]!);
-      if (block.skipped) skipped.push(t(`hashes.skipped.${block.skipped}`));
-      else if (!kinds.includes(blockKind)) skipped.push(t(`hashes.skipped.other.${blockKind}`));
-      else if (block.integrity) {
-        for (const source of block.integrity) {
-          previews.set(source, preview(`<script src="${block.src ?? ''}">`));
-          keep(blockKind, source);
-        }
-        skipped.push(t('hashes.external'));
-      } else {
-        const source = await hashSource(block.content);
-        previews.set(source, preview(block.content));
-        keep(blockKind, source);
+    const { hashed, left } = await hashInlineCode(text, chooses ? untagged : kinds[0]);
+    if (hashed.length === 0 && left.length === 0) skipped.push(t('hashes.skipped.nothing'));
+    for (const { reason } of left) skipped.push(t(`hashes.skipped.${reason}`));
+    for (const { hash, block } of hashed) {
+      if (!kinds.includes(hash.kind)) {
+        skipped.push(t(`hashes.skipped.other.${hash.kind}`));
+        continue;
       }
+      previews.set(hash.source, preview(block.integrity ? `<script src="${block.src ?? ''}">` : block.content));
+      // The same code as a block and as an attribute has one hash, needed in two rules.
+      if (hashes.some((h) => h.kind === hash.kind && h.source === hash.source)) skipped.push(t('hashes.skipped.known'));
+      else found.push(hash);
     }
+    if (hashed.some((h) => h.block.integrity && kinds.includes(h.hash.kind))) skipped.push(t('hashes.external'));
     setNotes(skipped);
     if (found.length > 0) {
       onChange([...hashes, ...found]);
