@@ -21,7 +21,7 @@ import type { Translate } from '@csp-explained/core/i18n';
 import { builtIssues, deploySnippet, headersBesideMeta, outcomeText, riskText, shownFindings, TARGETS } from '@csp-explained/core/reports';
 import { capped, findingOf, hasPolicy, InputError, isPartial, LOCAL, MAX_FINDINGS, noPolicyError, partNotes, pickedOwnTools, pickedTools, readOrigin, readParts, translate, type Register } from '../common.ts';
 import { safe } from '../safe.ts';
-import { audience, credit, filename, finding, language, leftOut, origin, ownTools, policy, text, tools } from '../schemas.ts';
+import { audience, credit, filename, finding, language, leftOut, origin, MAX_TEXT, ownTools, policy, tools } from '../schemas.ts';
 
 const NEEDS = Object.keys(SITE_NEEDS) as [SiteNeed, ...SiteNeed[]];
 const HASHABLE_NEEDS = NEEDS.filter(isHashable) as [HashableNeed, ...HashableNeed[]];
@@ -66,24 +66,24 @@ export const buildPolicyTool: Register = (server, { content }) => {
     {
       title: 'Build a policy',
       description:
-        "Writes a Content-Security-Policy for a site and the third-party tools it uses, from a strict starting policy or the site's current one, with the addresses each tool's documentation gives. Every value added says who needs it, and the risks they bring are listed. Prefer it to writing a policy yourself. Can also hash inline code, and give the code for a server.",
+        "Writes a Content-Security-Policy for a site and its third-party tools, from a strict start or the site's current policy, with what each tool's documentation asks for and the risks that brings. Prefer it to writing a policy yourself. Can also hash inline code, and give the code for a server.",
       inputSchema: z.object({
-        policy: policy.optional().describe('The current policy, to build on: a policy, headers, HTML or a server configuration. Left out, "start" says which strict policy to begin with.'),
+        policy: policy.optional().describe('The current policy, to build on: alone, or in HTTP headers, HTML or a server configuration. Left out, it begins from start.'),
         filename,
         start: z
           .enum(['allowlist', 'nonce'])
           .optional()
-          .describe('Starting policy when none is given. "allowlist" (the default): the site itself, then each address. "nonce": stricter and safer against XSS, for sites whose server can put a fresh random value in each page.'),
-        older_browsers: z.boolean().default(false).describe('With "nonce": keep working in browsers from before 2022.'),
+          .describe('Without a policy: "allowlist" (by default) allows the site, then each address. "nonce" is safer against XSS, for servers that can put a fresh random value in each page.'),
+        older_browsers: z.boolean().default(false).describe('With "nonce": also work in browsers from before 2022.'),
         needs: z
           .array(z.enum(NEEDS))
           .default([])
-          .describe("What the site's own pages use: inline <script> blocks, onclick-like handlers, eval, inline <style> blocks, style attributes, data: images. Ask the user or look at the pages rather than adding them all: most weaken the policy."),
-        hashes: z.array(z.object({ need: z.enum(HASHABLE_NEEDS), hash: z.string() })).max(500).default([]).describe('Inline code to allow by hash instead of allowing all of it, like { "need": "inline-scripts", "hash": "sha256-…" }.'),
-        html: z.array(text('The HTML of a page.')).max(50).default([]).describe("Pages, as served, whose inline code to allow by hash. Only for pages that don't change from one visit to the next."),
+          .describe("What the site's own pages use. Ask the user or look at the pages: most weaken the policy."),
+        hashes: z.array(z.object({ need: z.enum(HASHABLE_NEEDS), hash: z.string() })).max(500).default([]).describe('Inline code to allow by hash (sha256-…) rather than all of it.'),
+        html: z.array(z.string().max(MAX_TEXT)).max(50).default([]).describe("Pages as served, to allow their inline code by hash. Only if they are the same at every visit."),
         tools,
         own_tools: ownTools,
-        deploy: z.enum(TARGETS).optional().describe('Also give the code to set the policy there.'),
+        deploy: z.enum(TARGETS).optional().describe('Where to set the policy, to have the code for it.'),
         origin,
         audience,
         language,

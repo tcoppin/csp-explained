@@ -80,10 +80,10 @@ export const searchCatalogue: Register = (server, { content }) => {
     {
       title: 'Search the tools catalogue',
       description:
-        "Finds third-party tools (analytics, tag managers, chat, payments, consent…) and exactly what each one needs in a Content-Security-Policy, from the vendor's official documentation. Use it before naming any vendor's domain, instead of answering from memory: they change. Search by name, by category, or by an address seen in a policy or an error (static.hotjar.com) to find which tool uses it. Without a query, lists every tool.",
+        "Finds what third-party tools (analytics, chat, payments, consent…) need in a Content-Security-Policy, from their vendors' documentation. Use it before naming any vendor's domain, instead of answering from memory: they change. Search by name, category, or an address (static.hotjar.com) to find which tool uses it. Without a query, lists every tool.",
       inputSchema: z.object({
         query: z.string().max(300).optional().describe('A name, abbreviation (GTM), category or address.'),
-        id: z.string().max(100).optional().describe('One tool in full, by its id: its features, addresses, account fields and sources.'),
+        id: z.string().max(100).optional().describe('One tool in full, by its id.'),
         language,
       }),
       outputSchema: output,
