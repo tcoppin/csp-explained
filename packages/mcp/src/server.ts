@@ -2,6 +2,8 @@ import { McpServer } from '@modelcontextprotocol/server';
 import type { Deps, Register } from './common.ts';
 import { TOOL_NAMES, type ToolName } from './reference.ts';
 import { checkPolicy } from './tools/check-policy.ts';
+import { comparePolicies } from './tools/compare-policies.ts';
+import { explainPolicy } from './tools/explain-policy.ts';
 import { searchCatalogue } from './tools/search-catalogue.ts';
 
 /** What the assistant is told about the server as a whole, whichever tool it uses. */
@@ -17,6 +19,8 @@ const INSTRUCTIONS = [
 const REGISTER: Record<ToolName, Register> = {
   search_catalogue: searchCatalogue,
   check_policy: checkPolicy,
+  explain_policy: explainPolicy,
+  compare_policies: comparePolicies,
 };
 
 export function createServer(deps: Deps): McpServer {
