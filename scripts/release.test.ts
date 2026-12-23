@@ -9,6 +9,8 @@ import {
   FIRST_CORE_NOTES,
   FIRST_CORE_VERSION,
   isCliFile,
+  isMcpFile,
+  mcpCommits,
   isCoreFile,
   isGitGenerated,
   missingSignOff,
@@ -247,7 +249,7 @@ describe("the CLI's version, shared with the core", () => {
     const cli = releaseNotes(cliCommits([fromCore, fromCli]), 'cli-v0.2.0', 'cli-v0.3.0');
     expect(cli).toContain('Add a tool');
     expect(cli).toContain('A wrong exit code');
-    expect(coreNotes(coreCommits([fromCli]), 'core-v0.2.0', 'core-v0.2.1')).toMatch(/^Nothing changes in the core in this version\. .* see cli-v0\.2\.1\./);
+    expect(coreNotes(coreCommits([fromCli]), 'core-v0.2.0', 'core-v0.2.1')).toMatch(/^Nothing changes in the core in this version\. .* see cli-v0\.2\.1 and mcp-v0\.2\.1\./);
     expect(coreNotes(coreCommits([fromCore, fromCli]), 'core-v0.2.0', 'core-v0.3.0')).not.toContain('Nothing changes');
   });
 
@@ -283,4 +285,41 @@ describe("the CLI's version, shared with the core", () => {
     "%s isn't",
     (path) => expect(isCliFile(path)).toBe(false),
   );
+});
+
+describe("the MCP server's version, shared with the core and the CLI", () => {
+  const SERVER = 'packages/mcp/src/server.ts';
+  const CHECK = 'packages/cli/src/check.ts';
+  const TOOL = 'catalogue/vendors/hotjar.yaml';
+
+  it.each([
+    // title, files, site (from 1.2.3), packages (from 0.2.3), packages (from 1.2.3)
+    ['feat(mcp): a new tool', [SERVER], undefined, '0.3.0', '1.3.0'],
+    ['fix(mcp): a wrong description', [SERVER], undefined, '0.2.4', '1.2.4'],
+    ['feat(mcp)!: rename a tool', [SERVER], undefined, '0.3.0', '2.0.0'],
+    ['feat(mcp)!: rename a tool', [SERVER, CHECK], undefined, '0.3.0', '2.0.0'],
+    ['feat(cli)!: rename an option', [SERVER, CHECK], undefined, '0.3.0', '2.0.0'],
+    ['docs(mcp): the README', ['packages/mcp/README.md'], undefined, undefined, undefined],
+    ['fix: a message', [SERVER], '1.2.4', '0.2.4', '1.2.4'],
+  ])('%s %j', (title, files, site, packages, stablePackages) => {
+    const c = commit(title);
+    expect(nextVersion('v1.2.3', siteCommits([c]))).toBe(site);
+    expect(nextPackagesVersion('core-v0.2.3', packagesCommits([{ ...c, files }]))).toBe(packages);
+    expect(nextPackagesVersion('core-v1.2.3', packagesCommits([{ ...c, files }]))).toBe(stablePackages);
+  });
+
+  it("lists the core's changes in its notes, not the CLI's", () => {
+    const listed = mcpCommits([
+      { ...commit('feat(catalogue): add a tool'), files: [TOOL] },
+      { ...commit('fix(cli): a wrong exit code'), files: [CHECK] },
+      { ...commit('feat(mcp): a new tool'), files: [SERVER] },
+    ]);
+    expect(listed.map((c) => c.summary)).toEqual(['add a tool', 'a new tool']);
+  });
+
+  it.each(['packages/mcp/src/mcp.ts', 'packages/mcp/scripts/build.ts', 'packages/mcp/package.json', 'packages/mcp/NOTICE.md'])('%s is in the package, or shapes it', (path) =>
+    expect(isMcpFile(path)).toBe(true),
+  );
+
+  it.each(['packages/mcp/src/server.test.ts', 'packages/mcp/scripts/check-package.ts', 'packages/cli/src/check.ts'])("%s isn't", (path) => expect(isMcpFile(path)).toBe(false));
 });

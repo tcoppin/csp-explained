@@ -13,10 +13,12 @@ import { REPO_URL } from '../website/src/config';
  *                                                      nothing
  *   yarn tsx scripts/release.ts next-core [notes.md]   the same for the core package
  *   yarn tsx scripts/release.ts next-cli [notes.md]    the same for the CLI package
+ *   yarn tsx scripts/release.ts next-mcp [notes.md]    the same for the MCP server's package
  *
  * The deploy workflow runs `next` once the site is live, then tags (`v*`) and publishes the release. The publish-core
- * workflow runs `next-core`, publishes to npm, then does the same (`core-v*`); `next-cli` is the CLI's (`cli-v*`).
- * The core and the CLI share one version, and every release publishes both (see `packagesCommits`).
+ * workflow runs `next-core`, publishes to npm, then does the same (`core-v*`); `next-cli` is the CLI's (`cli-v*`), and
+ * `next-mcp` the MCP server's (`mcp-v*`). The packages share one version, and every release publishes them all (see
+ * `packagesCommits`).
  */
 
 export const TYPES = ['feat', 'fix', 'perf', 'docs', 'chore', 'ci', 'test', 'refactor', 'style', 'build', 'revert'] as const;
@@ -49,7 +51,7 @@ export function parseCommit(subject: string, body = ''): Commit | undefined {
 export const isGitGenerated = (subject: string) => /^(Merge |Revert "|fixup! |squash! |amend! )/.test(subject);
 
 /** The scopes of changes to a package alone, which the site's version doesn't count. */
-const PACKAGE_SCOPES = new Set(['core', 'cli']);
+const PACKAGE_SCOPES = new Set(['core', 'cli', 'mcp']);
 
 /** What the site's version counts: everything but changes to a package alone. */
 export const siteCommits = (commits: Commit[]) => commits.filter((c) => !PACKAGE_SCOPES.has(c.scope ?? ''));
@@ -111,7 +113,7 @@ function nextPackageVersion(current: string | undefined, commits: Commit[], firs
 }
 
 /**
- * The packages' version after these commits (see `packagesCommits`), from the last `core-v*` tag. The core and the CLI
+ * The packages' version after these commits (see `packagesCommits`), from the last `core-v*` tag. They all
  * share it: CLI 0.4.0 runs on core 0.4.0.
  */
 export const nextPackagesVersion = (current: string | undefined, commits: Commit[]) => nextPackageVersion(current, commits, FIRST_CORE_VERSION);
@@ -126,36 +128,52 @@ const CLI_TEST_FILES = /\.test\.ts$/;
 
 export const isCliFile = (path: string) => CLI_FILES.test(path) && !CLI_TEST_FILES.test(path);
 
+/** The MCP server came out with the packages' 0.11.0: its notes, written by hand, link to that version's files. */
+export const FIRST_MCP_VERSION = '0.11.0';
+export const FIRST_MCP_NOTES = join(import.meta.dirname, '..', 'docs', 'releases', `mcp-v${FIRST_MCP_VERSION}.md`);
+
+/** What ends up in the MCP server's package, or shapes it. */
+const MCP_FILES = /^packages\/mcp\/(src\/.+|scripts\/build\.ts|package\.json|tsconfig[\w.]*\.json|README\.md|NOTICE\.md|LICENSE)$/;
+
+export const isMcpFile = (path: string) => MCP_FILES.test(path) && !/\.test\.ts$/.test(path);
+
+type Files = { files: string[] };
+
 /**
- * The commits the CLI's notes list. `cli` ones always do, and others that change what is in it. So do those the
- * core's notes list: the CLI gets the core's changes (its new tools, for one). A breaking change elsewhere doesn't
- * break the CLI: if it has to change, that is a `cli` commit of its own.
+ * The commits the notes of a package built on the core list. Its own scope's always are, and others that change what is
+ * in it. So are those the core's notes list: it gets the core's changes (its new tools, for one). A breaking change
+ * elsewhere doesn't break it: if it has to change, that is a commit of its own scope.
  */
-export function cliCommits(commits: (Commit & { files: string[] })[]): Commit[] {
-  return commits.flatMap((commit) => {
+const builtOnCore = (scope: string, isFile: (path: string) => boolean) => (commits: (Commit & Files)[]): Commit[] =>
+  commits.flatMap((commit) => {
     const { files, ...c } = commit;
-    if (c.scope === 'cli') return [c];
-    const counted = files.some(isCliFile) || coreCommits([commit]).length > 0;
+    if (c.scope === scope) return [c];
+    const counted = files.some(isFile) || coreCommits([commit]).length > 0;
     return counted ? [{ ...c, breaking: false }] : [];
   });
-}
+
+export const cliCommits = builtOnCore('cli', isCliFile);
+export const mcpCommits = builtOnCore('mcp', isMcpFile);
 
 /**
- * The commits the packages' shared version counts: the core's (`coreCommits`), and the CLI's. A breaking change to
- * either is breaking for both, since they share the version.
+ * The commits the packages' shared version counts: the core's (`coreCommits`), the CLI's and the MCP server's. A
+ * breaking change to one is breaking for all, since they share the version.
  */
-export function packagesCommits(commits: (Commit & { files: string[] })[]): Commit[] {
+export function packagesCommits(commits: (Commit & Files)[]): Commit[] {
   return commits.flatMap((commit) => {
     const core = coreCommits([commit]);
-    return core.length > 0 ? core : cliCommits([commit]);
+    if (core.length > 0) return core;
+    const cli = cliCommits([commit]);
+    // A commit of one scope that also touches the other package counts as its scope says: breaking or not.
+    return commit.scope === 'mcp' || cli.length === 0 ? mcpCommits([commit]) : cli;
   });
 }
 
-/** The core's notes. A version with nothing for the core says so: it comes out because of the CLI. */
+/** The core's notes. A version with nothing for the core says so: it comes out because of the CLI or the MCP server. */
 export function coreNotes(commits: Commit[], previousTag: string, nextTag: string): string {
   const notes = releaseNotes(commits, previousTag, nextTag);
   if (commits.some((c) => c.breaking || c.type === 'feat' || c.type === 'fix' || c.type === 'perf')) return notes;
-  return `Nothing changes in the core in this version. It comes out with the CLI's, which shares its version: see ${nextTag.replace(/^core-/, 'cli-')}.\n\n${notes}`;
+  return `Nothing changes in the core in this version. It comes out with the packages built on it, which share its version: see ${nextTag.replace(/^core-/, 'cli-')} and ${nextTag.replace(/^core-/, 'mcp-')}.\n\n${notes}`;
 }
 
 const line = (c: Commit) => {
@@ -225,7 +243,7 @@ const parsedCommits = (range: string) =>
     return parsed ? [{ ...parsed, hash: c.hash }] : [];
   });
 
-/** The last `<name>-v*` tag this commit contains, apart from its own: the core's run has just tagged it when the CLI's starts. */
+/** The last `<name>-v*` tag this commit contains, apart from its own: the core's run has just tagged it when the others start. */
 function previousTag(name: string): string | undefined {
   const own = new Set(git('tag', '--points-at', 'HEAD', '--list', `${name}-v*`).split('\n'));
   return git('tag', '--merged', 'HEAD', '--list', `${name}-v*`, '--sort=-v:refname')
@@ -235,12 +253,17 @@ function previousTag(name: string): string | undefined {
 
 const commitsSince = (tag: string) => parsedCommits(`${tag}..HEAD`).map((c) => ({ ...c, files: filesOf(c.hash) }));
 
+const BUILT_ON_CORE = {
+  cli: { first: FIRST_CLI_VERSION, notes: FIRST_CLI_NOTES, commits: cliCommits },
+  mcp: { first: FIRST_MCP_VERSION, notes: FIRST_MCP_NOTES, commits: mcpCommits },
+};
+
 /**
- * Prints a package's next version and writes its notes, or prints nothing. The core and the CLI share the version,
+ * Prints a package's next version and writes its notes, or prints nothing. The packages share the version,
  * counted from the last `core-v*` tag (the last one this commit contains, since a re-run of an older commit must not
  * release again what came after it). Each package's notes list what changed for it since its own last tag.
  */
-function nextRelease(name: 'core' | 'cli', notesFile = 'notes.md') {
+function nextRelease(name: 'core' | 'cli' | 'mcp', notesFile = 'notes.md') {
   const previous = previousTag('core');
   const version = nextPackagesVersion(previous, previous ? packagesCommits(commitsSince(previous)) : []);
   const tag = `${name}-v${version}`;
@@ -253,12 +276,13 @@ function nextRelease(name: 'core' | 'cli', notesFile = 'notes.md') {
     writeFileSync(notesFile, previous ? coreNotes(coreCommits(commitsSince(previous)), previous, tag) : readFileSync(FIRST_CORE_NOTES, 'utf8'));
     console.log(version);
   } else {
-    const previousCli = previousTag('cli');
-    if (!previousCli && version !== FIRST_CLI_VERSION) {
-      console.error(`The CLI's first notes are written for ${FIRST_CLI_VERSION}, and this version is ${version}: update FIRST_CLI_VERSION and its notes.`);
+    const { first, notes, commits } = BUILT_ON_CORE[name];
+    const own = previousTag(name);
+    if (!own && version !== first) {
+      console.error(`The first notes of ${name} are written for ${first}, and this version is ${version}: update its first version and its notes.`);
       process.exit(1);
     }
-    writeFileSync(notesFile, previousCli ? releaseNotes(cliCommits(commitsSince(previousCli)), previousCli, tag) : readFileSync(FIRST_CLI_NOTES, 'utf8'));
+    writeFileSync(notesFile, own ? releaseNotes(commits(commitsSince(own)), own, tag) : readFileSync(notes, 'utf8'));
     console.log(version);
   }
 }
@@ -305,8 +329,10 @@ if (process.argv[1] && import.meta.filename === process.argv[1]) {
     nextRelease('core', arg);
   } else if (command === 'next-cli') {
     nextRelease('cli', arg);
+  } else if (command === 'next-mcp') {
+    nextRelease('mcp', arg);
   } else {
-    console.error('Usage: release.ts check <range> | check-message <file> | next [notes.md] | next-core [notes.md] | next-cli [notes.md]');
+    console.error('Usage: release.ts check <range> | check-message <file> | next [notes.md] | next-core [notes.md] | next-cli [notes.md] | next-mcp [notes.md]');
     process.exit(2);
   }
 }
