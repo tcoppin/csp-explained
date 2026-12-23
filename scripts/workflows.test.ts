@@ -9,7 +9,7 @@ const names = workflows.map((w) => /^name: (.+)$/m.exec(w.text)?.[1]);
 describe('the workflows', () => {
   it('start after workflows that exist, under the names they have', () => {
     const after = workflows.flatMap((w) => [...w.text.matchAll(/^ {4}workflows: \[(.+)\]$/gm)].flatMap((m) => m[1]!.split(',').map((n) => ({ file: w.file, name: n.trim() }))));
-    expect(after.map((a) => a.file).sort()).toEqual(['deploy.yml', 'publish-cli.yml', 'publish-core.yml']);
+    expect(after.map((a) => a.file).sort()).toEqual(['deploy.yml', 'publish-cli.yml', 'publish-core.yml', 'publish-mcp.yml']);
     expect(after.filter((a) => !names.includes(a.name))).toEqual([]);
   });
 
@@ -36,6 +36,7 @@ describe('the workflows', () => {
     for (const [file, name, tarball, tag] of [
       ['publish-core.yml', '@csp-explained/core', 'core.tgz', 'core-v'],
       ['publish-cli.yml', '@csp-explained/cli', 'cli.tgz', 'cli-v'],
+      ['publish-mcp.yml', '@csp-explained/mcp', 'mcp.tgz', 'mcp-v'],
     ] as const) {
       const text = workflows.find((w) => w.file === file)!.text;
       expect(text).toContain(`node scripts/publish-package.ts ${name} ${tarball} "$VERSION"`);
@@ -44,13 +45,16 @@ describe('the workflows', () => {
     }
   });
 
-  it('publish the CLI with the core of its own version, once that core is released from the same commit', () => {
-    const text = workflows.find((w) => w.file === 'publish-cli.yml')!.text;
+  it.each(['cli', 'mcp'])('publish the %s package with the core of its own version, once that core is released from the same commit', (name) => {
+    const text = workflows.find((w) => w.file === `publish-${name}.yml`)!.text;
+    expect(text).toContain('workflows: [Publish core]');
+    expect(text).toContain(`scripts/release.ts next-${name} notes.md`);
+    expect(text).toContain(`working-directory: packages/${name}\n`);
     expect(text).toContain('npm pkg set "version=$VERSION" "dependencies.@csp-explained/core=$VERSION"');
     expect(text).toContain('git tag --points-at HEAD --list "core-v$version"');
-    expect(text).toContain('yarn cli:check --out cli.tgz --core npm');
+    expect(text).toContain(`yarn ${name}:check --out ${name}.tgz --core npm`);
     // npm reviews a new version for a few minutes before it serves it.
     expect(text.indexOf('yarn tsx scripts/wait-for-package.ts @csp-explained/core "$VERSION"')).toBeGreaterThan(-1);
-    expect(text.indexOf('wait-for-package.ts')).toBeLessThan(text.indexOf('yarn cli:check --out'));
+    expect(text.indexOf('wait-for-package.ts')).toBeLessThan(text.indexOf(`yarn ${name}:check --out`));
   });
 });

@@ -8,6 +8,8 @@ import {
   coreCommits,
   FIRST_CORE_NOTES,
   FIRST_CORE_VERSION,
+  FIRST_MCP_NOTES,
+  FIRST_MCP_VERSION,
   isCliFile,
   isMcpFile,
   mcpCommits,
@@ -291,6 +293,21 @@ describe("the MCP server's version, shared with the core and the CLI", () => {
   const SERVER = 'packages/mcp/src/server.ts';
   const CHECK = 'packages/cli/src/check.ts';
   const TOOL = 'catalogue/vendors/hotjar.yaml';
+
+  it('has notes for its first version, with links that work', () => {
+    const root = join(import.meta.dirname, '..');
+    const notes = readFileSync(FIRST_MCP_NOTES, 'utf8');
+    const links = [...notes.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]!);
+    expect(links.filter((link) => !link.startsWith('https://'))).toEqual([]);
+    const files = links.flatMap((link) => link.split('/blob/').slice(1));
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      expect(file.startsWith(`mcp-v${FIRST_MCP_VERSION}/`), file).toBe(true);
+      expect(existsSync(join(root, file.slice(file.indexOf('/') + 1))), file).toBe(true);
+    }
+    const text = notes.replace(/^```[\s\S]*?^```$/gm, '```');
+    expect([...text.matchAll(/^(?!#|\||```).+\n(?!- |\||#|```|\n).+/gm)].map((m) => m[0])).toEqual([]);
+  });
 
   it.each([
     // title, files, site (from 1.2.3), packages (from 0.2.3), packages (from 1.2.3)

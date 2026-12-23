@@ -5,7 +5,7 @@ import { PACKAGES, type PackageName } from './publish-package';
  *
  *   yarn tsx scripts/wait-for-package.ts <name> <version>
  *
- * Run by .github/workflows/publish-cli.yml before it checks the CLI against the core from npm: the core's run has just
+ * Run by .github/workflows/publish-cli.yml and publish-mcp.yml before they check their package against the core from npm: the core's run has just
  * published that core, and npm reviews a new version for a few minutes before it serves it.
  */
 
