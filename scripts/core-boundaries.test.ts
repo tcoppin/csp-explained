@@ -89,6 +89,34 @@ describe('the CLI package', () => {
   });
 });
 
+describe('the MCP server package', () => {
+  const MCP_SRC = join(ROOT, 'packages/mcp/src');
+  const manifest = JSON.parse(readFileSync(join(ROOT, 'packages/mcp/package.json'), 'utf8')) as { dependencies: Record<string, string> };
+  const published = Object.keys(
+    (JSON.parse(readFileSync(join(CORE, 'package.json'), 'utf8')) as { publishConfig: { exports: Record<string, unknown> } }).publishConfig.exports,
+  );
+  // `testing.ts` is the tests' own: nothing published reaches it (checked below).
+  const mcpFiles = files(MCP_SRC).filter((f) => !f.endsWith('.test.ts') && f !== join(MCP_SRC, 'testing.ts'));
+  const used = mcpFiles.flatMap((file) => importsOf(file).map((spec) => ({ file: relative(ROOT, file), spec })));
+
+  it("uses only Node, its own files, the core's published entries, the MCP SDK and zod", () => {
+    expect(mcpFiles.length).toBeGreaterThan(5);
+    expect(Object.keys(manifest.dependencies)).toEqual(['@csp-explained/core', '@modelcontextprotocol/server', 'zod']);
+    const wrong = used.filter(({ file, spec }) => {
+      if (spec.startsWith('node:') || spec === 'zod/v4' || /^@modelcontextprotocol\/server(\/stdio)?$/.test(spec)) return false;
+      if (spec.startsWith('.')) return !resolve(dirname(join(ROOT, file)), spec).startsWith(`${MCP_SRC}/`) || spec.endsWith('/testing.ts');
+      return !(spec.startsWith('@csp-explained/core') && published.includes(spec.replace('@csp-explained/core', '.')));
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it('writes nothing on stdout while it serves: the protocol is there', () => {
+    const writing = mcpFiles.filter((f) => /console\.(log|info|debug|table)|process\.stdout/.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f));
+    // Its entry prints --help and --version, before it serves anything.
+    expect(writing).toEqual(['packages/mcp/src/mcp.ts']);
+  });
+});
+
 describe('the rest of the repository', () => {
   const outside = ['website', 'scripts', 'infra/bin', 'infra/lib', 'infra/lambda'].flatMap((dir) => files(join(ROOT, dir)));
   const used = outside.flatMap((file) => importsOf(file).map((spec) => ({ file: relative(ROOT, file), spec })));
