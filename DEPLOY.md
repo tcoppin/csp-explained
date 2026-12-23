@@ -120,8 +120,8 @@ can't be edited).
 
 ## The CLI package
 
-`.github/workflows/publish-cli.yml` publishes `@csp-explained/cli` the same way, with its own tags (`cli-v*`). The core
-and the CLI share one version, and every release publishes both
+`.github/workflows/publish-cli.yml` publishes `@csp-explained/cli` the same way, with its own tags (`cli-v*`). The packages
+share one version, and every release publishes them all
 ([CONTRIBUTING.md](CONTRIBUTING.md#the-packages-versions)). So it runs after "Publish core" has finished on the same
 commit:
 
@@ -151,3 +151,43 @@ authentication and disallow tokens on the package.
 
 Make the CI checks `cli (24)` and `cli (22.0.0)` required on `main` (Settings › Rules), next to `core` and
 `core-oldest-node`.
+
+## The MCP server package
+
+`.github/workflows/publish-mcp.yml` publishes `@csp-explained/mcp` as the CLI's workflow does, with its own tags
+(`mcp-v*`): the same version, after the core and from the same commit, checked against the core from npm. It doesn't
+wait for the CLI's. So a release has three runs to approve: the core's first, then the two others in any order.
+
+### Its first version, by hand
+
+0.11.0, with the notes in `docs/releases/mcp-v0.11.0.md`. If the packages reach 0.11.0 without it, change
+`FIRST_MCP_VERSION` in `scripts/release.ts`, the name of the notes and their links, and the versions in
+`packages/mcp/src/reference.ts`: the release script stops otherwise.
+
+1. Approve the core's 0.11.0, then the CLI's.
+2. Publish the server as the CLI's first version was: its `mcp-release` artifact (`mcp.tgz`), its checksum against the
+   run's summary, `npm publish ./mcp.tgz --access public --ignore-scripts` in that folder, then approve the run once
+   `npm view @csp-explained/mcp@0.11.0 dist.integrity` gives the same checksum.
+3. Only then approve the site's deploy: its `/mcp` page says how to install the package.
+4. Make the CI checks `mcp (24)` and `mcp (22.0.0)` required on `main`.
+
+### Trusted publishing, from its second version on
+
+As for the CLI, when the second version waits for approval: a trusted publisher on the `@csp-explained/mcp` package,
+with workflow `publish-mcp.yml` and environment `npm`, **`npm publish` allowed**. Then require two-factor
+authentication and disallow tokens on the package.
+
+### The MCP Registry
+
+`mcpName` in its `package.json`, `com.csp-explained/mcp` (chosen 2026-12-23), is how the registry checks who owns a
+package: it must match the name in the `server.json` sent to it. It is in every version from the first one, but the server isn't
+listed there: that is a separate decision.
+
+Listing it under the site's name takes a proof that the domain is ours
+([the registry's documentation](https://modelcontextprotocol.io/registry/authentication), read 2026-12-23): a key pair, with
+its public half in either
+
+- a TXT record on `csp-explained.com` itself, not on a subdomain: `v=MCPv1; k=ed25519; p=<public key>`, or
+- the same line served at `https://csp-explained.com/.well-known/mcp-registry-auth`, without a redirect.
+
+Nothing is needed until then. The private key never goes in the repository.

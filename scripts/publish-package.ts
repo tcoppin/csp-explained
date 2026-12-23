@@ -8,10 +8,10 @@ import { readFileSync } from 'node:fs';
  *
  *   node scripts/publish-package.ts <name> <file.tgz> <version>
  *
- * Run by .github/workflows/publish-core.yml and publish-cli.yml with Node alone: the job that can publish installs
+ * Run by .github/workflows/publish-core.yml, publish-cli.yml and publish-mcp.yml with Node alone: the job that can publish installs
  * nothing.
  */
-export const PACKAGES = ['@csp-explained/core', '@csp-explained/cli'] as const;
+export const PACKAGES = ['@csp-explained/core', '@csp-explained/cli', '@csp-explained/mcp'] as const;
 export type PackageName = (typeof PACKAGES)[number];
 
 /** npm's checksum of a file, as the registry gives it (`dist.integrity`). */

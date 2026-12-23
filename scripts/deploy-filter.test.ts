@@ -27,6 +27,9 @@ describe('the deploy workflow', () => {
     'packages/cli/src/i18n.ts',
     'packages/cli/src/i18n/fr.json',
     'packages/cli/package.json',
+    // The /mcp page's list of tools.
+    'packages/mcp/src/reference.ts',
+    'packages/mcp/package.json',
     'catalogue/vendors/hotjar.yaml',
     'package.json',
     'yarn.lock',
@@ -52,6 +55,13 @@ describe('the deploy workflow', () => {
     'packages/cli/scripts/build.ts',
     'packages/cli/README.md',
     'packages/cli/NOTICE.md',
+    'packages/mcp/src/mcp.ts',
+    'packages/mcp/src/page.ts',
+    'packages/mcp/src/tools/check-policy.ts',
+    'packages/mcp/src/server.test.ts',
+    'packages/mcp/scripts/build.ts',
+    'packages/mcp/README.md',
+    'packages/mcp/tsconfig.json',
     'scripts/release.ts',
     'infra/lib/site-stack.ts',
     'catalogue/LICENSE',
@@ -60,8 +70,10 @@ describe('the deploy workflow', () => {
     'LICENSE',
     '.github/workflows/publish-core.yml',
     '.github/workflows/publish-cli.yml',
+    '.github/workflows/publish-mcp.yml',
     'scripts/publish-package.ts',
     'docs/releases/cli-v0.2.0.md',
+    'docs/releases/mcp-v0.11.0.md',
   ])("doesn't deploy for %s alone", (path) => {
     expect(existsSync(join(ROOT, path)), 'the file moved: update the workflow and this test').toBe(true);
     expect(NOT_SITE.test(path)).toBe(true);
