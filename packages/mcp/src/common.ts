@@ -5,12 +5,14 @@ import type { ParseResult } from '@csp-explained/core/csp';
 import { translator, type Locale, type Translate } from '@csp-explained/core/i18n';
 import { noPolicyReason, partsOf, type Part, type Parts } from '@csp-explained/core/reports';
 import type { ContentSource } from './content.ts';
+import type { PageReader } from './page.ts';
 import type { Finding } from './schemas.ts';
 
 /** What the server is given, so that tests run it without a network or a built catalogue. */
 export interface Deps {
   version: string;
   content: ContentSource;
+  readPage: PageReader;
 }
 
 export type Register = (server: McpServer, deps: Deps) => void;
