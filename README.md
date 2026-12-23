@@ -80,8 +80,8 @@ tags the deployed commit and publishes the release with notes listing them. Push
 housekeeping deploy without a release; their commits go into the next one. So a `v*` tag always names something that
 was in production.
 
-The core and CLI packages share one version, tagged `core-v*` and `cli-v*` and published to npm together by their
-workflows ([DEPLOY.md](DEPLOY.md#the-core-package)).
+The packages (core, CLI and MCP server) share one version, tagged `core-v*`, `cli-v*` and `mcp-v*`, and published to
+npm together by their workflows ([DEPLOY.md](DEPLOY.md#the-core-package)).
 
 ## Contributing
 
@@ -104,11 +104,18 @@ the site's address) and the tools a site uses in the terminal or in CI, and fail
 risk is too high. It also explains what the policy blocked, from the browser console's messages or violation reports,
 builds a policy for the tools a site uses, compares two policies, and writes the site's reports (the change to make, the message to IT, the security review). It
 writes text, Markdown, JSON or SARIF for GitHub code scanning. See [its documentation](https://csp-explained.com/cli),
-and [the page for developers](https://csp-explained.com/developers) for both packages.
+and [the page for developers](https://csp-explained.com/developers) for all the packages.
 
 ```sh
 npx @csp-explained/cli check --file headers.txt --tool google-tag-manager --tool hotjar
 ```
+
+## The MCP server
+
+[`@csp-explained/mcp`](https://www.npmjs.com/package/@csp-explained/mcp) lets AI assistants search the catalogue, check,
+explain, compare and build policies, and explain violations, instead of answering from memory. It runs on the user's
+machine, started by the assistant with `npx -y @csp-explained/mcp`. See
+[its documentation](https://csp-explained.com/mcp).
 
 ## Roadmap
 
@@ -122,6 +129,7 @@ Each part of the repository has its own licence:
 |---|---|---|
 | The core: [`packages/core/`](packages/core/) | [MIT](packages/core/LICENSE) | Use it in anything, including paid and competing products. Keep the copyright and licence notice. |
 | The CLI: [`packages/cli/`](packages/cli/) | [MIT](packages/cli/LICENSE) | The same. |
+| The MCP server: [`packages/mcp/`](packages/mcp/) | [MIT](packages/mcp/LICENSE) | The same. |
 | The vendor catalogue: `catalogue/` | [CC BY 4.0](catalogue/LICENSE) | The same, with credit. |
 | The site and everything else | [FSL-1.1-MIT](LICENSE) | Use, host, change and share it, except in a commercial product or service that competes with it. |
 

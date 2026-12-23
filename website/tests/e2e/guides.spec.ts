@@ -1,6 +1,7 @@
 /** The guides and reference pages: Find my CSP, nonces, reporting, the catalogue, directive pages. */
 import { test, expect, watchErrors, openAnalyzer, readAloud, announced } from './helpers';
 import { reference } from '@csp-explained/cli/reference';
+import { TOOLS } from '@csp-explained/mcp/reference';
 
 test("the find-my-csp snippet's \"no policy\" answer points to the builder", async ({ page }) => {
   await openAnalyzer(page);
@@ -641,5 +642,28 @@ test("the command line's page lists every command and option the command has, wi
   await expect(page.getByRole('link', { name: "Comment l'utiliser, et toutes ses options" })).toHaveAttribute('href', '/fr/cli');
   await page.goto('/developers');
   await expect(page.getByRole('complementary', { name: 'Read next' }).getByRole('link', { name: /^The command line/ })).toHaveAttribute('href', '/cli');
+  expect(errors).toEqual([]);
+});
+
+test("the MCP server's page explains every tool the server has, with the version that added it, in each language", async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const [path, since, heading] of [
+    ['/mcp', 'Since', 'What leaves your machine'],
+    ['/fr/mcp', 'Depuis la', 'Ce qui quitte votre machine'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator('.tools dt')).toHaveText(Object.keys(TOOLS));
+    for (const [i, version] of Object.values(TOOLS).entries()) await expect(page.locator('.tools dd').nth(i)).toHaveText(new RegExp(`^.{40,} ${since} ${version.replaceAll('.', '\\.')}$`));
+    await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
+  }
+  // One command per box: copying one never brings another assistant's.
+  await page.goto('/mcp');
+  await page.locator('.code-block', { hasText: 'for Codex' }).getByRole('button', { name: 'Copy this' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('codex mcp add csp-explained -- npx -y @csp-explained/mcp');
+  // The developers' page and the command line's lead to it, in the page's language.
+  await page.goto('/fr/developers');
+  await expect(page.getByRole('link', { name: "Comment l'ajouter, et ce qui quitte votre machine" })).toHaveAttribute('href', '/fr/mcp');
+  await page.goto('/cli');
+  await expect(page.getByRole('complementary', { name: 'Read next' }).getByRole('link', { name: /^For AI assistants/ })).toHaveAttribute('href', '/mcp');
   expect(errors).toEqual([]);
 });

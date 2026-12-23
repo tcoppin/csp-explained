@@ -52,6 +52,7 @@ const GUIDES = [
   ['find', '/find-my-csp'],
   ['developers', '/developers'],
   ['cli', '/cli'],
+  ['mcp', '/mcp'],
 ] as const;
 const guides = GUIDES.map(([key, href]) => ({ key, href, title: t(`site.nav.${key}`), desc: t(`site.nav.desc.${key}`), terms: t(m(`search.guides.${key}`)) }));
 

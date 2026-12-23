@@ -16,6 +16,7 @@
     "@astrojs/sitemap": "^3.7.8",
     "@csp-explained/cli": "workspace:*",
     "@csp-explained/core": "workspace:*",
+    "@csp-explained/mcp": "workspace:*",
     "@fontsource/atkinson-hyperlegible-mono": "^5.3.1",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
     "astro": "^7.5.2",

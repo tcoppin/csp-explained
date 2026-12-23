@@ -1,0 +1,102 @@
+---
+import { TOOLS } from '@csp-explained/mcp/reference';
+import CodeBlock from '../../components/site/CodeBlock.astro';
+import { Rich } from '../../components/ui/Rich';
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { localeParams, translatorFor } from '../../i18n';
+
+export function getStaticPaths() {
+  return localeParams();
+}
+
+const t = translatorFor(Astro);
+const m = (key: string) => `pages.mcp.${key}`;
+
+// Commands and configuration are never translated.
+const CONFIG = `{
+  "mcpServers": {
+    "csp-explained": {
+      "command": "npx",
+      "args": ["-y", "@csp-explained/mcp"]
+    }
+  }
+}`;
+// In alphabetical order: this page favours no assistant. A box each, so that "Copy this" copies one command.
+const COMMANDS = [
+  ['Claude Code', 'claude mcp add --transport stdio csp-explained -- npx -y @csp-explained/mcp'],
+  ['Codex', 'codex mcp add csp-explained -- npx -y @csp-explained/mcp'],
+  ['Gemini CLI', 'gemini mcp add csp-explained npx -y @csp-explained/mcp'],
+] as const;
+const PRIVATE = `"args": ["-y", "@csp-explained/mcp", "--allow-private"]`;
+---
+
+<GuideLayout title={t(m('title'))} description={t(m('description'))} heading={t(m('heading'))} lead={m('lead')} next={{ key: 'vendors', href: '/vendors' }}>
+
+    <h2>{t(m('start.title'))}</h2>
+    <p><Rich t={t} msg={m('start.intro')} /></p>
+    <CodeBlock caption={t(m('start.configCaption'))} code={CONFIG} />
+    <p><Rich t={t} msg={m('start.where')} /></p>
+    {COMMANDS.map(([assistant, command]) => <CodeBlock caption={t(m('start.commandCaption'), { assistant })} code={command} />)}
+    <p><Rich t={t} msg={m('start.package')} /></p>
+
+    <h2>{t(m('ask.title'))}</h2>
+    <p>{t(m('ask.intro'))}</p>
+    <ul>
+      {t.keys(m('ask.examples')).map((example) => <li>{t(example)}</li>)}
+    </ul>
+    <p><Rich t={t} msg={m('ask.check')} /></p>
+
+    <h2>{t(m('tools.title'))}</h2>
+    <p>{t(m('tools.intro'))}</p>
+    <dl class="reading tools">
+      {
+        Object.entries(TOOLS).map(([name, version]) => (
+          <>
+            <dt><code>{name}</code></dt>
+            <dd>
+              <Rich t={t} msg={m(`tools.list.${name}`)} /> <span class="since">{t('pages.cli.reference.since', { version })}</span>
+            </dd>
+          </>
+        ))
+      }
+    </dl>
+    <p><Rich t={t} msg={m('tools.missing')} /></p>
+
+    <h2>{t(m('privacy.title'))}</h2>
+    <p><Rich t={t} msg={m('privacy.server')} /></p>
+    <p><Rich t={t} msg={m('privacy.assistant')} /></p>
+
+    <h2>{t(m('private.title'))}</h2>
+    <p><Rich t={t} msg={m('private.text')} /></p>
+    <CodeBlock caption={t(m('private.caption'))} code={PRIVATE} />
+
+    <h2>{t(m('versions.title'))}</h2>
+    <p><Rich t={t} msg={m('versions.text')} /></p>
+
+</GuideLayout>
+
+<style>
+  .reading {
+    display: grid;
+    grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+    gap: 0.6rem 1.5rem;
+    max-width: 52rem;
+  }
+  .reading dd {
+    margin: 0;
+  }
+  .since {
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+    white-space: nowrap;
+  }
+  @media (max-width: 40rem) {
+    .reading {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+    .reading dd {
+      margin-bottom: 0.75rem;
+    }
+  }
+</style>

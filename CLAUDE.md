@@ -10,8 +10,9 @@ ideas to `ROADMAP.md`, not here.
 - Neutral personal project: never brand it for any vendor. Vendor entries stay factual and sourced.
 - Commit only when asked. One commit per change (they ask for separate commits); every commit must pass the
   tests on its own. Titles follow Conventional Commits (CONTRIBUTING.md › Commit messages): they decide the next
-  version. Never tag, create a release or publish to npm by hand: three workflows do it, for the site
-  (`v*`, deploy), the core (`core-v*`, publish-core) and the CLI (`cli-v*`, publish-cli, after the core's, with the same version); each
+  version. Never tag, create a release or publish to npm by hand: four workflows do it, for the site
+  (`v*`, deploy), the core (`core-v*`, publish-core), then the CLI (`cli-v*`, publish-cli) and the MCP server (`mcp-v*`,
+  publish-mcp), both after the core's, with the same version; each
   package's first version is the exception, see DEPLOY.md. Always commit with `git commit -s`
   (DCO sign-off as the owner's git identity; CI and the commit-msg hook refuse commits without it) and end messages
   with the `Co-Authored-By` line. Don't push or deploy unless asked.
@@ -43,12 +44,14 @@ ideas to `ROADMAP.md`, not here.
 yarn install
 yarn dev                 # no CSP in dev: our own policy only exists in the build
 yarn test                # vitest (unit), website/src/, packages/*/src/ and scripts/ (**/*.test.ts)
-yarn test:coverage       # the same, with what they run of the core and the CLI (coverage/index.html)
-yarn check               # types: the site (astro check), the core (Node, no Astro), then scripts/
+yarn test:coverage       # the same, with what they run of the packages (coverage/index.html)
+yarn check               # types: the site (astro check), the packages (Node, no Astro), then scripts/
 yarn build && yarn test:e2e   # Playwright against the production build, desktop + mobile
 yarn core:check          # packs the core, tests the packed file in an empty project (npm), in Node and 3 browsers
 yarn cli --help          # runs the CLI from its sources
 yarn cli:check           # the same as core:check for the CLI, with the core packed beside it
+yarn mcp                 # runs the MCP server from its sources, for a client that starts it (stdio)
+yarn mcp:check           # the same as core:check for the MCP server, driven by a real client
 yarn catalogue:validate  # vendor schema, plus translation files that don't match the English ones
 yarn i18n:status [fr] [--write]   # YAML text still in English; --write adds empty entries to translate
 yarn og:image            # regenerates website/public/og-image.png (tagline or palette changed)
@@ -56,13 +59,13 @@ yarn infra:synth         # CDK synth (infra/ workspace); never deploy without be
 ```
 
 A change is ready when all of these pass: `yarn test`, `yarn check`, `yarn build`, `yarn test:e2e`, `yarn core:check`
-when it touches `packages/core/`, the content or the catalogue, and `yarn cli:check` when it touches `packages/cli/`
-or the core.
+when it touches `packages/core/`, the content or the catalogue, `yarn cli:check` when it touches `packages/cli/`
+or the core, and `yarn mcp:check` when it touches `packages/mcp/` or the core.
 
 ## Layout
 
-Yarn workspaces, with every command run from the root. Imports go one way: `website/` and `packages/cli/` use
-`packages/core/`, the site's pages read the CLI's reference of its options, `infra/` uses a few files of
+Yarn workspaces, with every command run from the root. Imports go one way: `website/`, `packages/cli/` and
+`packages/mcp/` use `packages/core/`, the site's pages read the CLI's and the MCP server's references, `infra/` uses a few files of
 `website/src/`, and the core uses none of them. `packages/` holds only
 what is published to npm.
 
@@ -89,7 +92,17 @@ what is published to npm.
   its text is `cli.*` in `src/i18n/<locale>.json` (the core's messages are merged in, never repeated). The site reads
   it through `@csp-explained/cli/reference`, an entry that isn't published, in its pages (at build time) and tests
   only; the deploy workflow counts the files that entry reads as the site's. Exit codes: 0 passed, 1 a check failed, 2 the command couldn't run as written.
-- The site and the CLI only present what the core decides. A decision about a policy or the catalogue (what is risky,
+- `packages/mcp/`: `@csp-explained/mcp`, the MCP server for AI assistants, MIT, stdio only. It imports Node, the core's
+  published entries, the MCP SDK and zod (`scripts/core-boundaries.test.ts`). `createServer(deps)` builds it, so tests
+  connect a client in process (`src/testing.ts`), on both revisions of the protocol.
+  - One file per tool in `src/tools/`; `src/reference.ts` lists them, with the version that added each (the site's `/mcp`
+    reads it, as `/cli` reads the CLI's). A new file directly in `src/` goes in the deploy workflow's `NOT_SITE`.
+  - stdout is the protocol's: never write to it. A mistake in what was asked is an `InputError` saying what to do.
+  - Descriptions are what the assistant decides from: after changing one, a name or a result, try it in a real assistant.
+    Keep results short (`capped`), and pass them through `safe()`: they hold text written by others.
+  - Only `src/page.ts` uses the network, and only to public addresses and localhost (`--allow-private` lifts it, for
+    whoever starts the server, never the assistant). A change there needs its case in `page.test.ts`.
+- The site, the CLI and the MCP server only present what the core decides. A decision about a policy or the catalogue (what is risky,
   which rule decided, what a change does, what a search finds) goes in the core with its test, even when one page
   uses it; the site maps the core's answer to its words, classes and markup.
 - `website/`: the Astro site, with its `public/`, its e2e tests and `scripts/og-image.ts`. What the build uses stays

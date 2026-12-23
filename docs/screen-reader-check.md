@@ -168,7 +168,7 @@ association for blind and partially sighted people, or a paid accessibility test
   the first lines aren't read (they only show what the code looks like); "Show all 25 lines, collapsed" follows.
   Opened, the whole code is read line by line. "Copy this" copies all of it either way.
 
-## For developers (`/developers`) and the command line (`/cli`)
+## For developers (`/developers`), the command line (`/cli`) and AI assistants (`/mcp`)
 
 - **The reference of commands and options** (2026-12-04), at the end of `/cli`: each command is a region named after it
   (`check`, `tools`), then "Every command". Each option is heard as typed (`-f, --file <path>`), then what it does,
@@ -177,7 +177,12 @@ association for blind and partially sighted people, or a paid accessibility test
 - **Exit codes** (2026-12-04), under "When it fails": `0`, `1` and `2` are heard as terms of a list, each followed by
   its meaning.
 - **The "Developers" column of the menu** (2026-12-04): the menu has four headed groups; the last one is heard as
-  "Developers", with its two pages.
+  "Developers", with its three pages.
+- **The list of tools** (2026-12-23), under "What it can do" on `/mcp`: each tool's name (`search_catalogue`) is heard as a
+  term, then what it does, then "Since 0.11.0". Check that the names are understandable with their underscores, and that
+  the seven don't run into each other.
+- **The commands for each assistant** (2026-12-23), under "Add it to your assistant" on `/mcp`: a box of code each. Check
+  that it's clear which assistant each "Copy this" is for.
 
 ## Runs
 

@@ -13,6 +13,14 @@ const m = (key: string) => `pages.developers.${key}`;
 
 // Commands and code are never translated.
 const CLI = `npx @csp-explained/cli check "default-src 'self'; script-src 'self'" --tool hotjar`;
+const MCP = `{
+  "mcpServers": {
+    "csp-explained": {
+      "command": "npx",
+      "args": ["-y", "@csp-explained/mcp"]
+    }
+  }
+}`;
 const CORE = `import { analyze, patchedPolicies, selectionsOf } from '@csp-explained/core';
 import { vendors } from '@csp-explained/core/data/catalogue/en';
 
@@ -29,6 +37,11 @@ console.log(patchedPolicies(analysis)[0].text);`;
     <p><Rich t={t} msg={m('cli.intro')} /></p>
     <CodeBlock caption={t(m('cli.caption'))} code={CLI} />
     <p><Rich t={t} msg={m('cli.more')} /></p>
+
+    <h2>{t(m('mcp.title'))}</h2>
+    <p><Rich t={t} msg={m('mcp.intro')} /></p>
+    <CodeBlock caption={t(m('mcp.caption'))} code={MCP} />
+    <p><Rich t={t} msg={m('mcp.more')} /></p>
 
     <h2>{t(m('core.title'))}</h2>
     <p><Rich t={t} msg={m('core.intro')} /></p>
