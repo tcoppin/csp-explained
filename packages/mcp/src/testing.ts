@@ -4,10 +4,13 @@ import { yamlContent } from '../scripts/content.ts';
 import type { Deps } from './common.ts';
 import { createServer } from './server.ts';
 
-/** For tests: the server with the repository's catalogue. */
+/** For tests: the server with the repository's catalogue, and no network unless a test gives one. */
 export const testDeps = (over: Partial<Deps> = {}): Deps => ({
   version: '0.0.0',
   content: yamlContent,
+  readPage: async (url) => {
+    throw new Error(`no network in tests: ${url}`);
+  },
   ...over,
 });
 

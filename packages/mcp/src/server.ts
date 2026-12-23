@@ -6,6 +6,7 @@ import { checkPolicy } from './tools/check-policy.ts';
 import { comparePolicies } from './tools/compare-policies.ts';
 import { explainPolicy } from './tools/explain-policy.ts';
 import { explainViolationsTool } from './tools/explain-violations.ts';
+import { readPagePolicy } from './tools/read-page-policy.ts';
 import { searchCatalogue } from './tools/search-catalogue.ts';
 
 /** What the assistant is told about the server as a whole, whichever tool it uses. */
@@ -25,6 +26,7 @@ const REGISTER: Record<ToolName, Register> = {
   compare_policies: comparePolicies,
   explain_violations: explainViolationsTool,
   build_policy: buildPolicyTool,
+  read_page_policy: readPagePolicy,
 };
 
 export function createServer(deps: Deps): McpServer {

@@ -1,5 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -97,6 +99,11 @@ await step(`Node ${process.version}: --version, --help, and an option it doesn't
   check(unknown.status === 2 && unknown.stdout === '' && unknown.stderr.includes('--nothing-like-this'), `an unknown option: ${JSON.stringify(unknown)}`);
 });
 
+// Not in this process's way: every call below is asynchronous.
+const site = createServer((_, response) => void response.writeHead(200, { 'content-type': 'text/html', 'content-security-policy': "img-src 'self'" }).end());
+await new Promise<void>((done) => site.listen(0, 'localhost', done));
+const { port } = site.address() as AddressInfo;
+
 /** One call of each tool, and what its result must hold. */
 const CALLS: Record<ToolName, [args: Record<string, unknown>, expected: string][]> = {
   search_catalogue: [
@@ -113,6 +120,8 @@ const CALLS: Record<ToolName, [args: Record<string, unknown>, expected: string][
     [{ text: `Refused to load the script 'https://static.hotjar.com/c/hotjar-1.js' because it violates the following Content Security Policy directive: "script-src 'self'".` }, 'Hotjar'],
   ],
   build_policy: [[{ tools: [{ id: 'hotjar' }] }, 'https://script.hotjar.com']],
+  // A page of this machine: the check needs no network.
+  read_page_policy: [[{ url: `http://localhost:${port}/` }, "img-src 'self'"]],
 };
 
 for (const [era, options] of [
@@ -142,6 +151,8 @@ for (const [era, options] of [
     check(errors.length === 0, `errors: ${errors.join('\n')}`);
   });
 }
+
+site.close();
 
 await step('stdout holds only protocol messages, and it stops with its input', () => {
   const messages = [
