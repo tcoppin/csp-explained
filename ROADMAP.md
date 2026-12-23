@@ -240,11 +240,14 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
         commands and options come from the CLI itself (`@csp-explained/cli/reference`, not published), each with the
         version that added it. The npm README stays short and links to it.
   - [x] The CLI's help points at `/cli` rather than the home page (`cli.help.more`, 2026-12-04).
-- [ ] **An MCP server for AI assistants** (written 2026-12-23, not released yet): `@csp-explained/mcp`, MIT, run on the
+- [x] **An MCP server for AI assistants** (2026-12-23): `@csp-explained/mcp`, MIT, run on the
       user's machine by the assistant (stdio). Seven tools: `search_catalogue`, `check_policy`, `explain_policy`,
       `compare_policies`, `explain_violations`, `build_policy`, `read_page_policy`. Published by `publish-mcp.yml` after
       the core's (DEPLOY.md › The MCP server package), documented at `/mcp` and `/fr/mcp`.
-  - [ ] Publish 0.11.0 by hand, before the site's deploy, then make `mcp (24)` and `mcp (22.0.0)` required on `main`.
+  - [x] 0.11.0 published by hand, before the site's deploy, then `mcp (24)` and `mcp (22.0.0)` required on `main`
+        (2026-12-23).
+  - [x] Shorter descriptions and inputs, which some assistants load in every conversation, with a limit in the tests
+        (2026-12-23).
   - [ ] With its second version: trusted publishing, then disallow tokens on the package.
   - [x] Its name in the MCP Registry: `com.csp-explained/mcp`, the site's (2026-12-23), in `mcpName` from 0.11.0.
   - [ ] Decide whether to list it there (the registry is in preview): it needs a DNS record or a file on the site

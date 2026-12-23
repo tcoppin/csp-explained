@@ -5,37 +5,37 @@ import { LOCALES, type Locale } from '@csp-explained/core/i18n';
 /** What several tools take or give. The descriptions are for the assistant: they are what it decides from. */
 
 /** Enough for any policy, page or configuration. */
-const MAX_TEXT = 2_000_000;
+export const MAX_TEXT = 2_000_000;
 export const text = (description: string) => z.string().max(MAX_TEXT).describe(description);
 
 export const language = z
   .enum(LOCALES as unknown as [Locale, ...Locale[]])
   .default('en')
-  .describe('Language of the explanations in the result. Use the one the user writes in when it is available.');
+  .describe("Language of the result: the user's, when available.");
 
 export const audience = z
   .enum(['developer', 'simple', 'security'])
   .default('developer')
-  .describe('Who the explanations are for: "developer", "simple" (anyone, without jargon) or "security" (every finding, notes included).');
+  .describe('Who the result is for: "simple" is without jargon, "security" has every finding.');
 
-export const origin = z.string().optional().describe("The site's own address, which 'self' stands for, like https://shop.example. Give it when it is known.");
+export const origin = z.string().optional().describe("The site's address, like https://shop.example, if known: what 'self' stands for.");
 
 const POLICY =
-  'The Content-Security-Policy, copied exactly. Also accepted: HTTP response headers, HTML with a CSP <meta> tag, or a server configuration that sends policies (nginx, Apache or .htaccess, _headers, vercel.json).';
+  'The policy, copied exactly: alone, or in HTTP headers, HTML or a server configuration (nginx, Apache, _headers, vercel.json).';
 export const policy = text(POLICY).min(1);
-export const filename = z.string().max(500).optional().describe('Name of the file the policy comes from, like nginx.conf or vercel.json: it helps recognise a server configuration. The file is not read.');
+export const filename = z.string().max(500).optional().describe('Name of the configuration file, like nginx.conf, to recognise its format. It is not read.');
 
 export const tools = z
   .array(
     z.object({
-      id: z.string().describe('Its id in the catalogue, like "hotjar" or "google-tag-manager". Find it with search_catalogue.'),
-      features: z.array(z.string()).optional().describe('Ids of the features the site uses. Left out, the usual ones.'),
-      fields: z.record(z.string(), z.string()).optional().describe("Addresses of the site's own account, by field id, for tools that have some (search_catalogue lists them)."),
+      id: z.string().describe('Like "hotjar": search_catalogue finds it.'),
+      features: z.array(z.string()).optional().describe('Ids of the features used, the usual ones by default.'),
+      fields: z.record(z.string(), z.string()).optional().describe("Addresses of the site's own account, by field id."),
     }),
   )
   .max(100)
   .default([])
-  .describe('Third-party tools the site uses, from the catalogue.');
+  .describe('The third-party tools the site uses, from the catalogue.');
 
 export const ownTools = z
   .array(
@@ -43,12 +43,12 @@ export const ownTools = z
       name: z.string().min(1),
       needs: z
         .partialRecord(z.enum(OWN_TOOL_TYPES), z.array(z.string()))
-        .describe('Addresses by kind of content, like { "script": ["https://cdn.example.com"] }. Only addresses the user or the tool\'s documentation gave: never guess them.'),
+        .describe('Addresses by kind of content, like { "script": ["https://cdn.example.com"] }. Never guess them.'),
     }),
   )
   .max(100)
   .default([])
-  .describe('Tools the catalogue does not know, and what each one loads.');
+  .describe("Tools the catalogue doesn't have, with the addresses the user or their documentation gives.");
 
 export const verdict = z.enum(['allowed', 'reported', 'needs-nonce', 'blocked']);
 

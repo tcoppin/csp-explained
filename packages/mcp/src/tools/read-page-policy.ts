@@ -21,8 +21,8 @@ export const readPagePolicy: Register = (server, { readPage }) => {
     {
       title: "Read a page's policy",
       description:
-        "Reads the Content-Security-Policy a web page sends, from its address: response headers and <meta> tags. Makes one request to that address (and its redirects) from the user's machine, without cookies, and returns the policy only, never the page. The only tool here that uses the network. A policy that needs a sign-in, or that the page's JavaScript adds, isn't seen.",
-      inputSchema: z.object({ url: z.string().max(4000).describe("The page's address in full, like https://shop.example/checkout. Only one the user asked about."), language }),
+        "Reads the Content-Security-Policy a web page sends, in its headers and <meta> tags. Requests that address from the user's machine, without cookies, and returns the policy, never the page. A policy behind a sign-in, or added by JavaScript, isn't seen.",
+      inputSchema: z.object({ url: z.string().max(4000).describe("The page's full address. Only one the user asked about."), language }),
       outputSchema: output,
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },

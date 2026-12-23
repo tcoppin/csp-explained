@@ -12,16 +12,16 @@ export const explainPolicy: Register = (server, { content }) => {
     {
       title: 'Write a report about a policy',
       description:
-        'Writes a ready-to-share report about a Content-Security-Policy, as Markdown. For developers: the change to make so that the tools work, with the code for their server (deploy). For "simple": a message to send to the IT team. For "security": the security review. Give it to the user as it is. To only answer a question about a policy, use check_policy.',
+        'Writes a report about a Content-Security-Policy, as Markdown to give to the user as it is: the change that makes the tools work, a message to the IT team, or a security review. To answer a question about a policy, use check_policy.',
       inputSchema: z.object({
         policy,
         filename,
         tools,
         own_tools: ownTools,
         origin,
-        audience: audience.describe('Which report: "developer" (the change to make), "simple" (the message to IT) or "security" (the security review). The first two are about tools: name them.'),
-        message: z.enum(['email', 'chat', 'ticket']).optional().describe('Form of the message to IT, for "simple": email unless said otherwise.'),
-        deploy: z.enum(TARGETS).optional().describe('Where the policy is set, for "developer": the report then has the code for it.'),
+        audience: audience.describe('Which report: "developer" (the change to make), "simple" (the message to IT) or "security" (the review). The first two need tools.'),
+        message: z.enum(['email', 'chat', 'ticket']).optional().describe('With "simple": its form, email by default.'),
+        deploy: z.enum(TARGETS).optional().describe('With "developer": where the policy is set, to have the code for it.'),
         language,
       }),
       annotations: LOCAL,
