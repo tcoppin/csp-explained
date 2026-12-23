@@ -107,6 +107,8 @@ const CALLS: Record<ToolName, [args: Record<string, unknown>, expected: string][
     [{ policy: "default-src 'self'", tools: [{ id: 'hotjar' }] }, 'blocked by this policy'],
     [{ policy: "default-src 'self'", tools: [{ id: 'hotjar' }], language: 'fr' }, 'bloqué par cette politique'],
   ],
+  explain_policy: [[{ policy: "default-src 'self'", tools: [{ id: 'hotjar' }], deploy: 'nginx' }, 'add_header Content-Security-Policy']],
+  compare_policies: [[{ before: "script-src 'self'", after: "script-src 'self' 'unsafe-inline'" }, 'new_findings']],
 };
 
 for (const [era, options] of [
