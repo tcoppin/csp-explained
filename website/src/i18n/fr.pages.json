@@ -516,7 +516,8 @@
         "trustedTypes": "trusted-types, require-trusted-types-for, innerHTML, XSS DOM, nettoyer, eval, unsafe-eval, trusted-types-eval",
         "find": "DevTools, console, réseau, en-têtes de réponse, où est ma politique, balise meta",
         "developers": "npm, bibliothèque, paquet, API, JavaScript, TypeScript, core",
-        "cli": "ligne de commande, terminal, intégration continue, CI, nginx, Apache, Vercel, Netlify, _headers, messages de la console, violations, rapports de violation, URL, rapports pour l'informatique, comparer des politiques"
+        "cli": "ligne de commande, terminal, intégration continue, CI, nginx, Apache, Vercel, Netlify, _headers, messages de la console, violations, rapports de violation, URL, rapports pour l'informatique, comparer des politiques",
+        "mcp": "MCP, Model Context Protocol, IA, assistant, agent, LLM, chatbot"
       }
     }
   },
@@ -707,14 +708,20 @@
   },
   "developers": {
     "title": "CSP Explained pour les développeurs : les paquets npm",
-    "description": "Vérifiez des Content-Security-Policies dans votre terminal, votre CI ou votre propre code : la ligne de commande et la bibliothèque derrière ce site, sur npm, sous licence MIT.",
+    "description": "Vérifiez des Content-Security-Policies dans votre terminal, votre CI ou votre propre code : la ligne de commande, le serveur MCP et la bibliothèque derrière ce site, sur npm, sous licence MIT.",
     "heading": "Pour les développeurs",
-    "lead": "Ce que ce site fait d'une politique fonctionne aussi dans votre terminal, votre CI et votre propre code, sous forme de deux paquets npm sous licence MIT. Comme le site, ils n'envoient nulle part les politiques que vous vérifiez : le cœur ne fait aucune requête réseau, et la CLI n'en fait une que si vous lui donnez l'adresse d'une page avec `--url`, depuis votre machine.",
+    "lead": "Ce que ce site fait d'une politique fonctionne aussi dans votre terminal, votre CI, votre assistant d'IA et votre propre code, sous forme de trois paquets npm sous licence MIT. Comme le site, ils n'envoient nulle part les politiques que vous vérifiez : la bibliothèque ne fait aucune requête réseau, et les deux autres n'en font une que pour lire une page dont on leur donne l'adresse, depuis votre machine.",
     "cli": {
       "title": "La ligne de commande",
       "intro": "`@csp-explained/cli` vérifie une politique et les outils de votre site, depuis un fichier ou l'adresse de votre site, et fait échouer un job de CI quand un outil serait bloqué ou qu'un risque est trop élevé. Elle construit une politique pour vos outils, compare deux politiques, écrit les rapports de l'analyseur (le changement à faire, le message à l'équipe informatique, la revue de sécurité), et explique ce que le navigateur a bloqué, à partir des messages de la console ou des rapports de violation. Elle écrit du texte, du Markdown pour une pull request, du JSON pour des scripts, ou du SARIF pour le code scanning de GitHub.",
       "caption": "Dans un terminal, avec Node 22 ou plus récent",
       "more": "[Comment l'utiliser, et toutes ses options](/cli)"
+    },
+    "mcp": {
+      "title": "Pour les assistants d'IA",
+      "intro": "`@csp-explained/mcp` est un serveur MCP : il permet à un assistant d'IA de chercher dans le catalogue des outils, de vérifier, expliquer, comparer et construire des politiques, et d'expliquer ce que le navigateur a bloqué, au lieu de répondre de mémoire. L'assistant le lance sur votre machine.",
+      "caption": "Dans la configuration MCP de votre assistant",
+      "more": "[Comment l'ajouter, et ce qui quitte votre machine](/mcp)"
     },
     "core": {
       "title": "La bibliothèque",
@@ -759,16 +766,16 @@
     },
     "versions": {
       "title": "Versions",
-      "text": "La ligne de commande et la bibliothèque partagent un même numéro de version, et chaque version publie les deux. Jusqu'à la 1.0.0, une nouvelle version mineure (de 0.3.0 à 0.4.0) peut changer ou retirer quelque chose : fixez la version que vous avez testée. Chaque version liste ce qui a changé, dans les [versions du dépôt](https://github.com/tcoppin/csp-explained/releases).",
+      "text": "Les trois paquets partagent un même numéro de version, et chaque version les publie tous. Jusqu'à la 1.0.0, une nouvelle version mineure (de 0.3.0 à 0.4.0) peut changer ou retirer quelque chose : fixez la version que vous avez testée. Chaque version liste ce qui a changé, dans les [versions du dépôt](https://github.com/tcoppin/csp-explained/releases).",
       "catalogue": "Les corrections du catalogue des outils arrivent aussi avec les nouvelles versions : un résultat peut donc changer quand vous mettez à jour. C'est à cela que sert une version fixée."
     },
     "licences": {
       "title": "Licences",
-      "text": "Les deux paquets sont sous licence MIT. Le catalogue des outils qu'ils contiennent est sous CC BY 4.0 : vous pouvez l'utiliser, y compris dans un produit payant, à condition de le créditer. Le `NOTICE.md` de chaque paquet explique comment. Le code de ce site a sa propre licence : voir le [README](https://github.com/tcoppin/csp-explained#licence)."
+      "text": "Les trois paquets sont sous licence MIT. Le catalogue des outils qu'ils contiennent est sous CC BY 4.0 : vous pouvez l'utiliser, y compris dans un produit payant, à condition de le créditer. Le `NOTICE.md` de chaque paquet explique comment. Le code de ce site a sa propre licence : voir le [README](https://github.com/tcoppin/csp-explained#licence)."
     },
     "next": {
       "title": "À venir",
-      "text": "Un serveur MCP, pour que les assistants d'IA vérifient une politique de la même façon, et des aides pour les tests de bout en bout qui expliquent les violations qu'ils rencontrent. Les deux sont dans la [feuille de route](https://github.com/tcoppin/csp-explained/blob/main/ROADMAP.md)."
+      "text": "Des aides pour les tests de bout en bout, qui expliquent les violations qu'elles rencontrent. Elles sont dans la [feuille de route](https://github.com/tcoppin/csp-explained/blob/main/ROADMAP.md)."
     }
   },
   "cli": {
@@ -868,6 +875,61 @@
       "global": "Toutes les commandes",
       "globalIntro": "Ces options fonctionnent avec toutes les commandes.",
       "since": "Depuis la {version}"
+    }
+  },
+  "mcp": {
+    "title": "Le serveur MCP de CSP Explained : vérifier une CSP depuis votre assistant d'IA",
+    "description": "Laissez un assistant d'IA vérifier, expliquer, comparer et construire des Content-Security-Policies avec le moteur et le catalogue d'outils de ce site au lieu de deviner : ajouter le serveur MCP, quoi demander, ce que fait chaque outil et ce qui quitte votre machine.",
+    "heading": "Pour les assistants d'IA",
+    "lead": "On pose souvent des questions de CSP aux assistants, et ils répondent souvent de mémoire : une ancienne adresse d'un fournisseur, une règle mal lue. Ce serveur leur donne ce qu'utilise ce site : les mêmes vérifications et le même catalogue d'outils, avec ses sources. Il tourne sur votre machine, et fonctionne avec les assistants qui parlent le [Model Context Protocol](https://modelcontextprotocol.io) (MCP).",
+    "start": {
+      "title": "L'ajouter à votre assistant",
+      "intro": "Il demande Node 22 ou plus récent. Rien à installer avant : l'assistant le lance avec `npx`. Beaucoup d'assistants lisent leurs serveurs dans un fichier JSON de cette forme :",
+      "configCaption": "Dans la configuration MCP de votre assistant",
+      "where": "Le fichier, et parfois sa forme, dépendent de l'assistant : sa documentation dit où mettre ceci. Certains ont une commande qui le fait pour vous :",
+      "commandCaption": "Dans un terminal, pour {assistant}",
+      "package": "Le paquet est [@csp-explained/mcp sur npm](https://www.npmjs.com/package/@csp-explained/mcp), sous licence MIT."
+    },
+    "ask": {
+      "title": "Quoi demander",
+      "intro": "Demandez avec vos mots. L'assistant choisit l'outil qu'il lui faut. Par exemple :",
+      "examples": [
+        "Est-ce que Hotjar fonctionnera avec cette politique ?",
+        "Qu'a bloqué cette erreur de la console, et peut-on l'autoriser sans risque ?",
+        "Écris une politique pour un site qui utilise Stripe et Google Analytics, pour nginx.",
+        "Que change cette pull request dans notre politique ?",
+        "Quel outil utilise cette adresse dans notre politique ?",
+        "Écris le message à notre équipe informatique pour que notre outil de chat fonctionne."
+      ],
+      "check": "Un assistant peut quand même mal lire un résultat, ou y ajouter quelque chose. Avant de changer une politique qui protège un site, collez-la dans l'[analyseur](/) ou lancez la [ligne de commande](/cli), et envoyez-la d'abord en `Content-Security-Policy-Report-Only`."
+    },
+    "tools": {
+      "title": "Ce qu'il sait faire",
+      "intro": "Le serveur donne ces outils à l'assistant. Ils ne font que lire : aucun ne modifie un fichier ou un site.",
+      "list": {
+        "search_catalogue": "Trouve ce dont un outil d'analyse, de publicité, de chat ou de paiement a besoin dans une politique, d'après la documentation de son fournisseur, ou quel outil utilise une adresse.",
+        "check_policy": "Dit si vos outils fonctionneront avec une politique, quelle règle bloque quoi, quels risques la politique laisse, et quoi changer.",
+        "explain_policy": "Écrit les rapports de l'analyseur : le changement à faire, le message à l'équipe informatique, ou la revue de sécurité.",
+        "compare_policies": "Dit ce que fait vraiment un changement de politique, les risques qu'il apporte ou retire, et son effet sur vos outils.",
+        "explain_violations": "Explique les messages de la console du navigateur et les rapports de violation : l'outil derrière chacun, et les lignes à changer.",
+        "build_policy": "Écrit une politique pour votre site et ses outils, à partir d'une base stricte ou de votre politique, avec le code pour votre serveur.",
+        "read_page_policy": "Lit la politique qu'envoie une page, à partir de son adresse. C'est le seul qui utilise le réseau."
+      },
+      "missing": "Quand le catalogue n'a pas un outil, l'assistant a pour consigne de vous demander les adresses données dans sa documentation, pas de les deviner. Vous pouvez aussi [parcourir le catalogue](/vendors)."
+    },
+    "privacy": {
+      "title": "Ce qui quitte votre machine",
+      "server": "**Le serveur n'envoie rien nulle part**, à une exception près : quand on lui demande la politique d'une page, il fait une requête à cette page, et suit ses redirections. Il n'envoie pas de cookies, et renvoie la politique, pas la page. Il ne collecte rien.",
+      "assistant": "**Votre assistant lit ce que vous lui donnez, et ce que répond le serveur.** À moins qu'il ne tourne lui aussi sur votre machine, cela part chez son fournisseur, selon les conditions de ce dernier. Pensez-y avant de coller des rapports de violation : ils peuvent contenir les adresses de pages ouvertes par vos visiteurs. Le serveur laisse de côté les extraits de code des rapports, sauf si on les demande."
+    },
+    "private": {
+      "title": "Les pages d'un réseau privé",
+      "text": "Un texte que lit un assistant peut le pousser à demander une adresse à l'intérieur de votre réseau. Le serveur ne lit donc que les pages publiques, et `localhost` pour le site sur lequel vous travaillez. Pour qu'il lise les pages de votre réseau privé, lancez-le avec `--allow-private`. L'assistant ne peut pas l'activer lui-même.",
+      "caption": "Dans la configuration, à la place de la ligne \"args\""
+    },
+    "versions": {
+      "title": "Versions",
+      "text": "Le serveur partage son numéro de version avec la ligne de commande et la bibliothèque. `npx` peut continuer à utiliser une version déjà téléchargée : écrivez `@csp-explained/mcp@latest` pour avoir la plus récente, ou une version exacte pour toujours avoir les mêmes résultats. Les [versions du dépôt](https://github.com/tcoppin/csp-explained/releases) disent ce qui a changé."
     }
   },
   "guide": {

@@ -4,7 +4,7 @@
   "mcpName": "com.csp-explained/mcp",
   "description": "An MCP server that lets AI assistants check, explain and build Content-Security-Policies.",
   "license": "MIT",
-  "homepage": "https://csp-explained.com",
+  "homepage": "https://csp-explained.com/mcp",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tcoppin/csp-explained.git",

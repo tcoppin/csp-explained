@@ -129,17 +129,21 @@ describe('the rest of the repository', () => {
     expect(used.filter(({ spec }) => spec.startsWith('.') && spec.includes('packages/') && !spec.endsWith('.yaml?raw'))).toEqual([]);
   });
 
-  it('uses the CLI only for its reference, in the pages (at build time) and their tests', () => {
-    const cli = used.filter(({ spec }) => spec.startsWith('@csp-explained/cli'));
-    expect(cli.length).toBeGreaterThan(1);
-    expect(cli.filter(({ file, spec }) => spec !== '@csp-explained/cli/reference' || !/^website\/(src\/pages\/.+\.astro|tests\/.+\.ts)$/.test(file))).toEqual([]);
+  it.each(['cli', 'mcp'])('uses the %s package only for its reference, in the pages (at build time) and their tests', (name) => {
+    const entry = `@csp-explained/${name}`;
+    const imports = used.filter(({ spec }) => spec.startsWith(entry));
+    expect(imports.length).toBeGreaterThan(1);
+    expect(imports.filter(({ file, spec }) => spec !== `${entry}/reference` || !/^website\/(src\/pages\/.+\.astro|tests\/.+\.ts)$/.test(file))).toEqual([]);
   });
 
-  it('deploys the site when what its reference of the CLI reads changes', () => {
+  it.each([
+    ['cli', 5],
+    ['mcp', 1],
+  ] as const)('deploys the site when what its reference of the %s package reads changes', (name, least) => {
     const workflow = readFileSync(join(ROOT, '.github/workflows/deploy.yml'), 'utf8');
     const notSite = new RegExp(/^ +NOT_SITE: '(.+)'$/m.exec(workflow)![1]!);
-    const read = [...reach('../cli/src/reference.ts').files].map((f) => relative(ROOT, f));
-    expect(read.length).toBeGreaterThan(4);
+    const read = [...reach(`../${name}/src/reference.ts`).files].map((f) => relative(ROOT, f));
+    expect(read.length).toBeGreaterThanOrEqual(least);
     expect(read.filter((f) => notSite.test(f))).toEqual([]);
   });
 

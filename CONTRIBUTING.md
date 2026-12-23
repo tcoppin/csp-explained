@@ -29,19 +29,20 @@ Uses Yarn 4 (committed in `.yarn/releases`, so any global `yarn` picks the right
 yarn install
 yarn dev               # http://localhost:4321 (our own CSP is only applied by `build`)
 yarn test              # unit tests (vitest)
-yarn test:coverage     # the same, with the lines of the core and the CLI they run (coverage/index.html)
+yarn test:coverage     # the same, with the lines of the packages they run (coverage/index.html)
 yarn check             # type check
 yarn build && yarn test:e2e   # end-to-end tests against the production build
 yarn og:image          # regenerate the link-preview image after changing the tagline or the palette
 yarn catalogue:validate        # vendor catalogue schema and translation files
 yarn cli check --help          # the CLI, from its sources
+yarn mcp                       # the MCP server, from its sources (an assistant or the MCP Inspector starts it)
 yarn i18n:status [fr] [--write]   # YAML text still in English; --write adds empty entries to translate
 ```
 
 A change is ready when `yarn test`, `yarn check`, `yarn build` and `yarn test:e2e` all pass, and `yarn core:check` too when
 it touches `packages/core/`, the content or the catalogue: it packs the core and tests the packed file in an empty
 project. `yarn cli:check` does the same for the CLI, with the core packed beside it, when a change touches
-`packages/cli/` or the core.
+`packages/cli/` or the core, and `yarn mcp:check` for the MCP server.
 
 ## Testing
 
@@ -52,6 +53,7 @@ means "as the user gets it, from where they start": the user differs for each pa
 |---|---|---|---|
 | Core | `import` of a published entry | its results, types and bundles | `yarn test` (`*.test.ts` next to the code), then `yarn core:check` |
 | CLI | the `csp-explained` command | output, errors, exit code | `yarn test` (`main()` with `memoryIo()`), then `yarn cli:check` |
+| MCP server | a client connected to it | the tools listed, results, errors | `yarn test` (a client in the same process), then `yarn mcp:check` |
 | Site | a page in a browser | what is seen, heard and focused | `yarn build && yarn test:e2e` |
 
 - **The core decides**: what a policy allows, findings, the tool behind an address, what a report says. Each rule
@@ -63,13 +65,18 @@ means "as the user gets it, from where they start": the user differs for each pa
 - **The CLI** tests its options and formats through `main(args, memoryIo())`. `yarn cli:check` runs the installed
   command as a separate process for what only a real one shows: exit codes, stdout and stderr, the language from
   `LANG`, no colours when piped, a config file in a CI job, SARIF paths.
+- **The MCP server** tests each tool through a real client (`packages/mcp/src/testing.ts`), on both revisions of the
+  protocol; `cli.test.ts` there checks that it says what the CLI says. `yarn mcp:check` starts the installed command as
+  an assistant does, and checks that nothing but the protocol is on stdout. What tests can't show is whether an assistant
+  picks the right tool: after changing a name, a description or a result, ask one a few questions.
 - **The site** tests what it does with a result: where it shows, which mark, what a screen reader hears, where the
   focus goes. One input per behaviour; variants of a core decision belong in the core. Text the core writes is
   taken from its messages (`said(key, vars)` in `website/tests/e2e/helpers.ts`, `translator('en')` in the CLI's
   tests), not quoted, so rewording it in the core doesn't touch the other tests.
 
-`yarn test:coverage` shows what the unit tests leave out of the core and the CLI. What it can't see is covered
-elsewhere: the CLI's `cli.ts` and `processIo` run only in a real process (`yarn cli:check`), and a `catch` around
+`yarn test:coverage` shows what the unit tests leave out of the packages. What it can't see is covered
+elsewhere: the CLI's `cli.ts` and `processIo`, and the server's `mcp.ts`, run only in a real process (`yarn cli:check`,
+`yarn mcp:check`), and a `catch` around
 `new URL` often runs in one runtime and not another (`yarn core:check` compares them).
 
 A test that should catch a bug must fail without its fix: break the code on purpose once, and see it fail.
@@ -111,17 +118,17 @@ Yarn refuses package versions published in the last few days (`npmMinimalAgeGate
 
 ### The packages' versions
 
-`@csp-explained/core` and `@csp-explained/cli` share one version, with a tag for each (`core-v*`, `cli-v*`; the site's
-are `v*`), and every release publishes both: CLI 0.4.0 depends on core 0.4.0, exactly. A version that changes nothing
+`@csp-explained/core`, `@csp-explained/cli` and `@csp-explained/mcp` share one version, with a tag for each (`core-v*`,
+`cli-v*`, `mcp-v*`; the site's are `v*`), and every release publishes them all: CLI 0.4.0 depends on core 0.4.0, exactly. A version that changes nothing
 in the core says so in its notes. The same titles decide it, with the files each commit changes:
 
 | Commit | Site version | Packages' version |
 |---|---|---|
-| Scope `core` or `cli`: a change to a package only | none | by type; `!` is breaking |
+| Scope `core`, `cli` or `mcp`: a change to a package only | none | by type; `!` is breaking |
 | Scope `catalogue` | by type | by type if it changes the tools or their translations; `!` is breaking |
-| Any other scope, or none | by type | by type if it changes what is in the core or the CLI; `!` isn't breaking for them |
+| Any other scope, or none | by type | by type if it changes what is in a package; `!` isn't breaking for them |
 
-Use `core` or `cli` only for what visitors of the site can't see; otherwise use
+Use `core`, `cli` or `mcp` only for what visitors of the site can't see; otherwise use
 the scope of what they see. A change that breaks both the site and a package is two commits. Tests, their sample files
 and `doc-snapshots.json` don't count. Before 1.0.0, features and breaking changes make a minor version, and fixes a
 patch. The version in each `package.json` stays at `0.0.0`: the publish workflow sets the real one in the packed file.
@@ -131,12 +138,16 @@ from `packages/cli/src/options.ts` with the version that added each (`SINCE`, wh
 write the version its release will have, the next minor one while we're at 0.x. Its text is help's (`cli.options.*`;
 an option that means something else for one command has its own, `cli.options.<command>.<name>`).
 
+A new tool of the MCP server is listed on [/mcp](https://csp-explained.com/mcp) the same way: its name and version in
+`packages/mcp/src/reference.ts`, its line in `pages.mcp.tools.list` (en and fr).
+
 ## Structure
 
 | Path | What |
 |---|---|
 | `packages/core/` | The core, as a package (`@csp-explained/core`) the site imports through its entries (`exports` in its `package.json`). |
 | `packages/cli/` | The CLI (`@csp-explained/cli`, the `csp-explained` command), built on the core's entries. `yarn cli …` runs it from its sources. |
+| `packages/mcp/` | The MCP server (`@csp-explained/mcp`), built on the core's entries: one file per tool in `src/tools/`. `yarn mcp` runs it from its sources. |
 | `packages/core/src/csp/` | Pure TypeScript core: parser, fallback resolution, URL matcher (CSP Level 3), vendor compatibility, patch builder, security findings (Google's `csp_evaluator`). |
 | `packages/core/src/reports/` | Report generators for each audience. |
 | `packages/core/content/` | Plain-language explanations of directives and sources (YAML, validated at build); translations in `packages/core/content/<locale>/`. |

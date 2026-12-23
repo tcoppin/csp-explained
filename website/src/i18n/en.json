@@ -19,6 +19,7 @@
       "trustedTypes": "Trusted Types",
       "developers": "For developers",
       "cli": "The command line",
+      "mcp": "For AI assistants",
       "menu": "Menu",
       "short": {
         "build": "Build",
@@ -42,8 +43,9 @@
         "trustedTypes": "An extra protection against injected code.",
         "vendors": "What each analytics, ads or chat tool needs.",
         "about": "Who makes this, and what it counts.",
-        "developers": "The command line and the library, on npm.",
-        "cli": "Check a policy in your terminal and in CI."
+        "developers": "The command line, the MCP server and the library, on npm.",
+        "cli": "Check a policy in your terminal and in CI.",
+        "mcp": "Let an assistant check policies instead of guessing."
       }
     },
     "footer": "Independent and free. Your policy never leaves your browser.",

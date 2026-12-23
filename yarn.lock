@@ -760,7 +760,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@csp-explained/mcp@workspace:packages/mcp":
+"@csp-explained/mcp@workspace:*, @csp-explained/mcp@workspace:packages/mcp":
   version: 0.0.0-use.local
   resolution: "@csp-explained/mcp@workspace:packages/mcp"
   dependencies:
@@ -2972,6 +2972,7 @@ __metadata:
     "@axe-core/playwright": "npm:^4.14.1"
     "@csp-explained/cli": "workspace:*"
     "@csp-explained/core": "workspace:*"
+    "@csp-explained/mcp": "workspace:*"
     "@fontsource/atkinson-hyperlegible-mono": "npm:^5.3.1"
     "@fontsource/atkinson-hyperlegible-next": "npm:^5.3.1"
     "@guidepup/virtual-screen-reader": "npm:0.33.0"

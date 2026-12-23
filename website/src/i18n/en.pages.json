@@ -516,7 +516,8 @@
         "trustedTypes": "trusted-types, require-trusted-types-for, innerHTML, DOM XSS, sanitize, eval, unsafe-eval, trusted-types-eval",
         "find": "DevTools, console, network, response headers, where is my policy, meta tag",
         "developers": "npm, library, package, API, JavaScript, TypeScript, core",
-        "cli": "command line, terminal, continuous integration, CI, nginx, Apache, Vercel, Netlify, _headers, console messages, violations, violation reports, URL, reports for IT, compare policies"
+        "cli": "command line, terminal, continuous integration, CI, nginx, Apache, Vercel, Netlify, _headers, console messages, violations, violation reports, URL, reports for IT, compare policies",
+        "mcp": "MCP, Model Context Protocol, AI, assistant, agent, LLM, chatbot"
       }
     }
   },
@@ -707,14 +708,20 @@
   },
   "developers": {
     "title": "CSP Explained for developers: the npm packages",
-    "description": "Check Content-Security-Policies in your terminal, your CI or your own code: the command line and the library behind this site, on npm, under the MIT licence.",
+    "description": "Check Content-Security-Policies in your terminal, your CI or your own code: the command line, the MCP server and the library behind this site, on npm, under the MIT licence.",
     "heading": "For developers",
-    "lead": "What this site does with a policy also runs in your terminal, your CI and your own code, as two npm packages under the MIT licence. Like the site, they send the policies you check nowhere: the core makes no network requests, and the CLI makes one only when you give it a page's address with `--url`, from your machine.",
+    "lead": "What this site does with a policy also runs in your terminal, your CI, your AI assistant and your own code, as three npm packages under the MIT licence. Like the site, they send the policies you check nowhere: the library makes no network requests, and the two others make one only to read a page whose address they are given, from your machine.",
     "cli": {
       "title": "The command line",
       "intro": "`@csp-explained/cli` checks a policy and the tools your site uses, from a file or your site's address, and fails a CI job when a tool would be blocked or a risk is too high. It builds a policy for your tools, compares two policies, writes the analyzer's reports (the change to make, the message to IT, the security review), and explains what the browser blocked, from the console's messages or violation reports. It writes text, Markdown for a pull request, JSON for scripts, or SARIF for GitHub code scanning.",
       "caption": "In a terminal, with Node 22 or later",
       "more": "[How to use it, and every option](/cli)"
+    },
+    "mcp": {
+      "title": "For AI assistants",
+      "intro": "`@csp-explained/mcp` is an MCP server: it lets an AI assistant search the tools catalogue, check, explain, compare and build policies, and explain what the browser blocked, instead of answering from memory. The assistant starts it on your machine.",
+      "caption": "In your assistant's MCP configuration",
+      "more": "[How to add it, and what leaves your machine](/mcp)"
     },
     "core": {
       "title": "The library",
@@ -759,16 +766,16 @@
     },
     "versions": {
       "title": "Versions",
-      "text": "The command line and the library share one version number, and each release publishes both. Until 1.0.0, a new minor version (0.3.0 to 0.4.0) can change or remove something: pin the version you tested. Each release lists what changed, in the [repository's releases](https://github.com/tcoppin/csp-explained/releases).",
+      "text": "The three packages share one version number, and each release publishes them all. Until 1.0.0, a new minor version (0.3.0 to 0.4.0) can change or remove something: pin the version you tested. Each release lists what changed, in the [repository's releases](https://github.com/tcoppin/csp-explained/releases).",
       "catalogue": "Corrections to the tools catalogue come with new versions too, so a result can change when you update. That is what pinning is for."
     },
     "licences": {
       "title": "Licences",
-      "text": "Both packages are under the MIT licence. The tools catalogue they carry is under CC BY 4.0: you may use it, in a paid product too, as long as you credit it. Each package's `NOTICE.md` says how. This site's own code has a licence of its own: see the [README](https://github.com/tcoppin/csp-explained#licence)."
+      "text": "The three packages are under the MIT licence. The tools catalogue they carry is under CC BY 4.0: you may use it, in a paid product too, as long as you credit it. Each package's `NOTICE.md` says how. This site's own code has a licence of its own: see the [README](https://github.com/tcoppin/csp-explained#licence)."
     },
     "next": {
       "title": "Coming next",
-      "text": "An MCP server, so AI assistants can check a policy the same way, and helpers for end-to-end tests that explain the violations they catch. Both are on the [roadmap](https://github.com/tcoppin/csp-explained/blob/main/ROADMAP.md)."
+      "text": "Helpers for end-to-end tests, which explain the violations they catch. They are on the [roadmap](https://github.com/tcoppin/csp-explained/blob/main/ROADMAP.md)."
     }
   },
   "cli": {
@@ -868,6 +875,61 @@
       "global": "Every command",
       "globalIntro": "These options work with every command.",
       "since": "Since {version}"
+    }
+  },
+  "mcp": {
+    "title": "The CSP Explained MCP server: check a CSP from your AI assistant",
+    "description": "Let an AI assistant check, explain, compare and build Content-Security-Policies with this site's engine and tools catalogue instead of guessing: how to add the MCP server, what to ask, what each tool does and what leaves your machine.",
+    "heading": "For AI assistants",
+    "lead": "Assistants are often asked about CSP, and often answer from memory: a vendor's old address, a rule read wrong. This server gives them what this site uses, the same checks and the same sourced catalogue of tools. It runs on your machine, and works with assistants that speak the [Model Context Protocol](https://modelcontextprotocol.io) (MCP).",
+    "start": {
+      "title": "Add it to your assistant",
+      "intro": "It needs Node 22 or later. Nothing to install first: the assistant starts it with `npx`. Many assistants read their servers from a JSON file with this shape:",
+      "configCaption": "In your assistant's MCP configuration",
+      "where": "The file, and sometimes its shape, depend on the assistant: its documentation says where to put this. Some have a command that does it for you:",
+      "commandCaption": "In a terminal, for {assistant}",
+      "package": "The package is [@csp-explained/mcp on npm](https://www.npmjs.com/package/@csp-explained/mcp), under the MIT licence."
+    },
+    "ask": {
+      "title": "What to ask",
+      "intro": "Ask in your own words. The assistant picks the tool it needs. For example:",
+      "examples": [
+        "Will Hotjar work with this policy?",
+        "What did this console error block, and is it safe to allow?",
+        "Write a policy for a site that uses Stripe and Google Analytics, for nginx.",
+        "What does this pull request change in our policy?",
+        "Which tool uses this address in our policy?",
+        "Write the message to our IT team so that our chat tool works."
+      ],
+      "check": "An assistant can still misread a result or add something of its own. Before you change a policy that protects a site, paste it in the [analyzer](/) or run the [command line](/cli), and send it as `Content-Security-Policy-Report-Only` first."
+    },
+    "tools": {
+      "title": "What it can do",
+      "intro": "The server gives the assistant these tools. They only read: none changes a file or a site.",
+      "list": {
+        "search_catalogue": "Finds what an analytics, ads, chat or payment tool needs in a policy, from its vendor's documentation, or which tool uses an address.",
+        "check_policy": "Says whether your tools will work with a policy, which rule blocks what, what risks the policy leaves, and what to change.",
+        "explain_policy": "Writes the reports of the analyzer: the change to make, the message to IT, or the security review.",
+        "compare_policies": "Says what a change to a policy really does, the risks it brings or removes, and what it does to your tools.",
+        "explain_violations": "Explains messages from the browser's console and violation reports: the tool behind each one, and the lines to change.",
+        "build_policy": "Writes a policy for your site and its tools, from a strict start or from your policy, with the code for your server.",
+        "read_page_policy": "Reads the policy a page sends, from its address. It is the only one that uses the network."
+      },
+      "missing": "When the catalogue doesn't have a tool, the assistant is told to ask you for the addresses in its documentation, not to guess them. You can also [look through the catalogue](/vendors)."
+    },
+    "privacy": {
+      "title": "What leaves your machine",
+      "server": "**The server sends nothing anywhere**, with one exception: when a page's policy is asked for, it makes one request to that page, and follows its redirects. It sends no cookies, and returns the policy, not the page. It collects nothing.",
+      "assistant": "**Your assistant reads what you give it, and what the server answers.** Unless it runs on your machine too, that goes to its provider, under the provider's terms. Think of it before you paste violation reports: they can hold the addresses of pages your visitors opened. The server leaves out the samples of code in reports unless they are asked for."
+    },
+    "private": {
+      "title": "Pages on a private network",
+      "text": "An assistant can be tricked, by a text it reads, into asking for an address inside your network. So the server only reads public pages, and `localhost` for the site you are working on. To let it read pages on your private network, start it with `--allow-private`. The assistant can't turn it on itself.",
+      "caption": "In the configuration, instead of the \"args\" line"
+    },
+    "versions": {
+      "title": "Versions",
+      "text": "The server shares its version number with the command line and the library. `npx` can keep using a version it has already downloaded: write `@csp-explained/mcp@latest` to get the newest one, or an exact version to always get the same results. The [releases](https://github.com/tcoppin/csp-explained/releases) say what changed."
     }
   },
   "guide": {

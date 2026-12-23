@@ -19,6 +19,7 @@
       "trustedTypes": "Trusted Types",
       "developers": "Pour les développeurs",
       "cli": "La ligne de commande",
+      "mcp": "Pour les assistants d'IA",
       "menu": "Menu",
       "short": {
         "build": "Construire",
@@ -42,8 +43,9 @@
         "trustedTypes": "Une protection de plus contre le code injecté.",
         "vendors": "Ce dont chaque outil d'analyse, de publicité ou de chat a besoin.",
         "about": "Qui fait ce site, et ce qu'il mesure.",
-        "developers": "La ligne de commande et la bibliothèque, sur npm.",
-        "cli": "Vérifier une politique dans votre terminal et en CI."
+        "developers": "La ligne de commande, le serveur MCP et la bibliothèque, sur npm.",
+        "cli": "Vérifier une politique dans votre terminal et en CI.",
+        "mcp": "Laisser un assistant vérifier les politiques au lieu de deviner."
       }
     },
     "footer": "Indépendant et gratuit. Votre politique ne quitte jamais votre navigateur.",
