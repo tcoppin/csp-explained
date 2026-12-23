@@ -1,0 +1,61 @@
+{
+  "name": "@csp-explained/mcp",
+  "version": "0.0.0",
+  "mcpName": "com.csp-explained/mcp",
+  "description": "An MCP server that lets AI assistants check, explain and build Content-Security-Policies.",
+  "license": "MIT",
+  "homepage": "https://csp-explained.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tcoppin/csp-explained.git",
+    "directory": "packages/mcp"
+  },
+  "bugs": "https://github.com/tcoppin/csp-explained/issues",
+  "keywords": [
+    "csp",
+    "content-security-policy",
+    "security",
+    "security-headers",
+    "mcp",
+    "mcp-server",
+    "modelcontextprotocol"
+  ],
+  "type": "module",
+  "bin": {
+    "csp-explained-mcp": "./dist/mcp.js"
+  },
+  "exports": {
+    "./reference": "./src/reference.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "check": "tsc --noEmit",
+    "check:package": "tsx scripts/check-package.ts"
+  },
+  "dependencies": {
+    "@csp-explained/core": "workspace:^",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^26.6.12",
+    "esbuild": "0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
+  }
+}
