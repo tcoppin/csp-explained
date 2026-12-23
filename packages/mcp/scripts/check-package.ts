@@ -112,6 +112,7 @@ const CALLS: Record<ToolName, [args: Record<string, unknown>, expected: string][
   explain_violations: [
     [{ text: `Refused to load the script 'https://static.hotjar.com/c/hotjar-1.js' because it violates the following Content Security Policy directive: "script-src 'self'".` }, 'Hotjar'],
   ],
+  build_policy: [[{ tools: [{ id: 'hotjar' }] }, 'https://script.hotjar.com']],
 };
 
 for (const [era, options] of [

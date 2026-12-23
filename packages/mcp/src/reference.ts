@@ -9,6 +9,7 @@ export const TOOLS = {
   explain_policy: '0.11.0',
   compare_policies: '0.11.0',
   explain_violations: '0.11.0',
+  build_policy: '0.11.0',
 } as const satisfies Record<string, string>;
 
 export type ToolName = keyof typeof TOOLS;

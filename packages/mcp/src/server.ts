@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import type { Deps, Register } from './common.ts';
 import { TOOL_NAMES, type ToolName } from './reference.ts';
+import { buildPolicyTool } from './tools/build-policy.ts';
 import { checkPolicy } from './tools/check-policy.ts';
 import { comparePolicies } from './tools/compare-policies.ts';
 import { explainPolicy } from './tools/explain-policy.ts';
@@ -23,6 +24,7 @@ const REGISTER: Record<ToolName, Register> = {
   explain_policy: explainPolicy,
   compare_policies: comparePolicies,
   explain_violations: explainViolationsTool,
+  build_policy: buildPolicyTool,
 };
 
 export function createServer(deps: Deps): McpServer {
