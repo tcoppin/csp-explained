@@ -14,7 +14,7 @@ describe.each(ERAS)('the server, on the %s protocol', (era) => {
       expect(tool.annotations, tool.name).toMatchObject({ readOnlyHint: true, destructiveHint: false, openWorldHint: tool.name === 'read_page_policy' });
       for (const [name, property] of Object.entries(tool.inputSchema.properties ?? {})) expect((property as { description?: string }).description, `${tool.name}.${name}`).toBeTruthy();
     }
-    expect(client.getInstructions()).toContain('search_catalogue');
+    for (const name of ['search_catalogue', 'check_policy', 'explain_policy']) expect(client.getInstructions(), name).toContain(name);
   });
 
   it('keeps short what an assistant reads of its tools in every conversation', async () => {
