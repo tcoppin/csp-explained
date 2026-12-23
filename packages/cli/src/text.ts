@@ -1,5 +1,6 @@
 import type { Translate } from '@csp-explained/core/i18n';
-import type { CheckView, FindingView, Tone } from './view.ts';
+import type { Tone } from '@csp-explained/core/reports';
+import type { CheckView, FindingView } from './view.ts';
 
 /** Colours only add to the words and marks, which say the same thing without them. */
 const COLOURS: Record<Tone | 'bold', [number, number]> = { good: [32, 39], warn: [33, 39], bad: [31, 39], bold: [1, 22] };
@@ -26,7 +27,7 @@ export function resultLine(result: CheckView['result'], colour: boolean): string
 export function textBody(view: CheckView, t: Translate, colour: boolean): string[] {
   const paint = painter(colour);
   const marked = (tone: Tone, text: string) => paint(tone, `${MARK[tone]} ${text}`);
-  const label = (label: string, text: string) => t('cli.check.label', { label, text });
+  const label = (label: string, text: string) => t('report.label', { label, text });
   const out: string[] = [];
   const heading = (text: string) => out.push('', paint('bold', text));
   const finding = (f: FindingView) => {

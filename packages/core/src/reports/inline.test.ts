@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { translator } from '@csp-explained/core/i18n';
-import { markdownText, sitePage, terminalText } from './site.ts';
+import { translator } from '../i18n/index.ts';
+import { markdownText, sitePage, terminalText } from './inline.ts';
 
 const en = translator('en');
 const fr = translator('fr');

@@ -163,11 +163,9 @@
         "hashLength": "The hash in \"{spec}\" is too short or too long for its algorithm, so it would match no code. Copy it whole, as the console gives it."
       }
     },
-    "credit": "Vendor catalogue from CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
     "check": {
       "tools": "Your tools",
       "change": "To make your tools work",
-      "label": "{label}: {text}",
       "title": "Content-Security-Policy check",
       "footer": "Checked with csp-explained {version} (https://csp-explained.com)."
     },
@@ -233,18 +231,6 @@
         }
       }
     },
-    "verdict": {
-      "allowed": "works with this policy",
-      "allowedReported": "works, but the report-only policy would still report it",
-      "blocked": "blocked by this policy",
-      "needs-nonce": "works only if your pages pass their nonce on to it",
-      "reported": "would be reported, not blocked"
-    },
-    "requirement": {
-      "blocked": "{what}: blocked by {directive}",
-      "needs-nonce": "{what}: only with the page's nonce ({directive})",
-      "reported": "{what}: reported by {directive}, not blocked"
-    },
     "result": {
       "passed": "Passed: no tool is blocked, and no finding is rated {level} or above.",
       "failed": "Failed: {reasons}.",
@@ -283,7 +269,6 @@
     },
     "violations": {
       "title": "What the browser blocked",
-      "noHash": "This browser doesn't give the code's hash. Chrome and Firefox write it in their message: copy the message from one of them, or [use a nonce](/nonces).",
       "footer": "Explained with csp-explained {version} (https://csp-explained.com).",
       "result": {
         "passed": "Passed: nothing from your site was blocked, so there is nothing to change in your policy.",
@@ -302,12 +287,6 @@
       "ownHint": "If {site} is one of your domains, add --own {site}: its addresses then count as your site's, and get their line."
     },
     "url": {
-      "redirected": "{url} redirects to {final}: this is the policy of {final}.",
-      "status": "{url} answered with an error ({status}): an error page may send other headers than your pages.",
-      "ignoredMeta": {
-        "one": "A Content-Security-Policy <meta> tag is outside the <head>, where browsers ignore it: it isn't read.",
-        "other": "{count} Content-Security-Policy <meta> tags are outside the <head>, where browsers ignore them: they aren't read."
-      },
       "reasons": {
         "ENOTFOUND": "there is no such address (no DNS record)",
         "ECONNREFUSED": "the server refused the connection",

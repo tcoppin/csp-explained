@@ -1,13 +1,12 @@
 import { analyze, ownToolSelection, selectionsOf, type Analysis, type OwnTool } from '@csp-explained/core';
 import { distinctIssues, issueLevel } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { developerReport, issueText, itRequest, partsOf, securityReport, TARGETS, type MessageFormat, type Target } from '@csp-explained/core/reports';
+import { developerReport, issueText, itRequest, partsOf, securityReport, sitePage, TARGETS, type MessageFormat, type Target } from '@csp-explained/core/reports';
 import { AUDIENCES, noPolicyText, readOrigin, readPolicy } from './check.ts';
 import type { ContentSource } from './content.ts';
 import { choice, pageOrigin } from './input.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools, readOwnTools, toolErrorText } from './selection.ts';
-import { sitePage } from './site.ts';
 import { MARK } from './text.ts';
 
 export const MESSAGE_FORMATS = ['email', 'chat', 'ticket'] as const satisfies readonly MessageFormat[];
@@ -103,7 +102,7 @@ export async function runExplain(o: ExplainOptions, io: Io, t: Translate, conten
     // on stderr, so that what is written stays the report alone.
     const mistakes = distinctIssues(analysis.parsed.issues).filter((i) => issueLevel(i) === 'check');
     if (mistakes.length > 0) {
-      const label = (text: string) => t('cli.check.label', { label: t('issues.level.check'), text });
+      const label = (text: string) => t('report.label', { label: t('issues.level.check'), text });
       io.err([...(part.title ? [part.title] : []), t('issues.title'), ...mistakes.map((i) => `  ${MARK.warn} ${label(issueText(t, i))}`), ''].join('\n'));
     }
     if (audience.ok === 'simple') out.push(itRequest(analysis, t, { format: message.ok, site, toolUrl: sitePage(t, '/') }));

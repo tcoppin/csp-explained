@@ -2,10 +2,9 @@ import { createHash } from 'node:crypto';
 import type { SecurityFinding, VendorCheck } from '@csp-explained/core';
 import { decidingCheck, directiveInfo, reportingCheck, shownVerdict, issueLevel, type Audience, type ParseIssue, type Policy, type Span } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { isSyntaxFinding } from '@csp-explained/core/reports';
+import { isSyntaxFinding, SITE, sitePage, toolDirective } from '@csp-explained/core/reports';
 import type { CheckResult } from './check.ts';
-import { SITE, sitePage } from './site.ts';
-import { findingViewer, toolDirective, type CheckView } from './view.ts';
+import { findingViewer, type CheckView } from './view.ts';
 
 /** The site's pages in the report's language: `https://csp-explained.com/fr/directives/script-src`. */
 

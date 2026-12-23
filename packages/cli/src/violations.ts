@@ -1,12 +1,12 @@
 import { explainViolations, parse, type ExplainedMessages } from '@csp-explained/core';
 import { readReports } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
+import { itemOf, linesBlocks, violationRecord, type Block, type Item } from '@csp-explained/core/reports';
 import type { ContentSource } from './content.ts';
-import type { Block, Doc } from './doc.ts';
-import { itemOf, linesBlocks, plainLines, VIOLATION_FORMATS, VIOLATIONS_JSON_VERSION, writeDoc, type Item } from './explained.ts';
+import type { Doc } from './doc.ts';
+import { VIOLATION_FORMATS, VIOLATIONS_JSON_VERSION, writeDoc } from './explained.ts';
 import { choice, readInput } from './input.ts';
 import { EXIT, type Io } from './io.ts';
-import { terminalText } from './site.ts';
 import { readOwn, readSince, runReports } from './violation-reports.ts';
 
 /** The options of `violations` once read from the command line. */
@@ -35,7 +35,7 @@ export function messagesDoc(explained: ExplainedMessages, t: Translate, version:
       title: t('cli.violations.title'),
       blocks,
       result: failing === 0 ? { text: t('cli.violations.result.passed'), tone: 'good' } : { text: t('cli.violations.result.failed', { count: failing }), tone: 'bad' },
-      footer: { text: t('cli.violations.footer', { version }), credit: t('cli.credit') },
+      footer: { text: t('cli.violations.footer', { version }), credit: t('report.credit') },
     },
   };
 }
@@ -47,25 +47,7 @@ export function messagesJson(explained: ExplainedMessages, items: Item[], doc: D
     input: 'console',
     passed: doc.result.tone === 'good',
     language: t.locale,
-    items: items.map(({ explained: e, what, body, site }) => ({
-      case: e.case,
-      site,
-      kind: e.violation.kind,
-      type: e.violation.type,
-      url: e.violation.url ?? null,
-      host: e.host ?? null,
-      directive: e.violation.directive ?? null,
-      effective: e.violation.effective ?? null,
-      reportOnly: e.violation.reportOnly,
-      count: e.count,
-      seen: e.violation.count,
-      tools: e.tools.map((u) => ({ id: u.vendor.id, name: u.vendor.name, feature: u.feature.id, source: u.source })),
-      fix: e.fix ?? null,
-      weaker: e.weaker ?? null,
-      message: e.violation.text,
-      what: terminalText(t, what),
-      text: plainLines(body, t),
-    })),
+    items: items.map((i) => violationRecord(i, t)),
     lines: explained.lines.map(({ directive, created, reportOnly, line }) => ({ directive, created, reportOnly, line })),
     policies: explained.fixed,
     result: doc.result.text,

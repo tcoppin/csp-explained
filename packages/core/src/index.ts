@@ -45,7 +45,7 @@ export { evaluateSecurity } from './csp/security.ts';
 export { behaviourFindings, changeRisks, comparisonOverview, overviewSentences, riskOf } from './risk.ts';
 export type { ChangeRisk, ComparisonOverview, FindingRisk } from './risk.ts';
 export type { SecurityFinding } from './csp/security.ts';
-export { explainReports, NOISE_KINDS } from './violation-reports.ts';
+export { explainReports, NOISE_KINDS, readDay, readDomain } from './violation-reports.ts';
 export type { ExplainedReports, NoiseKind, Readiness, ReportGroup, ReportOptions, ReportPolicy, Risk, RiskReason } from './violation-reports.ts';
 export { explainViolations } from './violations.ts';
 export type { ExplainedMessages, ExplainedViolation, ExplainOptions, PolicyLine, ToolUse, WeakerFix } from './violations.ts';

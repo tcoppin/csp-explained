@@ -51,7 +51,7 @@ describe('--url', () => {
     const pages: Pages = { 'http://shop.example/': { ...SHOP['https://shop.example/'], url: 'https://www.shop.example/' } };
     const { code, stdout, stderr } = await run(['check', '--url', 'http://shop.example', '--format', 'json', '--fail-on', 'never'], pages);
     expect(code).toBe(0);
-    expect(stderr).toBe(`${cli('cli.url.redirected', { url: 'http://shop.example', final: 'https://www.shop.example/' })}\n`);
+    expect(stderr).toBe(`${cli('report.page.redirected', { url: 'http://shop.example', final: 'https://www.shop.example/' })}\n`);
     expect((JSON.parse(stdout) as { origin: string }).origin).toBe('https://www.shop.example');
   });
 
@@ -61,7 +61,7 @@ describe('--url', () => {
     };
     const { code, stderr } = await run(['check', '--url', 'https://shop.example/gone'], pages);
     expect(code).toBe(0);
-    expect(stderr).toBe(`${cli('cli.url.status', { url: 'https://shop.example/gone', status: 404 })}\n${cli('cli.url.ignoredMeta', { count: 1 })}\n`);
+    expect(stderr).toBe(`${cli('report.page.status', { url: 'https://shop.example/gone', status: 404 })}\n${cli('report.page.ignoredMeta', { count: 1 })}\n`);
   });
 
   it('says when a page sends no policy, and where to look for one its JavaScript adds', async () => {

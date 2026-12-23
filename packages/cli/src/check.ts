@@ -2,8 +2,9 @@ import { relative, resolve } from 'node:path';
 import { analyze, DEFAULT_ORIGIN, ownToolSelection, selectionsOf, type Analysis, type SecurityFinding, type VendorCheck, type OwnTool } from '@csp-explained/core';
 import { placeInput, readConfigFile, type Audience } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
+import { noPolicyReason, pageNotes } from '@csp-explained/core/reports';
 import type { ContentSource } from './content.ts';
-import { choice, pageNotes, pageOrigin, readInput, type Given, type Outcome, type Source } from './input.ts';
+import { choice, pageOrigin, readInput, type Given, type Outcome, type Source } from './input.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools, readOwnTools, toolErrorText } from './selection.ts';
 import { jsonReport, placesJson } from './json.ts';
@@ -70,15 +71,9 @@ export function readOrigin(t: Translate, typed: string | undefined): Outcome<str
 
 /** Why there is nothing to check: an error message pasted instead of the policy, or no directive at all. */
 export function noPolicyText(t: Translate, analysis: Pick<Analysis, 'parsed'>): string {
-  if (analysis.parsed.issues.some((i) => i.code === 'no-policy-found')) {
-    if (analysis.parsed.issues.some((i) => i.code === 'html-without-policy')) return t('cli.errors.noPolicyHtml');
-    // A redirect usually sends no policy: the page it leads to does.
-    const redirect = /^\s*HTTP\/[\d.]+\s+3\d\d\b/i.test(analysis.parsed.input) && /^\s*location\s*:/im.test(analysis.parsed.input);
-    return t(redirect ? 'cli.errors.noPolicyRedirect' : 'cli.errors.noPolicyFound');
-  }
-  const violation = analysis.parsed.issues.find((i) => i.code === 'violation-message');
-  if (!violation) return t('cli.errors.emptyInput');
-  return violation.directive ? t('cli.errors.violation', { directive: violation.directive }) : t('cli.errors.violationUnnamed');
+  const reason = noPolicyReason(analysis.parsed);
+  if (reason.code === 'violation') return reason.directive ? t('cli.errors.violation', { directive: reason.directive }) : t('cli.errors.violationUnnamed');
+  return t(({ html: 'cli.errors.noPolicyHtml', redirect: 'cli.errors.noPolicyRedirect', headers: 'cli.errors.noPolicyFound', empty: 'cli.errors.emptyInput' } as const)[reason.code]);
 }
 
 /**

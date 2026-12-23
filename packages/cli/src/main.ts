@@ -75,7 +75,7 @@ export async function main(args: string[], given: Io, content: ContentSource = p
     return EXIT.usage;
   }
   if (values.version) {
-    io.out(`csp-explained ${VERSION}\n${t('cli.credit')}`);
+    io.out(`csp-explained ${VERSION}\n${t('report.credit')}`);
     return EXIT.ok;
   }
   if (values.help) {

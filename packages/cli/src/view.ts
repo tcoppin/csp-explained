@@ -1,11 +1,8 @@
 import { patchedPolicies, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
-import { decidingDirective, distinctIssues, issueLevel, reportingDirective, shownVerdict, type Audience, type ParseIssue, type RequirementResult } from '@csp-explained/core/csp';
+import { distinctIssues, issueLevel, shownVerdict, type Audience, type ParseIssue } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { findingPlace, findingText, headerName, isSyntaxFinding, issueText, policyDiff, riskText, risksToCheck, summaryLine, toolNote } from '@csp-explained/core/reports';
+import { findingPlace, findingWords, headerName, isSyntaxFinding, issueText, policyDiff, shownFindings, summaryLine, toolDirective, toolNonceText, toolVerdictText, type Tone } from '@csp-explained/core/reports';
 import type { CheckResult } from './check.ts';
-
-/** How a line reads: fine, to look at, or failing. Shown by a mark and words, and by colour on a terminal. */
-export type Tone = 'good' | 'warn' | 'bad';
 
 export const VERDICT_TONE = { allowed: 'good', reported: 'warn', 'needs-nonce': 'warn', blocked: 'bad' } as const satisfies Record<VendorCheck['verdict'], Tone>;
 
@@ -43,32 +40,18 @@ export interface CheckView {
   result: { text: string; tone: Tone | 'never' };
 }
 
-/** The rule a requirement's line names: the one that would report it when it shows as reported, else the one that decided. */
-export const toolDirective = (r: RequirementResult): string | undefined => (shownVerdict(r) === 'reported' ? reportingDirective(r) : decidingDirective(r));
-
-/**
- * The findings this voice lists: plain risks for everyone, everything for security. Developers get all but notes
- * (except the one saying the review may be incomplete) and mistakes in how the policy is written, which "Things to
- * check" already says in its own words, unless one makes the check fail (`failing`): the result names what failed.
- */
-export function shownFindings(findings: SecurityFinding[], audience: Audience, failing: ReadonlySet<SecurityFinding> = new Set()): SecurityFinding[] {
-  if (audience === 'simple') return risksToCheck(findings);
-  return audience === 'security' ? findings : findings.filter((f) => (f.level !== 'info' || f.id === 'check-failed') && (!isSyntaxFinding(f) || failing.has(f)));
-}
-
 /** How each finding is said, in this voice. */
 export function findingViewer(result: CheckResult, t: Translate, audience: Audience): (f: SecurityFinding) => FindingView {
   const { analysis: a } = result;
   const failing = new Set(result.failing);
   const several = a.parsed.policies.length > 1;
   return (f) => {
-    const note = toolNote(t, f, a);
     return {
       finding: f,
       level: t(`report.security.level.${f.level}`) + (f.maybe ? ` (${t('report.security.maybe')})` : ''),
       where: findingPlace(f),
       ...(several && { policy: t('analyzer.policy', { index: f.policyIndex + 1 }) + (f.reportOnly ? `, ${t('analyzer.reportOnlyShort')}` : '') }),
-      text: (audience === 'simple' ? riskText(t, f, 'simple') : findingText(t, f)) + (note ? ` ${note}` : ''),
+      text: findingWords(t, f, a, audience),
       tone: failing.has(f) ? 'bad' : f.level === 'info' ? 'good' : 'warn',
     };
   };
@@ -83,8 +66,7 @@ export function checkView(result: CheckResult, t: Translate, audience: Audience)
 
   const tools = a.vendors.map((v): ToolView => ({
     check: v,
-    // Allowed, but a report-only policy would report it: the reports will come, so it reads as reported.
-    verdict: t(v.verdict === 'allowed' && v.reported ? 'cli.verdict.allowedReported' : `cli.verdict.${v.verdict}`),
+    verdict: toolVerdictText(t, v),
     tone: VERDICT_TONE[shownVerdict(v)],
     lines: v.results
       .filter((r) => shownVerdict(r) !== 'allowed')
@@ -93,9 +75,9 @@ export function checkView(result: CheckResult, t: Translate, audience: Audience)
         const directive = toolDirective(r) ?? '';
         const resource = t(`resources.${r.requirement.type}`);
         const { source } = r.requirement;
-        return { resource, source, directive, verdict, text: t(`cli.requirement.${verdict}`, { what: `${resource} ${source}`, directive }), tone: VERDICT_TONE[verdict] };
+        return { resource, source, directive, verdict, text: t(`report.requirement.${verdict}`, { what: `${resource} ${source}`, directive }), tone: VERDICT_TONE[verdict] };
         }),
-    ...(v.verdict === 'needs-nonce' && { nonce: v.vendor.nonce?.how ?? t('report.needsNonceNoHow') }),
+    nonce: toolNonceText(t, v),
   }));
 
   const issues = distinctIssues(a.parsed.issues)

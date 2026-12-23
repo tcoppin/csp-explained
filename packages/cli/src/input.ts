@@ -1,21 +1,15 @@
 import { resolve } from 'node:path';
 import { pageInput } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
+import type { PageRead } from '@csp-explained/core/reports';
 import type { Io } from './io.ts';
 
 /** Where the text came from: SARIF needs a file to point at. */
 export type Source = { kind: 'text' } | { kind: 'stdin' } | { kind: 'file'; path: string } | UrlSource;
 
 /** A page's response: its policies are in the text, and what a browser ignores is counted here. */
-export interface UrlSource {
+export interface UrlSource extends PageRead {
   kind: 'url';
-  /** As given. */
-  url: string;
-  /** The address that answered, after redirects. */
-  final: string;
-  status: number;
-  /** CSP <meta> tags outside the <head>, which browsers ignore. */
-  ignoredMeta: number;
 }
 
 export type Outcome<T> = { ok: T } | { error: string };
@@ -94,18 +88,6 @@ export async function readUrl(url: string, io: Io, t: Translate): Promise<Outcom
   } catch (e) {
     return { error: t('cli.errors.fetch', { url, detail: failure(e, t) }) };
   }
-}
-
-/**
- * What to say beside the report about the page that was read, on stderr: a redirect, an error status (an error page
- * may send other headers than the page), <meta> tags browsers ignore.
- */
-export function pageNotes(source: UrlSource, t: Translate): string[] {
-  return [
-    ...(source.final !== new URL(source.url).href ? [t('cli.url.redirected', { url: source.url, final: source.final })] : []),
-    ...(source.status >= 400 ? [t('cli.url.status', { url: source.final, status: source.status })] : []),
-    ...(source.ignoredMeta > 0 ? [t('cli.url.ignoredMeta', { count: source.ignoredMeta })] : []),
-  ];
 }
 
 /** With no `--origin`, a page's policy is read for that page: `'self'` stands for its origin. */

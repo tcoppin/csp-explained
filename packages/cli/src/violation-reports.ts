@@ -1,13 +1,12 @@
-import { explainReports, NOISE_KINDS, type ExplainedReports, type Readiness, type ReportGroup, type ReportPolicy } from '@csp-explained/core';
+import { explainReports, NOISE_KINDS, readDay, readDomain, type ExplainedReports, type Readiness, type ReportGroup, type ReportPolicy } from '@csp-explained/core';
 import type { Vendor } from '@csp-explained/core/catalogue';
 import type { ReadReports } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { resultsJson, whatText } from '@csp-explained/core/reports';
-import type { Block, Doc } from './doc.ts';
+import { itemOf, linesBlocks, listOf, resultsJson, whatText, type Block, type Tone } from '@csp-explained/core/reports';
+import type { Doc } from './doc.ts';
 import type { Outcome } from './input.ts';
 import { EXIT, type Io } from './io.ts';
-import type { Tone } from './view.ts';
-import { itemOf, linesBlocks, listOf, VIOLATIONS_JSON_VERSION, writeDoc, type ViolationFormat } from './explained.ts';
+import { VIOLATIONS_JSON_VERSION, writeDoc, type ViolationFormat } from './explained.ts';
 
 /** Pages listed under a problem before "and N more", as on the site's saved copy. */
 const PAGES_SHOWN = 8;
@@ -29,15 +28,8 @@ export interface ReportsRun {
 export function readOwn(t: Translate, values: string[]): Outcome<Set<string>> {
   const own = new Set<string>();
   for (const value of values) {
-    let domain = value.trim().toLowerCase().replace(/\.$/, '');
-    if (domain.includes('://')) {
-      try {
-        domain = new URL(domain).hostname;
-      } catch {
-        // Said below.
-      }
-    }
-    if (!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*$/.test(domain)) return { error: t('cli.errors.violations.own', { value }) };
+    const domain = readDomain(value);
+    if (domain === undefined) return { error: t('cli.errors.violations.own', { value }) };
     own.add(domain);
   }
   return { ok: own };
@@ -46,13 +38,8 @@ export function readOwn(t: Translate, values: string[]): Outcome<Set<string>> {
 /** `--since`: a day, `2026-11-13`, from its first moment where the command runs. */
 export function readSince(t: Translate, value: string | undefined): Outcome<number | undefined> {
   if (value === undefined) return { ok: undefined };
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
-  if (m) {
-    const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-    const day = new Date(y, mo - 1, d);
-    if (day.getFullYear() === y && day.getMonth() === mo - 1 && day.getDate() === d) return { ok: day.getTime() };
-  }
-  return { error: t('cli.errors.violations.since', { value }) };
+  const day = readDay(value);
+  return day === undefined ? { error: t('cli.errors.violations.since', { value }) } : { ok: day };
 }
 
 /** A day as people read it ("Nov 13, 2026"), where the command runs. */
@@ -186,7 +173,7 @@ export function reportsDoc(r: ExplainedReports, t: Translate, { since }: Pick<Re
       },
     );
     const label = fixed ? t('reportsReader.fixed') : t(`reportsReader.risk.level.${level}`);
-    return { kind: 'item', tone: fixed ? 'good' : LEVEL_TONE[level]!, title: t('cli.check.label', { label, text: item.what }), body: item.body };
+    return { kind: 'item', tone: fixed ? 'good' : LEVEL_TONE[level]!, title: t('report.label', { label, text: item.what }), body: item.body };
   };
 
   const header: string[] = [
@@ -232,7 +219,7 @@ export function reportsDoc(r: ExplainedReports, t: Translate, { since }: Pick<Re
               if (groups.length === 0) return [];
               const what = listOf(t, groups.map((g) => (g.explained.case === 'extension' ? (g.explained.host ?? '') : whatText(t, g))));
               const count = t('reportsReader.stats.reports', { count: groups.reduce((n, g) => n + g.reports, 0) });
-              return [t('cli.check.label', { label: `**${t(`reportsReader.noise.${kind}.name`)}** (${count})`, text: `${what}.` })];
+              return [t('report.label', { label: `**${t(`reportsReader.noise.${kind}.name`)}** (${count})`, text: `${what}.` })];
             }),
           },
         ]
@@ -246,7 +233,7 @@ export function reportsDoc(r: ExplainedReports, t: Translate, { since }: Pick<Re
       r.groups.length === 0
         ? { text: t('cli.violations.result.reports.passed'), tone: 'good' }
         : { text: t('cli.violations.result.reports.failed', { count: r.groups.length }), tone: 'bad' },
-    footer: { text: t('cli.violations.footer', { version }), credit: t('cli.credit') },
+    footer: { text: t('cli.violations.footer', { version }), credit: t('report.credit') },
   };
 }
 
