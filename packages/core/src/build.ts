@@ -112,6 +112,32 @@ export interface CustomTool {
   needs: { type: ResourceType; sources: string[] }[];
 }
 
+/** An own tool as people write it: its name, and the addresses each kind of content it loads comes from. */
+export interface OwnTool {
+  name: string;
+  /** By kind of content (`script`, `connect`…, as `OWN_TOOL_TYPES` lists them). */
+  needs: Record<string, string[]>;
+}
+
+/** Why an own tool can't be used: a kind of content no tool loads, or addresses browsers don't understand. */
+export type OwnToolProblem = { code: 'type'; tool: string; type: string } | { code: 'source'; tool: string; values: string[] };
+
+/** Own tools as the builder and the analysis take them, or what is wrong with the first one that can't be used. */
+export function readOwnTools(tools: OwnTool[]): { tools: CustomTool[] } | { problem: OwnToolProblem } {
+  const out: CustomTool[] = [];
+  for (const [i, tool] of tools.entries()) {
+    const needs: CustomTool['needs'] = [];
+    for (const [type, sources] of Object.entries(tool.needs)) {
+      if (!(OWN_TOOL_TYPES as readonly string[]).includes(type)) return { problem: { code: 'type', tool: tool.name, type } };
+      const values = sources.filter((s) => !isValidSource(s));
+      if (values.length > 0) return { problem: { code: 'source', tool: tool.name, values } };
+      needs.push({ type: type as ResourceType, sources });
+    }
+    out.push({ id: `own-${i + 1}`, name: tool.name, needs });
+  }
+  return { tools: out };
+}
+
 /** What a catalogue tool asks for, with the features picked (as `selectionsOf` gives them). */
 export function vendorContribution({ vendor, features }: VendorSelection): Contribution {
   return { by: { kind: 'vendor', id: vendor.id, label: vendor.name }, requirements: features.flatMap(requirementsOf) };

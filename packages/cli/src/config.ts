@@ -1,15 +1,9 @@
 import { dirname, relative, resolve } from 'node:path';
+import type { OwnTool } from '@csp-explained/core';
 import type { Translate } from '@csp-explained/core/i18n';
 import type { Io } from './io.ts';
 
 export const CONFIG_FILE = 'csp-explained.json';
-
-/** A tool the catalogue doesn't know: its name, and the addresses each kind of content it loads comes from. */
-export interface OwnTool {
-  name: string;
-  /** By kind of content (`script`, `connect`…, as `OWN_TOOL_TYPES` lists them). */
-  needs: Record<string, string[]>;
-}
 
 /**
  * What `csp-explained.json` may hold: the options of `check`, written once next to the code. `explain` reads the ones it

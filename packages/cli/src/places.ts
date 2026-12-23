@@ -45,7 +45,7 @@ export function fileCheck(config: ConfigFile, file: string, failOn: FailOn, t: T
     const checked = place.headers.length > 0 ? check(place) : undefined;
     return {
       place,
-      title: t('cli.config.place', { where, line: place.line }),
+      title: t('config.place', { where, line: place.line }),
       notes: [...new Set(config.notes.filter((n) => sameScope(n.scope, place.scope)).map(note))],
       ...(checked && { checked }),
     };
@@ -56,7 +56,7 @@ export function fileCheck(config: ConfigFile, file: string, failOn: FailOn, t: T
   const passed = results.every((r) => r.passed);
   return {
     config,
-    title: t('cli.config.title', { file, format: t(`config.formats.${config.format}`), count: places.length }),
+    title: t('config.title', { file, format: t(`config.formats.${config.format}`), count: places.length }),
     notes: [...new Set(config.notes.filter((n) => n.scope === undefined || !places.some((p) => sameScope(n.scope, p.place.scope))).map(note))],
     places,
     failOn,

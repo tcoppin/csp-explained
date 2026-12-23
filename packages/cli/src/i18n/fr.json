@@ -233,14 +233,6 @@
         }
       }
     },
-    "config": {
-      "title": {
-        "one": "{file} : {format}, {count} partie du site",
-        "other": "{file} : {format}, {count} parties du site"
-      },
-      "place": "{where} (ligne {line})",
-      "noPlaces": "{file} ({format}) n'envoie aucune Content-Security-Policy : il n'y a rien à vérifier."
-    },
     "verdict": {
       "allowed": "fonctionne avec cette politique",
       "allowedReported": "fonctionne, mais la politique en mode rapport le signalerait encore",

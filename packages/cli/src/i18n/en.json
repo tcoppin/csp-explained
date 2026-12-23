@@ -233,14 +233,6 @@
         }
       }
     },
-    "config": {
-      "title": {
-        "one": "{file}: {format}, {count} part of the site",
-        "other": "{file}: {format}, {count} parts of the site"
-      },
-      "place": "{where} (line {line})",
-      "noPlaces": "{file} ({format}) sends no Content-Security-Policy: there is nothing to check."
-    },
     "verdict": {
       "allowed": "works with this policy",
       "allowedReported": "works, but the report-only policy would still report it",

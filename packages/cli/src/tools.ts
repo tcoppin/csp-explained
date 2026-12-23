@@ -1,8 +1,7 @@
-import { groupByCategory, matchesTool, type Vendor } from '@csp-explained/core/catalogue';
+import { closeTools, groupByCategory, matchesTool, type Vendor } from '@csp-explained/core/catalogue';
 import type { Translate } from '@csp-explained/core/i18n';
 import type { ContentSource } from './content.ts';
 import { EXIT, type Io } from './io.ts';
-import { closeTools } from './selection.ts';
 import { sitePage } from './site.ts';
 
 /** One tool in full: what to write after --tool, what each feature and address is, and where it comes from. */

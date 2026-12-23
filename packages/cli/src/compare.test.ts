@@ -110,7 +110,7 @@ describe('csp-explained compare', () => {
     const { code, stdout } = await compare(['old.conf', 'new.conf'], { files });
     expect(code).toBe(1);
     const parts = stdout.split('\n━━ ');
-    expect(parts[0]).toBe(`  ${cli('cli.compare.before')}: ${cli('cli.config.title', { file: 'old.conf', format: 'nginx', count: 3 })}\n  ${cli('cli.compare.after')}: ${cli('cli.config.title', { file: 'new.conf', format: 'nginx', count: 2 })}\n`);
+    expect(parts[0]).toBe(`  ${cli('cli.compare.before')}: ${cli('config.title', { file: 'old.conf', format: 'nginx', count: 3 })}\n  ${cli('cli.compare.after')}: ${cli('config.title', { file: 'new.conf', format: 'nginx', count: 2 })}\n`);
     expect(parts[1]).toMatch(/^server \(line 1\)\n/);
     expect(parts[1]).toContain(core('compare.changes.nothing'));
     expect(parts[2]).toMatch(/^server › location \/admin\/ \(line 3\)\n/);

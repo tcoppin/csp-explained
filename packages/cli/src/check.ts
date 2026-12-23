@@ -1,12 +1,11 @@
 import { relative, resolve } from 'node:path';
-import { analyze, DEFAULT_ORIGIN, ownToolSelection, selectionsOf, type Analysis, type SecurityFinding, type VendorCheck } from '@csp-explained/core';
+import { analyze, DEFAULT_ORIGIN, ownToolSelection, selectionsOf, type Analysis, type SecurityFinding, type VendorCheck, type OwnTool } from '@csp-explained/core';
 import { placeInput, readConfigFile, type Audience } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
 import type { ContentSource } from './content.ts';
 import { choice, pageNotes, pageOrigin, readInput, type Given, type Outcome, type Source } from './input.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools, readOwnTools, toolErrorText } from './selection.ts';
-import type { OwnTool } from './config.ts';
 import { jsonReport, placesJson } from './json.ts';
 import { markdownReport } from './markdown.ts';
 import { fileCheck, placesMarkdown, placesText } from './places.ts';
@@ -143,7 +142,7 @@ export async function runCheck(o: CheckOptions, io: Io, t: Translate, content: C
   if (config) {
     const name = source.kind === 'file' ? source.path : '-';
     if (config.places.length === 0) {
-      io.err(t('cli.config.noPlaces', { file: name, format: t(`config.formats.${config.format}`) }));
+      io.err(t('config.noPlaces', { file: name, format: t(`config.formats.${config.format}`) }));
       return EXIT.usage;
     }
     const file = fileCheck(config, name, failOn.ok, t, (place) => {

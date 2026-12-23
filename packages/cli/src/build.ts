@@ -17,6 +17,7 @@ import {
   type BuiltPolicy,
   type Contribution,
   type Contributor,
+  type OwnTool,
   type PlacedOutcome,
   type PlacedRequirement,
   type SecurityFinding,
@@ -26,15 +27,13 @@ import {
 import { join, resolve } from 'node:path';
 import { classify, distinctIssues, hashFits, hashInlineCode, issueLevel, parse, type Audience, type InlineHash, type LeftOut, type ParseIssue } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { deploySnippet, findingText, headersBesideMeta, issueText, riskText, TARGETS, type Target } from '@csp-explained/core/reports';
+import { deploySnippet, findingText, headersBesideMeta, issueText, partsOf, riskText, TARGETS, type Target } from '@csp-explained/core/reports';
 import { AUDIENCES, FAIL_LEVELS, noPolicyText, readOrigin, readPolicy, type FailOn } from './check.ts';
 import { findingItem } from './compare.ts';
-import type { OwnTool } from './config.ts';
 import type { ContentSource } from './content.ts';
 import { docMarkdown, docText, type Block, type Doc } from './doc.ts';
 import { choice, pageOrigin, readFile, type Outcome, type Source } from './input.ts';
 import { EXIT, type Io } from './io.ts';
-import { partsOf } from './parts.ts';
 import { pickTools, readOwnTools, toolErrorText } from './selection.ts';
 import { shownFindings, type Tone } from './view.ts';
 

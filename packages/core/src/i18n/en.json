@@ -525,7 +525,13 @@
       "include": "The file includes another one, which wasn't read: a policy set there isn't checked.",
       "not-applied": "This line changes the policy in a way that isn't applied here (a regular expression or an expression): check the result on your server.",
       "several-rules": "Several rules send a policy. A page that more than one rule matches may get each of their policies, and must pass them all: Cloudflare Pages sends them all, and Netlify and Vercel don't say."
-    }
+    },
+    "title": {
+      "one": "{file}: {format}, {count} part of the site",
+      "other": "{file}: {format}, {count} parts of the site"
+    },
+    "place": "{where} (line {line})",
+    "noPlaces": "{file} ({format}) sends no Content-Security-Policy: there is nothing to check."
   },
   "compare": {
     "changes": {
