@@ -1,14 +1,12 @@
-import { analyze, ownToolSelection, selectionsOf, type Analysis } from '@csp-explained/core';
+import { analyze, ownToolSelection, selectionsOf, type Analysis, type OwnTool } from '@csp-explained/core';
 import { distinctIssues, issueLevel } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { developerReport, issueText, itRequest, securityReport, TARGETS, type MessageFormat, type Target } from '@csp-explained/core/reports';
+import { developerReport, issueText, itRequest, partsOf, securityReport, TARGETS, type MessageFormat, type Target } from '@csp-explained/core/reports';
 import { AUDIENCES, noPolicyText, readOrigin, readPolicy } from './check.ts';
 import type { ContentSource } from './content.ts';
 import { choice, pageOrigin } from './input.ts';
-import { partsOf } from './parts.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools, readOwnTools, toolErrorText } from './selection.ts';
-import type { OwnTool } from './config.ts';
 import { sitePage } from './site.ts';
 import { MARK } from './text.ts';
 

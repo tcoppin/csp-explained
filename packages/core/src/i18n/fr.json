@@ -525,7 +525,13 @@
       "include": "Le fichier en inclut un autre, qui n'a pas été lu : une politique définie là-bas n'est pas vérifiée.",
       "not-applied": "Cette ligne modifie la politique d'une façon qui n'est pas appliquée ici (une expression régulière ou une expression) : vérifiez le résultat sur votre serveur.",
       "several-rules": "Plusieurs règles envoient une politique. Une page concernée par plusieurs règles peut recevoir chacune de leurs politiques, et doit toutes les respecter : Cloudflare Pages les envoie toutes, Netlify et Vercel ne le précisent pas."
-    }
+    },
+    "title": {
+      "one": "{file} : {format}, {count} partie du site",
+      "other": "{file} : {format}, {count} parties du site"
+    },
+    "place": "{where} (ligne {line})",
+    "noPlaces": "{file} ({format}) n'envoie aucune Content-Security-Policy : il n'y a rien à vérifier."
   },
   "compare": {
     "changes": {

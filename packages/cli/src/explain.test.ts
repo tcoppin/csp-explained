@@ -102,7 +102,7 @@ describe('csp-explained explain', () => {
     const { code, stdout, stderr } = await explain(['--file', 'site.conf', '-t', 'hotjar', '--deploy', 'nginx'], { files: { '/project/site.conf': two } });
     expect([code, stderr]).toEqual([0, '']);
     const parts = stdout.split('\n━━ ');
-    expect(parts[0]).toBe(`${cli('cli.config.title', { file: 'site.conf', format: 'nginx', count: 3 })}\n`);
+    expect(parts[0]).toBe(`${cli('config.title', { file: 'site.conf', format: 'nginx', count: 3 })}\n`);
     expect(parts[1]).toMatch(/^server \(line 1\)\n/);
     expect(parts[1]).toContain('+ connect-src');
     // nginx drops the server's policy where a location adds its own headers: that part sends none.

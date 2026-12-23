@@ -8,4 +8,6 @@ export { addressLines, addressOf, matchAddress, sourceMatchesAddress } from './l
 export type { AddressLine } from './lookup.ts';
 export { defaultNeeds, requirementsOf } from './requirements.ts';
 export { matchesTool } from './search.ts';
+export { closeTools, pickTools } from './selection.ts';
+export type { AskedTool, ToolProblem } from './selection.ts';
 export type { Feature, FeatureRequirement, Field, FormerFeature, Vendor, VendorCategory } from './types.ts';

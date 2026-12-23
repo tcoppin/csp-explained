@@ -1,15 +1,13 @@
-import { compare, comparisonOverview, DEFAULT_ORIGIN, overviewSentences, ownToolSelection, selectionsOf, type Comparison, type SecurityFinding, type VendorChange } from '@csp-explained/core';
+import { compare, comparisonOverview, DEFAULT_ORIGIN, overviewSentences, ownToolSelection, selectionsOf, type Comparison, type SecurityFinding, type VendorChange, type OwnTool } from '@csp-explained/core';
 import { changeSummary, type Audience, type EffectiveChange, type ParseResult, type PolicyDiff } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { findingPlace, findingText, riskText } from '@csp-explained/core/reports';
+import { findingPlace, findingText, pairParts, partsOf, riskText, type Parts } from '@csp-explained/core/reports';
 import { AUDIENCES, FAIL_LEVELS, noPolicyText, readOrigin, type FailOn } from './check.ts';
 import type { ContentSource } from './content.ts';
 import { docMarkdown, docText, type Block, type Doc } from './doc.ts';
-import { partsOf, type Part, type Parts } from './parts.ts';
 import { choice, pageNotes, readFile, readUrl, type Outcome, type Source } from './input.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools, readOwnTools, toolErrorText } from './selection.ts';
-import type { OwnTool } from './config.ts';
 import { shownFindings, VERDICT_TONE, type Tone } from './view.ts';
 
 export const COMPARE_FORMATS = ['text', 'json', 'markdown'] as const;
@@ -289,36 +287,6 @@ export function compareJson(compared: Compared[], read: Record<Side, Read>, t: T
   return `${JSON.stringify(json, null, 2)}\n`;
 }
 
-/**
- * The comparisons to make: the two sides as they are, each part of a configuration against the other side's
- * policy, or, when both are configurations, the same part of the site in each (a part only one has is compared with
- * no policy at all).
- */
-function pairsOf(before: Parts, after: Parts): { title?: string; notes: string[]; only?: Side; before: string; after: string }[] {
-  if (!before.config && !after.config) return [{ notes: [], before: before.parts[0]!.text, after: after.parts[0]!.text }];
-  if (!before.config || !after.config) {
-    const [plain, config] = before.config ? [after, before] : [before, after];
-    const text = plain.parts[0]!.text;
-    return config.parts.map((p) => ({ title: p.title, notes: p.notes, before: before.config ? p.text : text, after: before.config ? text : p.text }));
-  }
-  const byKey = (parts: Part[]) => new Map(parts.map((p) => [p.key, p]));
-  const b = byKey(before.parts);
-  const a = byKey(after.parts);
-  const keys = [...new Set([...b.keys(), ...a.keys()])];
-  return keys.map((key) => {
-    const pb = b.get(key);
-    const pa = a.get(key);
-    return {
-      title: (pa ?? pb)!.title,
-      notes: [...new Set([...(pb?.notes ?? []), ...(pa?.notes ?? [])])],
-      ...(!pb && { only: 'after' as const }),
-      ...(!pa && { only: 'before' as const }),
-      before: pb?.text ?? '',
-      after: pa?.text ?? '',
-    };
-  });
-}
-
 /** Why a side has no policy to compare, with its name. */
 const noPolicy = (t: Translate, side: Side, parsed: ParseResult) => t('cli.check.label', { label: t(`cli.compare.${side}`), text: noPolicyText(t, { parsed }) });
 
@@ -381,7 +349,7 @@ export async function runCompare(o: CompareOptions, io: Io, t: Translate, conten
   const page = [read.after.source, read.before.source].find((s) => s.kind === 'url');
   const self = origin?.ok ?? (page?.kind === 'url' ? new URL(page.final).origin : DEFAULT_ORIGIN);
   const selections = [...selectionsOf(vendors, tools.picked), ...own.ok.map(ownToolSelection)];
-  const compared: Compared[] = pairsOf(parts.before, parts.after).map(({ before, after, ...rest }) => ({ ...rest, comparison: compare(before, after, selections, self) }));
+  const compared: Compared[] = pairParts(parts.before, parts.after).map(({ before, after, ...rest }) => ({ ...rest, comparison: compare(before, after, selections, self) }));
   // A side given as a policy must hold one: a configuration's part may send none, which is a change to say.
   for (const side of SIDES) {
     const plain = !parts[side].config;
