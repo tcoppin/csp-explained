@@ -28,7 +28,7 @@ export { code as markdownCode, plain as markdownPlain };
 /** Everything but the title and the result, its sections at this heading level (3: `###`). */
 export function markdownBody(view: CheckView, t: Translate, level: number): string[] {
   const h = '#'.repeat(level);
-  const label = (label: string, text: string) => t('cli.check.label', { label, text });
+  const label = (label: string, text: string) => t('report.label', { label, text });
   const finding = (f: FindingView) => `- ${MARK[f.tone]} ${label(`**${f.level}**${f.where ? ` ${code(f.where)}` : ''}${f.policy ? ` [${plain(f.policy)}]` : ''}`, plain(f.text))}`;
   const out: string[] = [];
 
@@ -39,7 +39,7 @@ export function markdownBody(view: CheckView, t: Translate, level: number): stri
     for (const tool of view.tools) {
       out.push(`- ${MARK[tool.tone]} ${label(`**${plain(tool.check.vendor.name)}**`, plain(tool.verdict))}`);
       for (const line of tool.lines) {
-        out.push(`  - ${t(`cli.requirement.${line.verdict}`, { what: `${plain(line.resource)} ${code(line.source)}`, directive: code(line.directive) })}`);
+        out.push(`  - ${t(`report.requirement.${line.verdict}`, { what: `${plain(line.resource)} ${code(line.source)}`, directive: code(line.directive) })}`);
       }
       if (tool.nonce) out.push(`  - ${plain(tool.nonce)}`);
     }

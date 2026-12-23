@@ -1,4 +1,4 @@
-import type { Translate } from '@csp-explained/core/i18n';
+import type { Translate } from '../i18n/translator.ts';
 
 export const SITE = 'https://csp-explained.com';
 

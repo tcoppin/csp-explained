@@ -1,11 +1,9 @@
-import type { SecurityFinding } from '@csp-explained/core';
-import { patchedPolicies } from '@csp-explained/core';
-import { issueLevel, shownVerdict, type Audience } from '@csp-explained/core/csp';
+import type { Audience } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { headerName, issueText } from '@csp-explained/core/reports';
+import { checkRecord } from '@csp-explained/core/reports';
 import type { CheckResult } from './check.ts';
 import type { FileCheck } from './places.ts';
-import { findingViewer, toolDirective, type CheckView } from './view.ts';
+import type { CheckView } from './view.ts';
 
 /**
  * The format's version. The JSON is an interface: renaming or removing a field, or changing what one means, is a
@@ -64,49 +62,7 @@ export function placesJson(file: FileCheck, origin: string, t: Translate, audien
 }
 
 /** What one policy's check says: the fields under the format's version, language and voice. */
-function checkJson(result: CheckResult, view: CheckView, t: Translate, audience: Audience) {
-  const { analysis: a } = result;
-  const say = findingViewer(result, t, audience);
-  const failing = new Set(result.failing);
-  const finding = (f: SecurityFinding) => ({
-    id: f.id,
-    level: f.level,
-    maybe: f.maybe,
-    policy: f.policyIndex + 1,
-    reportOnly: f.reportOnly,
-    directive: f.directive,
-    value: f.value ?? null,
-    failing: failing.has(f),
-    text: say(f).text,
-  });
-  return {
-    policies: a.parsed.policies.map((p, index) => ({ index: index + 1, origin: p.origin, reportOnly: p.reportOnly, header: headerName(p.reportOnly), text: p.text })),
-    tools: view.tools.map((tool) => ({
-      id: tool.check.vendor.id,
-      name: tool.check.vendor.name,
-      features: tool.check.features.map((f) => f.id),
-      // As people should see it: allowed but reported by a report-only policy is 'reported' (since version 2).
-      verdict: shownVerdict(tool.check),
-      failing: result.blocked.includes(tool.check),
-      text: tool.verdict,
-      requirements: tool.check.results.map((r) => ({
-        type: r.requirement.type,
-        source: r.requirement.source,
-        verdict: shownVerdict(r),
-        directive: toolDirective(r) ?? null,
-      })),
-      nonce: tool.nonce ?? null,
-    })),
-    issues: a.parsed.issues.map((i) => ({ code: i.code, level: issueLevel(i), policy: i.policyIndex + 1, directive: i.directive ?? null, value: i.value ?? null, text: issueText(t, i) })),
-    findings: a.findings.map(finding),
-    change:
-      a.patches.length > 0
-        ? {
-            diff: view.change?.diff ?? '',
-            policies: patchedPolicies(a).map((p, index) => ({ index: index + 1, header: headerName(p.reportOnly), text: p.text, changed: p.changed })),
-            introducedFindings: a.introducedFindings.map(finding),
-          }
-        : null,
-    result: view.result.text,
-  };
-}
+const checkJson = (result: CheckResult, view: CheckView, t: Translate, audience: Audience) => ({
+  ...checkRecord(result.analysis, t, audience, { tools: new Set(result.blocked), findings: new Set(result.failing) }),
+  result: view.result.text,
+});

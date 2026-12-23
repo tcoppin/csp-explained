@@ -1,12 +1,12 @@
 import { closeTools, groupByCategory, matchesTool, type Vendor } from '@csp-explained/core/catalogue';
 import type { Translate } from '@csp-explained/core/i18n';
+import { sitePage } from '@csp-explained/core/reports';
 import type { ContentSource } from './content.ts';
 import { EXIT, type Io } from './io.ts';
-import { sitePage } from './site.ts';
 
 /** One tool in full: what to write after --tool, what each feature and address is, and where it comes from. */
 function toolDetails(v: Vendor, t: Translate): string {
-  const label = (label: string, text: string) => t('cli.check.label', { label, text });
+  const label = (label: string, text: string) => t('report.label', { label, text });
   const out = [`${v.name} (${v.id})`, `  ${label(t('cli.tools.category'), t(`categories.${v.category}`))}`];
   if (v.warning) out.push(`  ! ${v.warning}`);
   out.push('', `  ${label(t('cli.tools.features'), '').trimEnd()}`);
@@ -36,7 +36,7 @@ function toolDetails(v: Vendor, t: Translate): string {
 /** `csp-explained tools [search]`: every tool by category, those the search matches, or one in full. */
 export async function runTools(search: string | undefined, io: Io, t: Translate, content: ContentSource): Promise<number> {
   const { vendors } = await content(t.locale);
-  const credit = `\n${t('cli.credit')}`;
+  const credit = `\n${t('report.credit')}`;
   const exact = search && vendors.find((v) => v.id === search.toLowerCase());
   if (exact) {
     io.out(`${toolDetails(exact, t)}\n${credit}`);

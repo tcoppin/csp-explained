@@ -149,6 +149,28 @@
       "attribution": "Vérifications de la bibliothèque CSP Evaluator de Google (Apache-2.0), expliquées avec nos mots.",
       "strictHint": "Envisagez une politique à base de nonces avec 'strict-dynamic' : elle résiste aux contournements des listes d'hôtes et la plupart des gestionnaires de balises savent propager les nonces.",
       "multiplePolicies": "Chaque politique est évaluée seule. Le navigateur les applique toutes ensemble : une faiblesse signalée dans l'une peut être couverte par une autre."
+    },
+    "label": "{label} : {text}",
+    "verdict": {
+      "allowed": "fonctionne avec cette politique",
+      "allowedReported": "fonctionne, mais la politique en mode rapport le signalerait encore",
+      "blocked": "bloqué par cette politique",
+      "needs-nonce": "ne fonctionne que si vos pages lui transmettent leur nonce",
+      "reported": "serait signalé, pas bloqué"
+    },
+    "requirement": {
+      "blocked": "{what} : bloqué par {directive}",
+      "needs-nonce": "{what} : seulement avec le nonce de la page ({directive})",
+      "reported": "{what} : signalé par {directive}, pas bloqué"
+    },
+    "credit": "Catalogue d'outils de CSP Explained (https://csp-explained.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.fr)",
+    "page": {
+      "redirected": "{url} redirige vers {final} : c'est la politique de {final}.",
+      "status": "{url} a répondu par une erreur ({status}) : une page d'erreur peut envoyer d'autres en-têtes que vos pages.",
+      "ignoredMeta": {
+        "one": "Une balise <meta> Content-Security-Policy est hors du <head>, où les navigateurs l'ignorent : elle n'est pas lue.",
+        "other": "{count} balises <meta> Content-Security-Policy sont hors du <head>, où les navigateurs les ignorent : elles ne sont pas lues."
+      }
     }
   },
   "categories": {
@@ -327,7 +349,8 @@
     "noToolReport": "Aucun outil du catalogue n'utilise cette adresse, et elle n'est pas sur le domaine de votre site.",
     "extensionReport": "`{host}` est une extension installée dans le navigateur d'un de vos visiteurs, pas une partie de votre site. Rien à changer dans votre politique.",
     "noHashPaper": "Les rapports ne contiennent pas l'empreinte du code, et leur extrait s'arrête à 40 caractères : obtenez l'empreinte à partir du code lui-même (le [lecteur de rapports](/reports) a un outil pour cela), ou [utilisez un nonce](/nonces).",
-    "blockedUntil": "Bloqué par `{directive}` jusqu'au {date}."
+    "blockedUntil": "Bloqué par `{directive}` jusqu'au {date}.",
+    "noHashConsole": "Ce navigateur ne donne pas l'empreinte du code. Chrome et Firefox l'écrivent dans leur message : copiez le message depuis l'un d'eux, ou [utilisez un nonce](/nonces)."
   },
   "reportsReader": {
     "noise": {

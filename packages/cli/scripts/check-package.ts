@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { translator } from '@csp-explained/core/i18n';
 
 /**
  * Checks the CLI as someone installing it gets it: the packed file, in an empty project outside the repository, run
@@ -149,7 +150,7 @@ await step("check: with the core's packaged catalogue, in each language, from te
 });
 
 await step('the terminal: its language, no colours when piped, errors apart from results', () => {
-  const messages = (locale: string) => (JSON.parse(readFileSync(join(CLI, 'src/i18n', `${locale}.json`), 'utf8')) as { cli: { credit: string; result: { failed: string } } }).cli;
+  const messages = (locale: string) => (JSON.parse(readFileSync(join(CLI, 'src/i18n', `${locale}.json`), 'utf8')) as { cli: { result: { failed: string } } }).cli;
   const failed = (locale: string) => messages(locale).result.failed.split('{')[0]!;
   const policy = "default-src 'self'; script-src 'self' 'unsafe-inline'";
   const french = runWith({ env: { LANG: 'fr_FR.UTF-8' } }, 'check', policy);
@@ -166,7 +167,7 @@ await step('the terminal: its language, no colours when piped, errors apart from
   check(missing.status === 2 && missing.stdout === '' && missing.stderr.includes('nowhere.txt'), `a missing file: ${JSON.stringify(missing)}`);
   // A long output reaches the end when piped (the exit code doesn't cut it short).
   const all = run('tools', '--lang', 'fr');
-  check(all.status === 0 && all.stdout.trimEnd().endsWith(messages('fr').credit), `the whole list: ${all.stdout.slice(-200)}`);
+  check(all.status === 0 && all.stdout.trimEnd().endsWith(translator('fr')('report.credit')), `the whole list: ${all.stdout.slice(-200)}`);
 });
 
 await step('a CI job: its config file, the policy in the repository, SARIF for code scanning', () => {

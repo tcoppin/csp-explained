@@ -367,3 +367,10 @@ export function distinctIssues(issues: ParseIssue[]): ParseIssue[] {
 export function parseSinglePolicy(text: string, origin: PolicyOrigin = 'raw', reportOnly = false): Policy {
   return parsePolicy({ origin, reportOnly, text }, 0, []);
 }
+
+/** A hash as the console gives it, with or without its quotes: its source expression, or why no code would match it. */
+export function readHash(typed: string): { source: string } | { problem: 'hash' | 'length' } {
+  const source = `'${typed.trim().replace(/^'(.*)'$/, '$1')}'`;
+  if (classify(source, { start: 0, end: source.length }).kind !== 'hash') return { problem: 'hash' };
+  return hashFits(source) ? { source } : { problem: 'length' };
+}

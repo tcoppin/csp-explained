@@ -642,3 +642,25 @@ function ranked(values: (string | undefined)[]): [string, number][] {
   for (const v of values) if (v !== undefined) counts.set(v, (counts.get(v) ?? 0) + 1);
   return [...counts.entries()].sort((a, b) => b[1] - a[1]);
 }
+
+/** One of the site's own domains as typed (`cdn-shop.net`, or an address, taken for its domain); undefined when it isn't one. */
+export function readDomain(typed: string): string | undefined {
+  let domain = typed.trim().toLowerCase().replace(/\.$/, '');
+  if (domain.includes('://')) {
+    try {
+      domain = new URL(domain).hostname;
+    } catch {
+      return undefined;
+    }
+  }
+  return /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*$/.test(domain) ? domain : undefined;
+}
+
+/** The first moment of a day written `2026-11-13`, in the local time zone; undefined when there is no such day. */
+export function readDay(typed: string): number | undefined {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typed.trim());
+  if (!m) return undefined;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const day = new Date(y, mo - 1, d);
+  return day.getFullYear() === y && day.getMonth() === mo - 1 && day.getDate() === d ? day.getTime() : undefined;
+}

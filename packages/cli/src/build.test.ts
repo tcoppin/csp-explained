@@ -116,7 +116,7 @@ describe('csp-explained build', () => {
     // What is noticed about the page goes with the notes, in text before what each one needs.
     const moved = { 'https://shop.example/old': { url: 'https://shop.example/', headers: [['content-security-policy', "default-src 'self'"]] as [string, string][] } };
     const text = await build(['--url', 'https://shop.example/old'], { pages: moved });
-    const note = cli('cli.url.redirected', { url: 'https://shop.example/old', final: 'https://shop.example/' });
+    const note = cli('report.page.redirected', { url: 'https://shop.example/old', final: 'https://shop.example/' });
     expect(text.stderr.startsWith(`  ${note}\n`)).toBe(true);
     expect(JSON.parse((await build(['--url', 'https://shop.example/old', '--format', 'json'], { pages: moved })).stdout).notes).toEqual([note]);
   });
@@ -129,7 +129,7 @@ describe('csp-explained build', () => {
     expect(json.issues[0]).toMatchObject({ level: 'check', directive: 'scritp-src', value: null });
     expect(stderr).toBe('');
     const text = await build(["default-src 'self'; scritp-src https://a.example"]);
-    expect(text.stderr).toContain(`${core('issues.title')}\n\n! ${cli('cli.check.label', { label: core('issues.level.check'), text: json.issues[0].text })}`);
+    expect(text.stderr).toContain(`${core('issues.title')}\n\n! ${cli('report.label', { label: core('issues.level.check'), text: json.issues[0].text })}`);
     // The strict starts have none.
     expect((await build(['--start', 'nonce'])).stderr).not.toContain(core('issues.title'));
   });

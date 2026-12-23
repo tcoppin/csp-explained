@@ -20,22 +20,20 @@ import {
   type OwnTool,
   type PlacedOutcome,
   type PlacedRequirement,
-  type SecurityFinding,
   type SiteHashes,
   type SiteNeed,
 } from '@csp-explained/core';
 import { join, resolve } from 'node:path';
-import { classify, distinctIssues, hashFits, hashInlineCode, issueLevel, parse, type Audience, type InlineHash, type LeftOut, type ParseIssue } from '@csp-explained/core/csp';
+import { hashInlineCode, readHash, type Audience, type InlineHash, type LeftOut, type ParseIssue } from '@csp-explained/core/csp';
 import type { Translate } from '@csp-explained/core/i18n';
-import { deploySnippet, findingText, headersBesideMeta, issueText, partsOf, riskText, TARGETS, type Target } from '@csp-explained/core/reports';
+import { buildRecord, builtIssues, deploySnippet, headersBesideMeta, outcomeText, partsOf, reasonText, shownFindings, TARGETS, type Block, type Target, type Tone } from '@csp-explained/core/reports';
 import { AUDIENCES, FAIL_LEVELS, noPolicyText, readOrigin, readPolicy, type FailOn } from './check.ts';
 import { findingItem } from './compare.ts';
 import type { ContentSource } from './content.ts';
-import { docMarkdown, docText, type Block, type Doc } from './doc.ts';
+import { docMarkdown, docText, type Doc } from './doc.ts';
 import { choice, pageOrigin, readFile, type Outcome, type Source } from './input.ts';
 import { EXIT, type Io } from './io.ts';
 import { pickTools, readOwnTools, toolErrorText } from './selection.ts';
-import { shownFindings, type Tone } from './view.ts';
 
 export const BUILD_FORMATS = ['text', 'json', 'markdown'] as const;
 /** The JSON's version: see `JSON_VERSION` in json.ts for what changes it. */
@@ -84,11 +82,11 @@ function readHashes(t: Translate, given: string[]): Outcome<SiteHashes> {
   for (const spec of given) {
     const at = spec.indexOf('=');
     const need = (at === -1 ? '' : spec.slice(0, at)).trim();
-    const value = spec.slice(at + 1).trim().replace(/^'(.*)'$/, '$1');
+    const value = spec.slice(at + 1);
     if (!(hashable as string[]).includes(need)) return { error: t('cli.errors.build.hashNeed', { spec, needs: hashable.join(', ') }) };
-    const source = `'${value}'`;
-    if (classify(source, { start: 0, end: source.length }).kind !== 'hash') return { error: t('cli.errors.build.hash', { spec }) };
-    if (!hashFits(source)) return { error: t('cli.errors.build.hashLength', { spec }) };
+    const read = readHash(value);
+    if ('problem' in read) return { error: t(read.problem === 'length' ? 'cli.errors.build.hashLength' : 'cli.errors.build.hash', { spec }) };
+    const { source } = read;
     const list = (hashes[need as keyof SiteHashes] ??= []);
     if (!list.includes(source)) list.push(source);
   }
@@ -134,20 +132,6 @@ async function readHtml(t: Translate, io: Io, given: string[]): Promise<Outcome<
   return { ok: read };
 }
 
-/** What became of a requirement, in words. */
-function outcomeText(t: Translate, outcome: PlacedOutcome): string {
-  if (outcome.kind === 'added') return t('build.outcome.added', { directive: outcome.directive });
-  if (outcome.kind === 'allowed') return t('build.outcome.allowed', { source: outcome.source });
-  return t(`build.outcome.${outcome.kind}`);
-}
-
-/** Why a requirement is there, in everyone's words: the site's question, the tool's documentation, or who added it. */
-function reasonText(t: Translate, p: PlacedRequirement): string {
-  if (p.by.kind === 'site') return t(`build.site.needs.${p.result.requirement.reason}.label`);
-  if (p.by.kind === 'custom') return t('build.own.reason', { name: p.by.label });
-  return p.result.requirement.reason;
-}
-
 const OUTCOME_TONE: Record<PlacedOutcome['kind'], Tone> = { added: 'good', allowed: 'good', unrestricted: 'good', 'needs-nonce': 'warn', 'needs-hash': 'warn', blocked: 'bad' };
 const RANK: Tone[] = ['good', 'warn', 'bad'];
 const worst = (tones: Tone[]): Tone => tones.reduce((a, b) => (RANK.indexOf(b) > RANK.indexOf(a) ? b : a), 'good');
@@ -172,7 +156,7 @@ function contributorItem(t: Translate, by: Contributor, placed: PlacedRequiremen
   const items = groups.map((g) => {
     const label = `${t(`resources.${g.type}`)} ${g.sources.map(code).join(' ')}`;
     const why = audience === 'simple' ? [...new Set(g.placed.map((p) => reasonText(t, p)))].join(' ') : outcomeText(t, g.outcome);
-    return t('cli.check.label', { label, text: why });
+    return t('report.label', { label, text: why });
   });
   return { kind: 'item', tone, title: by.label, body: [{ kind: 'list', items }] };
 }
@@ -238,7 +222,7 @@ export function buildDoc(b: Built, t: Translate, audience: Audience, failOn: Fai
   blocks.push(...b.notes.map((text): Block => ({ kind: 'text', text })));
   if (b.issues.length > 0) {
     const level = t('issues.level.check');
-    blocks.push({ kind: 'heading', text: t('issues.title') }, ...b.issues.map(({ text }): Block => ({ kind: 'item', tone: 'warn', title: t('cli.check.label', { label: level, text }), body: [] })));
+    blocks.push({ kind: 'heading', text: t('issues.title') }, ...b.issues.map(({ text }): Block => ({ kind: 'item', tone: 'warn', title: t('report.label', { label: level, text }), body: [] })));
   }
 
   const contributors = byContributor(built);
@@ -264,15 +248,7 @@ const sourceJson = (source: Source) =>
 export function buildJson(b: Built, t: Translate, audience: Audience, failOn: FailOn, origin: string, html: HtmlRead[]): string {
   const { built } = b;
   const failing = buildFailures(built, failOn);
-  const finding = (f: SecurityFinding) => ({
-    id: f.id,
-    level: f.level,
-    directive: f.directive,
-    ...(f.value !== undefined && { value: f.value }),
-    new: built.introducedFindings.includes(f),
-    fails: failing.introduced.includes(f),
-    text: audience === 'simple' ? riskText(t, f, 'simple') : findingText(t, f),
-  });
+  const record = buildRecord(built, t, audience, new Set(failing.introduced));
   const json = {
     version: BUILD_JSON_VERSION,
     passed: failing.blocked.length === 0 && failing.introduced.length === 0,
@@ -281,19 +257,12 @@ export function buildJson(b: Built, t: Translate, audience: Audience, failOn: Fa
     audience,
     origin,
     start: b.start.kind === 'policy' ? { kind: 'policy', source: sourceJson(b.start.source) } : b.start,
-    policy: built.text,
+    policy: record.policy,
     ...(b.deploy && { deploy: { target: b.deploy.target, snippet: b.deploy.snippet, ...(b.deploy.headers && { headers: b.deploy.headers }) } }),
-    changes: built.changes.map((c) => ({ directive: c.directive, added: c.added, ...(c.removedNone && { removedNone: true }) })),
-    requirements: built.requirements.map((p) => ({
-      by: { kind: p.by.kind, id: p.by.id, name: p.by.label },
-      type: p.result.requirement.type,
-      source: p.result.requirement.source,
-      outcome: placedOutcome(p),
-      text: outcomeText(t, placedOutcome(p)),
-      reason: reasonText(t, p),
-    })),
-    issues: b.issues.map(({ issue, text }) => ({ code: issue.code, level: issueLevel(issue), directive: issue.directive ?? null, value: issue.value ?? null, text })),
-    findings: built.findings.map(finding),
+    changes: record.changes,
+    requirements: record.requirements,
+    issues: record.issues,
+    findings: record.findings,
     html: html.map((h) => ({ file: h.file, ...(h.pages !== undefined && { pages: h.pages }), hashes: h.hashes, left: h.left })),
     notes: b.notes,
     partial: b.partial,
@@ -408,13 +377,9 @@ export async function runBuild(o: BuildOptions, io: Io, t: Translate, content: C
     ...htmlNotes(t, html.ok),
   ];
   const deployed = deploy.ok && analyze(built.text, [], self);
-  // The nonce's placeholder is said in its own section.
-  const issues = distinctIssues(parse(built.text).issues)
-    .filter((i) => issueLevel(i) === 'check' && i.code !== 'placeholder-nonce')
-    .map((issue) => ({ issue, text: issueText(t, issue) }));
   const b: Built = {
     built,
-    issues,
+    issues: builtIssues(built, t),
     start: base.ok ? { kind: 'policy', source: base.ok.source } : { kind: start.ok, olderBrowsers: o.olderBrowsers },
     notes,
     partial: selections.filter((s) => s.vendor.confidence === 'partial').map((s) => s.vendor.name),

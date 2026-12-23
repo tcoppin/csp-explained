@@ -1,24 +1,9 @@
 import type { Translate } from '@csp-explained/core/i18n';
+import { captionOf, markdownText, terminalText, type Block, type Tone } from '@csp-explained/core/reports';
 import { markdownFooterText, markdownPlain, resultMarkdown } from './markdown.ts';
-import { markdownText, terminalText } from './site.ts';
 import { MARK, painter, resultLine } from './text.ts';
-import type { Tone } from './view.ts';
 
-/**
- * What `violations` and `compare` say, before it is written as text or Markdown. Text is in the messages' inline syntax (`code`,
- * **strong**, [label](/path)), which each writer turns into its own.
- */
-export type Block =
-  | { kind: 'heading'; text: string }
-  | { kind: 'text'; text: string }
-  | { kind: 'list'; items: string[] }
-  /** A line to copy, with what to do with it. */
-  | { kind: 'code'; caption: string; code: string }
-  /** One thing found: its mark and name, then what it means. */
-  | { kind: 'item'; tone: Tone; title: string; body: Block[] }
-  /** Where what follows applies: a part of the site in a server's configuration. */
-  | { kind: 'part'; title: string };
-
+/** What `violations`, `compare` and `build` say, before it is written as text or Markdown. */
 export interface Doc {
   /** The Markdown's title. */
   title: string;
@@ -28,9 +13,6 @@ export interface Doc {
   /** The Markdown's last line: what wrote it, and the credit its sources ask for. */
   footer: { text: string; credit: string };
 }
-
-/** Words that introduce what follows: "Replace your script-src rule with:", with the language's colon. */
-export const captionOf = (t: Translate) => (text: string) => t('cli.check.label', { label: text, text: '' }).trimEnd();
 
 /** In a terminal: plain words, marks and indents, colours when it shows them. */
 export function docText(doc: Doc, t: Translate, colour: boolean): string {

@@ -26,7 +26,7 @@ describe('csp-explained compare', () => {
     const files = { '/project/csp-explained.json': JSON.stringify({ ownTools: [{ name: 'Our CDN', needs: { img: ['https://cdn.shop.example'] } }] }) };
     const { code, stdout } = await compare([`${BEFORE}; img-src https://cdn.shop.example`, BEFORE], { files });
     expect(code).toBe(1);
-    expect(stdout).toContain(`Our CDN: ${cli('cli.verdict.blocked')}`);
+    expect(stdout).toContain(`Our CDN: ${cli('report.verdict.blocked')}`);
   });
 
   it('says what changes for each kind of content, and fails on a finding the change adds', async () => {
@@ -72,8 +72,8 @@ describe('csp-explained compare', () => {
     const without = allowed.replace("connect-src 'self' https://*.hotjar.com https://*.hotjar.io wss://*.hotjar.com", "connect-src 'self'");
     const { code, stdout } = await compare([allowed, without, '--tool', 'hotjar']);
     expect(code).toBe(1);
-    expect(stdout).toContain(`✗ Hotjar: ${cli('cli.verdict.blocked')}\n    ${core('compare.tools.was', { verdict: cli('cli.verdict.allowed') })}`);
-    expect(stdout).toContain(`${core('resources.connect')} https://*.hotjar.com: ${cli('cli.verdict.blocked')}`);
+    expect(stdout).toContain(`✗ Hotjar: ${cli('report.verdict.blocked')}\n    ${core('compare.tools.was', { verdict: cli('report.verdict.allowed') })}`);
+    expect(stdout).toContain(`${core('resources.connect')} https://*.hotjar.com: ${cli('report.verdict.blocked')}`);
     expect(stdout).toContain(cli('cli.compare.result.worse', { count: 1, tools: 'Hotjar' }));
     const never = await compare([allowed, without, '-t', 'hotjar', '--fail-on', 'never']);
     expect(never.code).toBe(0);
@@ -84,7 +84,7 @@ describe('csp-explained compare', () => {
     // The other way round, the change lets the tool work: nothing fails, even at the strictest level.
     const better = await compare([without, allowed, '-t', 'hotjar', '--fail-on', 'low']);
     expect(better.code).toBe(0);
-    expect(better.stdout).toContain(`✓ Hotjar: ${cli('cli.verdict.allowed')}\n    ${core('compare.tools.was', { verdict: cli('cli.verdict.blocked') })}`);
+    expect(better.stdout).toContain(`✓ Hotjar: ${cli('report.verdict.allowed')}\n    ${core('compare.tools.was', { verdict: cli('report.verdict.blocked') })}`);
   });
 
   it('reads each side from a file, a page or a pipe', async () => {

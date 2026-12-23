@@ -1,8 +1,18 @@
 /** The reports as text. Each takes a `Translate`, for its language. */
 export { deploySnippet, developerReport, headerName, headersBesideMeta, metaBesideHeaders, policyDiff, reportOnlyNote, TARGETS } from './developer.ts';
 export type { Target } from './developer.ts';
+export { captionOf, plainLines } from './blocks.ts';
+export type { Block, Tone } from './blocks.ts';
+export { changeBlocks, policyLabel } from './changes.ts';
+export { itemOf, linesBlocks, listOf, violationRecord } from './explained.ts';
+export type { Item, ItemContext } from './explained.ts';
+export { markdownText, SITE, sitePage, terminalText } from './inline.ts';
+export { noPolicyReason, pageNotes } from './input.ts';
+export type { NoPolicy, PageRead } from './input.ts';
 export { issueText } from './issues.ts';
 export { findingPlace, findingText, isSyntaxFinding, risksToCheck, suggestsStrictPolicy, riskText, securityReport, summaryLine, toolNote } from './security.ts';
+export { buildRecord, builtIssues, checkRecord, comparisonRecord, findingWords, outcomeText, reasonText, shownFindings, toolDirective, toolNonceText, toolVerdictText } from './records.ts';
+export type { Failing } from './records.ts';
 export { pairParts, partsOf } from './parts.ts';
 export type { Part, PartPair, Parts } from './parts.ts';
 export { itRequest, itReview, withVendorText } from './simple.ts';
