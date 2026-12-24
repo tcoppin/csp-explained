@@ -248,7 +248,7 @@ Everything here runs on the visitor's device, like the analyzer: nothing typed, 
         (2026-12-23).
   - [x] Shorter descriptions and inputs, which some assistants load in every conversation, with a limit in the tests
         (2026-12-23).
-  - [ ] With its second version: trusted publishing, then disallow tokens on the package.
+  - [x] npm's trusted publishing (0.11.1, 2026-12-23), then tokens disallowed on the package.
   - [x] Its name in the MCP Registry: `com.csp-explained/mcp`, the site's (2026-12-23), in `mcpName` from 0.11.0.
   - [ ] Decide whether to list it there (the registry is in preview): it needs a DNS record or a file on the site
         (DEPLOY.md › The MCP Registry).
