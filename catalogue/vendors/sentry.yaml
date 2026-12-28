@@ -1,0 +1,49 @@
+id: sentry
+name: Sentry
+category: monitoring
+website: https://sentry.io
+sources:
+  - https://docs.sentry.io/platforms/javascript/install/loader/
+  - https://docs.sentry.io/platforms/javascript/session-replay/
+  - https://docs.sentry.io/platforms/javascript/user-feedback/configuration/
+  - https://docs.sentry.io/platforms/javascript/configuration/integrations/
+lastVerified: 2026-12-28
+confidence: verified
+notes: >-
+  Instead of *.sentry.io you can allow only the host in your DSN (the address Sentry gives your project). If you host
+  Sentry yourself, allow your own Sentry's address instead. With the tunnel option, data goes through your own site.
+  Session Replay's worker can also be hosted on your own site (workerUrl option) instead of allowing blob:. Safari 15.4
+  and older need the same worker sources in child-src. If your policy enforces Trusted Types, also allow the sentry-sdk
+  policy, and sentry-loader with the Loader Script. Sentry's documentation doesn't say what styles or images the User
+  Feedback form needs.
+features:
+  - id: events
+    label: Send data to Sentry
+    default: true
+    requirements:
+      - type: connect
+        sources: [https://*.sentry.io]
+        reason: Sends errors, performance data, replays and feedback to Sentry.
+  - id: loader
+    label: Loader Script
+    description: The script tag from js.sentry-cdn.com. Not needed when the SDK is installed from npm.
+    default: true
+    requirements:
+      - type: script
+        sources: [https://js.sentry-cdn.com, https://browser.sentry-cdn.com]
+        reason: Loads the Loader Script, then the SDK.
+  - id: cdn
+    label: SDK or integrations from Sentry's CDN
+    description: >-
+      For script tags from browser.sentry-cdn.com, integrations loaded with lazyLoadIntegration, and the User Feedback
+      form when it loads on click (feedbackAsyncIntegration).
+    requirements:
+      - type: script
+        sources: [https://browser.sentry-cdn.com]
+        reason: Loads the SDK's files and integrations.
+  - id: session-replay
+    label: Session Replay
+    requirements:
+      - type: worker
+        sources: ["'self'", "blob:"]
+        reason: Runs the worker that compresses recordings.

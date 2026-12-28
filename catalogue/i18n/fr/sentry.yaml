@@ -1,0 +1,45 @@
+# fr text for the English entry of the same name. Text only: hosts, types and dates come from English.
+# en: hash of the English text this was translated from (yarn i18n:status fr --write adds it).
+
+notes:
+  # Instead of *.sentry.io you can allow only the host in your DSN (the address Sentry gives your project). If you host Sentry yourself, allow your own Sentry's address instead. With the tunnel option, data goes through your own site. Session Replay's worker can also be hosted on your own site (workerUrl option) instead of allowing blob:. Safari 15.4 and older need the same worker sources in child-src. If your policy enforces Trusted Types, also allow the sentry-sdk policy, and sentry-loader with the Loader Script. Sentry's documentation doesn't say what styles or images the User Feedback form needs.
+  { en: 0d6a46b7, text: "Au lieu de *.sentry.io, vous pouvez n'autoriser que l'hôte de votre DSN (l'adresse que Sentry donne à votre projet). Si vous hébergez Sentry vous-même, autorisez plutôt l'adresse de votre Sentry. Avec l'option tunnel, les données passent par votre propre site. Le worker de Session Replay peut aussi être hébergé sur votre site (option workerUrl) au lieu d'autoriser blob:. Safari 15.4 et les versions antérieures ont besoin des mêmes sources de worker dans child-src. Si votre politique impose les Trusted Types, autorisez aussi la politique sentry-sdk, et sentry-loader avec le Loader Script. La documentation de Sentry ne dit pas de quels styles ou images le formulaire User Feedback a besoin." }
+features:
+  events:
+    label:
+      # Send data to Sentry
+      { en: 3fde5710, text: "Envoyer les données à Sentry" }
+    reasons:
+      connect:
+        # Sends errors, performance data, replays and feedback to Sentry.
+        { en: 536c50ea, text: "Envoie les erreurs, les données de performance, les replays et les retours des utilisateurs à Sentry." }
+  loader:
+    description:
+      # The script tag from js.sentry-cdn.com. Not needed when the SDK is installed from npm.
+      { en: 48436eba, text: "La balise script de js.sentry-cdn.com. Inutile quand le SDK est installé depuis npm." }
+    label:
+      # Loader Script
+      { en: 13ac0696, text: "Loader Script" }
+    reasons:
+      script:
+        # Loads the Loader Script, then the SDK.
+        { en: 63bdb2de, text: "Charge le Loader Script, puis le SDK." }
+  cdn:
+    description:
+      # For script tags from browser.sentry-cdn.com, integrations loaded with lazyLoadIntegration, and the User Feedback form when it loads on click (feedbackAsyncIntegration).
+      { en: cc88f5bf, text: "Pour les balises script de browser.sentry-cdn.com, les intégrations chargées avec lazyLoadIntegration, et le formulaire User Feedback quand il se charge au clic (feedbackAsyncIntegration)." }
+    label:
+      # SDK or integrations from Sentry's CDN
+      { en: 1d244137, text: "SDK ou intégrations depuis le CDN de Sentry" }
+    reasons:
+      script:
+        # Loads the SDK's files and integrations.
+        { en: e3de007f, text: "Charge les fichiers et les intégrations du SDK." }
+  session-replay:
+    label:
+      # Session Replay
+      { en: e5f90926, text: "Session Replay" }
+    reasons:
+      worker:
+        # Runs the worker that compresses recordings.
+        { en: 6b06578f, text: "Exécute le worker qui compresse les enregistrements." }
