@@ -4,13 +4,16 @@ category: experimentation
 website: https://www.optimizely.com
 sources:
   - https://docs.optimizely.com/web-experimentation/docs/update-your-site-s-content-security-policies-csp
-lastVerified: 2026-11-30
+lastVerified: 2026-12-28
 confidence: verified
 nonce:
   supported: true
   how: >-
     Put a nonce on the snippet script tag and use 'nonce-…' 'strict-dynamic' in script-src.
     Browsers that support 'strict-dynamic' then only need the nonce.
+notes: >-
+  Optimizely asks not to put require-trusted-types-for 'script' in your policy: with it, experiments can't change the
+  page.
 fields:
   - id: account
     label: Your Optimizely account ID
@@ -77,9 +80,13 @@ features:
       - type: font
         sources: ["'self'", https://*.optimizely.com]
         reason: Listed by Optimizely for the new Visual Editor, and often the one missing.
+former:
   - id: custom-js-audiences
     label: Audiences with custom JavaScript conditions
+    description: >-
+      Optimizely's documentation used to ask for 'unsafe-eval' for these audiences. It no longer mentions it, without
+      saying what replaced it: if you use them, test your policy without it before removing it.
     requirements:
       - type: eval
         sources: ["'unsafe-eval'"]
-        reason: Custom JavaScript conditions are evaluated with eval().
+        reason: Evaluated custom JavaScript conditions with eval().

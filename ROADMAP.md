@@ -147,8 +147,9 @@ Contribution rules for the catalogue are in [CONTRIBUTING.md](CONTRIBUTING.md#ve
 - [ ] A requirement type for tools that show the customer's site inside their own app (visual editors, replay
       viewers): `frame-ancestors`. Filled only where the public docs say so. The builder's starting
       `frame-ancestors 'self'` then opens up for those tools instead of breaking them (2026-11-12).
-- [ ] Trusted Types compatibility per tool: Sentry documents its policies (`sentry-sdk`, `sentry-loader`, read
-      2026-12-28), for now in its entry's notes. Add an optional `trustedTypes` field (policy names, source, date).
+- [ ] Trusted Types compatibility per tool: Sentry documents its policies (`sentry-sdk`, `sentry-loader`), and
+      Optimizely asks not to enforce Trusted Types (both read 2026-12-28), for now in their entries' notes. Add an
+      optional `trustedTypes` field (policy names, source, date).
 
 ### Keeping it current
 

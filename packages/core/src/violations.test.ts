@@ -116,7 +116,10 @@ describe('explainViolations', () => {
     expect(e.fix).toBeUndefined();
     expect(e.lines).toEqual([]);
     expect(e.weaker).toEqual({ risk: 'eval', add: ["'unsafe-eval'"], directive: 'script-src', created: false, line: "script-src 'self' 'unsafe-eval'" });
-    expect(e.tools.map((t) => t.vendor.name)).toEqual(expect.arrayContaining(['Google Tag Manager', 'Optimizely Web Experimentation', 'Contentsquare']));
+    const tools = e.tools.map((t) => t.vendor.name);
+    expect(tools).toEqual(expect.arrayContaining(['Google Tag Manager', 'Contentsquare']));
+    // Its documentation no longer asks for it (`former`).
+    expect(tools).not.toContain('Optimizely Web Experimentation');
     const handler = explainOne(`Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.`);
     expect(handler.case).toBe('handler');
     expect(handler.fix).toBeUndefined();

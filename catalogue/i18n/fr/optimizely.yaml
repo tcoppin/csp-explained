@@ -26,14 +26,6 @@ features:
       inline-style:
         # Experiment CSS changes are injected inline.
         { en: e56175ce, text: "Les changements CSS des expériences sont injectés dans la page." }
-  custom-js-audiences:
-    label:
-      # Audiences with custom JavaScript conditions
-      { en: b227d02f, text: "Audiences avec conditions JavaScript personnalisées" }
-    reasons:
-      eval:
-        # Custom JavaScript conditions are evaluated with eval().
-        { en: 067f06bf, text: "Les conditions JavaScript personnalisées sont évaluées avec eval()." }
   cross-domain:
     label:
       # Cross-domain behavioral targeting
@@ -84,3 +76,18 @@ fields:
     label:
       # Your Optimizely account ID
       { en: "b7db2c45", text: "Votre identifiant de compte Optimizely" }
+former:
+  custom-js-audiences:
+    label:
+      # Audiences with custom JavaScript conditions
+      { en: b227d02f, text: "Audiences avec conditions JavaScript personnalisées" }
+    reasons:
+      eval:
+        # Evaluated custom JavaScript conditions with eval().
+        { en: "2befd049", text: "Évaluait les conditions JavaScript personnalisées avec eval()." }
+    description:
+      # Optimizely's documentation used to ask for 'unsafe-eval' for these audiences. It no longer mentions it, without saying what replaced it: if you use them, test your policy without it before removing it.
+      { en: 570365fd, text: "La documentation d'Optimizely demandait 'unsafe-eval' pour ces audiences. Elle n'en parle plus, sans dire ce qui le remplace : si vous en utilisez, testez votre politique sans lui avant de le retirer." }
+notes:
+  # Optimizely asks not to put require-trusted-types-for 'script' in your policy: with it, experiments can't change the page.
+  { en: 7c7e4151, text: "Optimizely demande de ne pas mettre require-trusted-types-for 'script' dans votre politique : avec cette directive, les expériences ne peuvent pas modifier la page." }
