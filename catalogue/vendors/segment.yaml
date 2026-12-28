@@ -4,7 +4,7 @@ category: analytics
 website: https://segment.com
 sources:
   - https://www.twilio.com/docs/segment/connections/sources/catalog/libraries/website/javascript/faq
-lastVerified: 2026-12-08
+lastVerified: 2026-12-28
 confidence: partial
 nonce:
   supported: true

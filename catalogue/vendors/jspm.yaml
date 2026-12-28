@@ -5,7 +5,7 @@ website: https://jspm.org
 sources:
   - https://jspm.org/cdn/jspm-io
   - https://jspm.org/getting-started
-lastVerified: 2026-11-23
+lastVerified: 2026-12-28
 confidence: verified
 notes: >-
   Packages and their dependencies all load from ga.jspm.io, each at its exact version

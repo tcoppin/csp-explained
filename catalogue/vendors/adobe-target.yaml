@@ -4,7 +4,7 @@ category: experimentation
 website: https://business.adobe.com/products/target/adobe-target.html
 sources:
   - https://experienceleague.adobe.com/en/docs/target-dev/developer/implementation/privacy/content-security-policy
-lastVerified: 2026-11-23
+lastVerified: 2026-12-28
 confidence: verified
 nonce:
   supported: true

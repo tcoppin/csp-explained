@@ -5,7 +5,7 @@ website: https://fontawesome.com
 sources:
   - https://docs.fontawesome.com/web/setup/use-kit
   - https://docs.fontawesome.com/web/dig-deeper/security
-lastVerified: 2026-11-23
+lastVerified: 2026-12-28
 confidence: partial
 notes: >-
   Font Awesome's public docs only name kit.fontawesome.com. A Kit then loads its icons and fonts from other

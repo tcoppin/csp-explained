@@ -5,7 +5,7 @@ website: https://angularjs.org
 sources:
   - https://docs.angularjs.org/misc/downloading
   - https://docs.angularjs.org/api/ng/directive/ngCsp
-lastVerified: 2026-11-23
+lastVerified: 2026-12-28
 confidence: verified
 notes: >-
   Loads AngularJS 1.8.3, the last version in its documentation (the download page's example still shows 1.5.6):

@@ -4,7 +4,7 @@ category: monitoring
 website: https://newrelic.com
 sources:
   - https://docs.newrelic.com/docs/browser/new-relic-browser/getting-started/compatibility-requirements-browser-monitoring/
-lastVerified: 2026-11-23
+lastVerified: 2026-12-28
 confidence: verified
 nonce:
   supported: true

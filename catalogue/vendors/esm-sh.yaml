@@ -5,7 +5,7 @@ website: https://esm.sh
 sources:
   - https://esm.sh/
   - https://github.com/esm-dev/esm.sh
-lastVerified: 2026-11-23
+lastVerified: 2026-12-28
 confidence: partial
 notes: >-
   esm.sh rewrites each module's imports to its dependencies, and its docs don't say at which addresses: a

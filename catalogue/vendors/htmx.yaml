@@ -4,7 +4,7 @@ category: library
 website: https://htmx.org
 sources:
   - https://htmx.org/docs/
-lastVerified: 2026-11-23
+lastVerified: 2026-12-28
 confidence: verified
 nonce:
   supported: true
