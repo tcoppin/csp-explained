@@ -111,6 +111,7 @@ Contribution rules for the catalogue are in [CONTRIBUTING.md](CONTRIBUTING.md#ve
       only the tag management domains are checked (script-src). Ask Tealium which directive each belongs to.
 - [ ] Segment: its FAQ names cdn.segment.com and api.segment.io without directives; the entry puts the scripts in
       script-src, the settings and events in connect-src. Confirm with Segment.
+- [ ] Sentry: the docs don't say what styles or images the User Feedback form needs, nor whether it takes a nonce.
 - Hotjar, Cookiebot, Usercentrics, TrustArc, Segment, Adobe Fonts, Adyen, tawk.to and Kameleoon pages block automated reads: re-check them by hand when the weekly watcher can't.
 - GSAP, AngularJS, jsDelivr and the Google Fonts FAQ only show their addresses once JavaScript runs (read in a
       browser, 2026-11-23): the weekly watcher can't see them change, so re-check them by hand.
@@ -126,7 +127,7 @@ Contribution rules for the catalogue are in [CONTRIBUTING.md](CONTRIBUTING.md#ve
 - [ ] Matomo Cloud: the self-hosted Matomo is in the catalogue (its address typed in a field); Matomo Cloud's
       tracker addresses aren't documented publicly.
 - [ ] No official CSP page found (2026-11-23): Mouseflow, Quantum Metric, Heap, Plausible, Microsoft Advertising
-      UET, Sentry (its pages cover sending CSP reports to Sentry, not what the browser SDK needs).
+      UET.
 - [ ] Vimeo: the developer site only renders with JavaScript, and the help centre has no CSP article.
 - [ ] Mixpanel: no CSP page; the JavaScript SDK page names `cdn.mxpnl.com` and regional API hosts only.
 - [ ] Libraries whose docs couldn't give a CDN address (checked 2026-11-23): Three.js (its import map writes
@@ -146,8 +147,8 @@ Contribution rules for the catalogue are in [CONTRIBUTING.md](CONTRIBUTING.md#ve
 - [ ] A requirement type for tools that show the customer's site inside their own app (visual editors, replay
       viewers): `frame-ancestors`. Filled only where the public docs say so. The builder's starting
       `frame-ancestors 'self'` then opens up for those tools instead of breaking them (2026-11-12).
-- [ ] Trusted Types compatibility per tool: none of the catalogue's vendors document Trusted Types publicly
-      (checked 2026-11-05). Add an optional `trustedTypes` field (policy names, source, date) once one does.
+- [ ] Trusted Types compatibility per tool: Sentry documents its policies (`sentry-sdk`, `sentry-loader`, read
+      2026-12-28), for now in its entry's notes. Add an optional `trustedTypes` field (policy names, source, date).
 
 ### Keeping it current
 
