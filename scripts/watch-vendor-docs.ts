@@ -30,7 +30,7 @@ export function extractTokens(html: string): string[] {
   const text = html
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#0*39;|&#x0*27;|&apos;/gi, "'")
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, '&');
   const tokens = new Set<string>();
