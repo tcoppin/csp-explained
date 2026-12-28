@@ -181,6 +181,7 @@
     "https://logx.optimizely.com",
     "https://optimizely.s3.amazonaws.com",
     "img-src",
+    "llms.txt",
     "report-uri.io",
     "script-src",
     "style-src",
