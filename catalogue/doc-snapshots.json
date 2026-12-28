@@ -1,5 +1,8 @@
 {
   "https://docs.abtasty.com/client-side/tag/troubleshootings/tag-troubleshooting-csp": [
+    "'self'",
+    "'strict-dynamic'",
+    "'unsafe-inline'",
     "*.abtasty.com",
     "abtasty.com",
     "connect-src",
@@ -94,6 +97,11 @@
     "www.googletagmanager.com"
   ],
   "https://www.intercom.com/help/en/articles/3894-using-intercom-with-content-security-policy": [
+    "'none'",
+    "'self'",
+    "'strict-dynamic'",
+    "'unsafe-eval'",
+    "'unsafe-inline'",
     "app.au.intercom.com",
     "app.eu.intercom.com",
     "app.intercom.com",
@@ -169,6 +177,10 @@
     "wss://nexus-websocket-b.intercom.io"
   ],
   "https://docs.optimizely.com/web-experimentation/docs/update-your-site-s-content-security-policies-csp": [
+    "'none'",
+    "'self'",
+    "'strict-dynamic'",
+    "'unsafe-inline'",
     "*.optimizely.com",
     "app.optimizely.com",
     "connect-src",
@@ -181,12 +193,16 @@
     "https://logx.optimizely.com",
     "https://optimizely.s3.amazonaws.com",
     "img-src",
+    "llms.txt",
     "report-uri.io",
     "script-src",
     "style-src",
     "wss://*.optimizely.com"
   ],
   "https://support.axeptio.eu/en/articles/273997-axeptio-csp-configuration": [
+    "'self'",
+    "'strict-dynamic'",
+    "'unsafe-inline'",
     "*.axept.io",
     "connect-src",
     "d.createelement",
@@ -1148,6 +1164,8 @@
     "yt.playerstate.playing"
   ],
   "https://developer.zendesk.com/documentation/zendesk-web-widget-sdks/sdks/web/csp/": [
+    "'self'",
+    "'unsafe-inline'",
     "connect-src",
     "default-src",
     "https://*.smooch.io",
@@ -1165,6 +1183,8 @@
     "wss://voice-js.roaming.twilio.com"
   ],
   "https://developer.zendesk.com/documentation/classic-web-widget-sdks/web-widget/integrating-with-google/csp/": [
+    "'self'",
+    "'unsafe-inline'",
     "connect-src",
     "default-src",
     "https://*.zendesk.com",
@@ -1336,6 +1356,7 @@
     "worker-src"
   ],
   "https://devdocs.drift.com/docs/enabling-drift-in-your-apps-content-security-policy-csp": [
+    "'self'",
     "dev.drift",
     "drift.identify",
     "frame-src",
@@ -1346,11 +1367,14 @@
     "script-src"
   ],
   "https://developer.friendlycaptcha.com/docs/v2/guides/csp": [
+    "'self'",
     "default-src",
     "frame-src",
     "https://*.frcapi.com"
   ],
   "https://developer.friendlycaptcha.com/docs/v1/guides/csp": [
+    "'self'",
+    "'wasm-unsafe-eval'",
     "child-src",
     "https://cdn.jsdelivr.net",
     "script-src",
@@ -1479,6 +1503,8 @@
     "zone.js"
   ],
   "https://developer.paypal.com/sdk/js/csp/": [
+    "'self'",
+    "'unsafe-inline'",
     "*.paypal.com",
     "*.paypalobjects.com",
     "*.venmo.com",
@@ -1495,6 +1521,9 @@
     "style-src"
   ],
   "https://developers.piwik.pro/docs/content-security-policy-csp": [
+    "'none'",
+    "'self'",
+    "'strict-dynamic'",
     "connect-src",
     "default-src",
     "document.createelement",
@@ -1526,6 +1555,8 @@
     "vuepiwikpro.initialize"
   ],
   "https://posthog.com/docs/advanced/content-security-policy": [
+    "'strict-dynamic'",
+    "'unsafe-eval'",
     "*.posthog.com",
     "app.posthog.com",
     "array.js",
@@ -1562,6 +1593,7 @@
     "script-src"
   ],
   "https://doc.commandersact.com/developers/content-security-policy": [
+    "'self'",
     "cdn.tagcommander.com",
     "cdn.trustcommander.net",
     "commander1.com",
@@ -1656,6 +1688,8 @@
     "visitor-service.tealiumiq.com"
   ],
   "https://docs.wistia.com/docs/how-to-create-a-wistia-friendly-content-security-policy-csp": [
+    "'self'",
+    "'unsafe-inline'",
     "e-v1.js",
     "fast.wistia.com",
     "https://*.algolia.net",

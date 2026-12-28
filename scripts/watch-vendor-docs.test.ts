@@ -28,6 +28,11 @@ describe('extractTokens', () => {
     ]);
   });
 
+  it('reads keywords however the page writes their quotes', () => {
+    for (const quote of ["'", '&#39;', '&#039;', '&#x27;', '&#X27;', '&apos;'])
+      expect(extractTokens(`<code>script-src ${quote}unsafe-eval${quote}</code>`), quote).toEqual(["'unsafe-eval'", 'script-src']);
+  });
+
   it('reads domains written with a dot first', () => {
     expect(extractTokens('.google.com .google.co.uk\n.google.fr')).toEqual(['google.co.uk', 'google.com', 'google.fr']);
   });
